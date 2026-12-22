@@ -1,0 +1,84 @@
+---
+title: "CA - SPRM"
+output: html_document
+---
+
+```{r}
+#| message: false
+#| warning: false
+library(readr)
+library(mosaic)
+library(tidyverse)
+library(car)
+library(emmeans)
+library(readxl)
+library(ggplot2)
+library(Hmisc)
+library(pander)
+library(kableExtra)
+dogs <- read.csv("../../Data/Diabetic Dogs.csv")
+dogs$Dog <- factor(dogs$Dog)
+```
+
+```{r}
+#Descriptive stats for levels of between
+favstats(LacticAcid ~ between_block, data = dogs) |> 
+  kable(digits = 2) |> 
+  kable_styling(full_width = TRUE)
+#Descriptive stats for levels of block
+favstats(LacticAcid ~ Dog, data = dogs) |> 
+  kable(digits = 2) |> 
+  kable_styling(full_width = TRUE)
+#Descriptive stats for levels of within
+favstats(LacticAcid ~ within_block, data = dogs) |> 
+  kable(digits = 2) |> 
+  kable_styling(full_width = TRUE)
+#Descriptive stats for levels of between by within
+favstats(LacticAcid ~ between_block + within_block, data = dogs) |> 
+  kable(digits = 2) |> 
+  kable_styling(full_width = TRUE)
+```
+
+```{r}
+boxplot(LacticAcid ~ between_block, data = dogs)
+boxplot(LacticAcid ~ within_block, data = dogs)
+boxplot(LacticAcid ~ Dog, data = dogs)
+stripchart(LacticAcid ~ Dog, data = dogs, pch = 16, vertical = TRUE, add = TRUE)
+```
+
+```{r}
+dogaov <- aov(LacticAcid ~ between_block + Dog + within_block + between_block:within_block, data = dogs)
+summary(dogaov)
+
+dogaov1 <- aov(LacticAcid ~ between_block + Error(Dog) + within_block + between_block:within_block, data = dogs)
+summary(dogaov1)
+```
+
+
+aovtab is basically an anova summary table
+```{r}
+aovtab <- anova(dogaov)
+aovtab[1,4] <- aovtab[1,3] / aovtab[2,3]
+aovtab[1,5] <- 1 - pf(aovtab[1,4], aovtab[1,1], aovtab[2,1])
+aovtab
+```
+
+
+
+```{r}
+par(mfrow = c(2,2))
+qqPlot(dogaov1$Dog$residuals, 
+       main = "Normality Check - Block",
+       ylab = "Norm Quantiles", xlab = "Residuals")
+qqPlot(dogaov1$Within$residuals,
+       main = "Normality Check - Within",
+       ylab = "Norm Quantiles", xlab = "Residuals")
+plot(dogaov1$Dog$fitted.values, dogaov1$Dog$residuals,
+     main = "Constant Variance Check", sub = "Checking Block",
+     ylab = "Residuals", xlab = "Fitted Values")
+plot(dogaov1$Within$fitted.values, dogaov1$Within$residuals,
+     main = "Constant Variance Check", sub = "Checking Within-Groups",
+     ylab = "Residuals", xlab = "Fitted Values")
+
+```
+

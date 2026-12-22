@@ -1,0 +1,247 @@
+---
+title: "Research Proposal: Test Anxiety and Self Efficacy"
+subtitle: "A Simulated Study"
+author:
+- "Emmaline Smith"
+format:
+  html:
+    theme: lux
+    page-layout: full
+    title-block-banner: "#5F5E70"
+    title-block-banner-color: "#FFFFFF"
+    smooth-scroll: true
+    code-fold: true
+    code-tools: true
+    df-print: paged
+    embed-resources: false
+    include-in-header:
+      text: |
+        <style>
+          .quarto-title-banner {
+            background: linear-gradient(135deg, #5F5E70 0%, #413F42 60%, #BDAEC4 100%);
+          }
+          h2 {
+            color: #5F5E70;
+            border-bottom: 2px solid #BDAEC4;
+            padding-bottom: 4px;
+          }
+          h3 {
+            color: #413F42;
+          }
+          #quarto-content a {
+            color: #413F42 !important;
+          }
+          thead {
+            background-color: #5F5E70;
+            color: white;
+          }
+          .nav-tabs .nav-link {
+            color: #5F5E70;
+            font-weight: 600;
+            padding: 0.5rem 0.85rem;
+            font-size: 0.95rem;
+          }
+          .nav-tabs .nav-link.active {
+            color: #413F42 !important;
+            border-bottom: 3px solid #BDAEC4 !important;
+          }
+        </style>
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE)
+library(mosaic)
+library(pander)
+library(ResourceSelection)
+library(alr4)
+library(DT)
+library(haven)
+library(ggplot2)
+library(car)
+library(tidyverse)
+library(Ecdat)
+library(readr)
+library(Applr)
+psych_sim <- read.csv("../../Data/intro_psych_regression_simulated.csv")
+psych_sim1 <- psych_sim |>
+  dplyr::mutate(avg.test = (Previous.Intro.Psych.Test.1.Score +
+                            Previous.Intro.Psych.Test.2.Score) / 2) |>
+  dplyr::select(University, Test.Anxiety.Inventory.Score,
+                General.Self.Efficacy.Score, avg.test, GPA) |>
+  dplyr::rename(tai.score = Test.Anxiety.Inventory.Score,
+                gses.score = General.Self.Efficacy.Score) |>
+  dplyr::mutate(University = dplyr::recode(University,
+    "Boise State University" = "BSU",
+    "Idaho State University" = "ISU",
+    "Brigham Young University-Idaho" = "BYU-I"))
+```
+
+## Introduction
+
+Testing is inescapable for college students; exams, particularly final exams, play a central role in their academic lives. Exams often carry substantial weight in determining a student's final grade in a course, and their importance looms over many students. This is where the concept of test anxiety comes into play. Lowe et al. (2008) defined test anxiety as “the debilitating symptoms of anxiety experienced before, during, and after an exam.” Test anxiety is commonly discussed among students at all academic levels, yet there is little in the way of interventions or open acknowledgment from professors and other university faculty.
+
+Self-efficacy is a longstanding concept initially proposed by social psychologist Albert Bandura. As Bandura defined it, self-efficacy concerns “how well one can execute courses of action required to deal with prospective situations” (1977). Simply put, self-efficacy is an individual's belief in their ability to handle certain situations successfully. This concept may be related to test anxiety: anxiety experienced in testing situations may contribute to poorer performance (Lowe et al., 2008), which could, in turn, affect an individual's self-efficacy.
+
+The relationship between test anxiety and self-efficacy warrants further exploration. Thus, I propose a quantitative linear regression analysis as a starting point. To demonstrate the analysis, I use an AI-generated simulated dataset. I specifically prompted the AI (OpenAI's 6.0 Sol on Medium) to choose the data's distribution without telling me in advance, to limit the influence of my expectations during the exploratory analysis. The hope is that exploring these relationships will inform future research on interventions addressing both test anxiety and self-efficacy in universities.
+
+## Proposed Methodology and Procedures
+
+### Procedure
+
+To collect the data, I would use an online survey distributed by email to students enrolled in introductory psychology courses at three Idaho universities: Boise State University, Idaho State University, and Brigham Young University-Idaho. From the available student directories, every third listed email address would receive a survey invitation. The invitation would contain a link to a Qualtrics survey that begins with a consent form. After providing consent, participants would answer questions from the Test Anxiety Inventory (TAI) by Spielberger (1980) and the General Self-Efficacy Scale (GSES) by Schwarzer and Jerusalem (1995), without the instrument names being displayed. After submitting the survey, participants would receive a thank-you email.
+
+Participants would also be asked to report their current GPA from their unofficial transcript and their scores on their two most recent introductory psychology exams. To be included in the sample, participants must be at least 18 years old, consent to participate, and answer every survey question. After incomplete and ineligible responses are excluded, the data would be loaded into R for exploratory analysis.
+
+### Ethical Considerations
+
+The main ethical consideration would be protecting respondents' privacy. A separate database would hold the email addresses to which invitations were sent and indicate whether each survey was completed (Y/N). The survey itself would collect no names or contact information, though it would record each respondent's university. Procedures for linking completion status to email addresses and awarding any course credit would need to be explained clearly to participants.
+
+## Hypothetical Data and Analysis
+
+The table below presents the simulated data after some columns have been omitted and others transformed. These data do not represent actual respondents.
+
+```{r}
+# Table of the raw data (No identifiable data included/collected)
+datatable(psych_sim1)
+# pairs(psych_sim1, panel = panel.smooth)
+examlm <- lm(data = psych_sim1, avg.test ~ tai.score + gses.score + GPA)
+examlm1 <- lm(data = psych_sim1, avg.test ~ gses.score + GPA)
+```
+
+TAI scores range from 20 to 80, with lower scores indicating less test anxiety and higher scores indicating more test anxiety. GSES scores range from 10 to 40, with lower scores indicating less self-efficacy and higher scores indicating greater self-efficacy. I propose that higher TAI scores and lower GSES scores will be associated with lower average test scores. My hypotheses for the overall regression test and my significance level are as follows:
+
+$$
+H_0: \beta_\text{TAI} = \beta_\text{GSES} = \beta_\text{GPA} = 0
+$$
+
+$$
+H_a: \text{At least one of these coefficients are not equal to } 0
+$$
+
+$$
+\alpha = 0.05
+$$
+
+I fitted the proposed model and examined its resulting p-values.
+
+```{r}
+summary(examlm) |> 
+  pander()
+```
+
+In this simulated dataset, the TAI coefficient was not statistically significant after accounting for GSES and GPA. The GSES and GPA coefficients were statistically significant. With this in mind, I removed TAI from the model and fitted the reduced model shown below. Both remaining coefficients were statistically significant, and adjusted $R^2$ increased slightly. The hypotheses for the overall test of the reduced model are:
+
+$$
+H_0: \beta_\text{GSES} = \beta_\text{GPA} = 0
+$$
+
+$$
+H_a: \text{At least one of these coefficients are not equal to } 0
+$$
+
+```{r}
+summary(examlm1) |>
+  pander()
+```
+
+The reduced model can be graphed to show predicted test scores across GSES scores while holding GPA at selected values. The chosen GPA values are the 25th, 50th, and 75th percentiles. The fitted lines show a positive association between GSES and predicted test scores at each of these GPA values.
+
+```{r}
+# Choose what values to showcase different GPAs- quantiles makes the most sense
+gpa_values <- quantile(psych_sim1$GPA, c(0.25, 0.50, 0.75))
+
+plot_data <- expand.grid(gses.score = seq(min(psych_sim1$gses.score), 
+                                          max(psych_sim1$gses.score), 
+                                          length.out = 100),
+                         GPA = as.numeric(gpa_values))
+
+plot_data$predicted <- predict(examlm1, newdata = plot_data)
+plot_data$GPA_group <- factor(plot_data$GPA,
+                              labels = paste0("GPA = ", round(gpa_values, 2)))
+
+ggplot(psych_sim1, aes(x = gses.score, y = avg.test)) +
+  geom_point(color = "#413F42", alpha = 0.4) +
+  geom_line(data = plot_data, aes(y = predicted, color = GPA_group),
+            linewidth = 1) +
+  labs(
+    x = "General Self-Efficacy Score", y = "Average Test Score",
+    color = "GPA held at",
+    title = "Relationship between GSES Score and Average Psychology Test Scores") +
+  theme_minimal()
+```
+
+
+## Conclusion
+
+In this analysis of simulated data, the TAI coefficient was not statistically significant after accounting for GSES and GPA. The GSES and GPA coefficients were statistically significant in both the full and reduced models. At an alpha level of $0.05$, I reject the overall null hypothesis for the reduced model that both coefficients equal zero. These results suggest an association between GSES, GPA, and average test scores in this simulated sample; they do not establish a causal relationship.
+
+Further research using actual student responses would be needed to explore the relationship between GPA and GSES and to determine whether these findings extend beyond introductory psychology students at these Idaho universities. Future studies could also examine whether alternative measures of test anxiety yield different results.
+
+## Citations
+
+Bandura, A. (1977). Self-efficacy: Toward a unifying theory of behavioral change. Psychological Review, 84(2), 191–215. https://doi.org/10.1037/0033-295x.84.2.191 
+
+Lowe, P. A., Lee, S. W., Witteborg, K. M., Prichard, K. W., Luhr, M. E., Cullinan, C. M., Mildren, B. A., Raad, J. M., Cornelius, R. A., & Janik, M. (2007). The test anxiety inventory for children and adolescents (TAICA). Journal of Psychoeducational Assessment, 26(3), 215–230. https://doi.org/10.1177/0734282907303760 
+
+Schwarzer, R., & Jerusalem, M. (1995). General self-efficacy scale. PsycTESTS Dataset. https://doi.org/10.1037/t00393-000 
+
+Shabbir Ali, M. (2013). Test anxiety inventory (TAI): Factor analysis and psychometric properties. IOSR Journal of Humanities and Social Science, 8(1), 73–81. https://doi.org/10.9790/0837-0817381 
+
+## Appendix
+
+### Consent Form
+
+Study Title: Test Anxiety and its Relationship to Self-Efficacy
+
+Purpose: You are invited to provide insight for a research study exploring test anxiety and self-efficacy. You must be 18 years of age or older and a currently enrolled student at \[Boise State University, Idaho State University, Brigham Young University-Idaho\] to be eligible for participation.
+
+Procedure: Provided you choose to participate, you will be asked questions about your personal experiences, regarding test anxiety and self-efficacy. The questionnaires should take approximately 15 minutes to fill out and complete. Answer openly and honestly.
+
+Potential Risks and Benefits: It is not expected that you will experience any discomfort or risks beyond what is anticipated in your everyday life from your participation in this study. The benefit from participation is extra credit from your introductory psychology course professor. After completing the survey, forward your completion email for your credit.
+
+Confidentiality: The data collected from yours and others responses is anonymous. No identifiable information will be collected (i.e., name, email, phone number), and the information provided cannot be traced back to you. Results from this study may be published or presented in formal contexts, and the anonymous data may be shared with other researchers or faculty via an online repository.
+
+Voluntary Participation: Your participation in this study is completely voluntary. You may choose to not participate or terminate your participation at any time without consequence.
+
+Contact: For any questions or concerns regarding this survey, your rights as a participant, or IRB approval, please contact Emmaline Smith, graduate student of Applied Psychology, via email at smi22045\@byui.edu.
+
+Consent: I have read and understood the above consent form. I certify that I am 18 years old or older. By clicking 'Next', I indicate my voluntary engagement with this study.
+
+### AI Prompt for Simulated Data
+
+(To OpenAI's ChatGPT Sol 6.0 at Medium effort)
+
+Please formulate a .csv file of simulated data for a linear regression with data in these columns:
+
+GPA (0.00-4.00)
+
+Test Anxiety Inventory Score (20-80)
+
+General Self-Efficacy Score (10-40)
+
+Previous 2 Introductory Psychology Test Scores (0-100)
+
+The mock subject population are students enrolled in their university's introductory psychology course at these universities: Boise State University, Idaho State University, and Brigham Young University-Idaho. I am "selecting" each 3rd email off the student directory for those enrolled students. They must be 18 years or older to participate, and must fill out an online survey answering these above columns in its entirety for the data to be included in the sample. With that in mind, simulate an approximate number of usable data points.
+
+Please simulate this data without informing me, the user, what way the data will skew. Choose how the data will present itself in a multiple linear regression independently.
+
+### Diagnostic Plots
+
+```{r}
+par(mfrow = c(1, 3))
+qqPlot(examlm1$residuals,main = "Residuals - Normality",
+       id = FALSE)
+plot(examlm1$fitted.values, examlm1$residuals, 
+     main = "Residuals - Constant Variance", 
+     xlab = "Fitted Values",ylab = "Residuals")
+abline(h = 0, col = "red", lwd = 2)
+plot(examlm1$residuals,
+     main = "Residuals - Independence", 
+     xlab = "Index",ylab = "Residuals",type = "b")
+abline(h = 0, col = "red", lwd = 2)
+```
+

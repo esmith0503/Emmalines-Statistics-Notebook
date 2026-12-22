@@ -1,0 +1,40 @@
+---
+title: "CA - LS"
+format: html
+---
+
+```{r}
+library(readr)
+library(mosaic)
+library(tidyverse)
+library(car)
+library(emmeans)
+library(readxl)
+library(ggplot2)
+library(Hmisc)
+library(pander)
+library(Applr)
+fuel <- read.csv("../../Data/Fuel-1.csv")
+```
+
+```{r}
+stripchart(mpg ~ model, data = fuel, vertical = TRUE, xlab = "Model")
+stripchart(mpg ~ blend, data = fuel, vertical = TRUE, xlab = "Blend")
+stripchart(mpg ~ driver, data = fuel, vertical = TRUE, xlab = "Driver")
+```
+
+```{r}
+myaov <- aov(mpg ~ model + as.factor(driver) + blend, data = fuel)
+summary(myaov)
+
+cbaov <- aov(mpg ~ model + as.factor(driver), data = fuel) 
+summary(cbaov)
+
+bf1aov <- aov(mpg ~ blend, data = fuel)
+summary(bf1aov)
+
+diagnose(myaov)
+diagnose(cbaov)
+diagnose(bf1aov)
+```
+

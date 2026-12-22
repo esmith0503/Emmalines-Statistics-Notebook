@@ -1,0 +1,186 @@
+---
+title: "Case Study 1 - BF[1]"
+editor_options: 
+  markdown: 
+    wrap: 79
+---
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+library(readr)
+library(mosaic)
+library(tidyverse)
+library(car)
+library(emmeans)
+library(readxl)
+library(ggplot2)
+library(Hmisc)
+library(pander)
+BF1data <- read_xlsx("../../Data/BF1data.xlsx")
+```
+
+## Introduction
+
+Many kids, myself included, grew up folding pieces of copy paper into paper
+airplanes. The "goodness" of the paper airplane relied on a few different
+factors, depending on what your priority was. I myself found the "goodness"
+factor often depended on how long my paper airplane stayed afloat for. Thus,
+the need for this experiment: Boeing's engineering team has asked me to
+discover the easiest paper airplane folding design that has the longest
+airtime.
+
+To perform this experiment, I am running an analysis of variance (ANOVA) to
+investigate how each different paper airplane design varies (or does not vary)
+from the others. I have added the important information regarding variables,
+factors, and units below.
+
+Response Variable: Time Afloat
+
+Treatment Factor: Design Used
+
+Factor Levels: Basic, Stable, Dart
+
+Experimental Units: 15 Pieces of Paper - 5 per Design
+
+Research Question: Does the design used for folding paper airplanes affect how
+long a piece of paper stays afloat?
+
+Here I have included my effects model formula for this analysis of variance:
+
+$$
+(Y_{ij} = \mu + \alpha_i + \epsilon_{ij})
+$$ And my null and alternative hypotheses: $$
+(H_o: \alpha_{Basic} = \alpha_{Stable} = \alpha_{Dart} = 0)
+$$
+
+$$
+(H_a: \alpha_i \ne 0 \text{ for at least one i } \in \text{{Basic, Stable, Dart}})
+$$ And finally, my alpha significance level: $$
+(\alpha = 0.05)
+$$
+
+## Method
+
+With running this case study, I attempted to randomize as much as possible to
+minimize bias in all aspects of the experiment. To select my pieces of paper, I
+separated a ream of copy paper into 5 stacks and rolled 5 8-sided dice to
+determine how far into a stack I would select my piece of paper. I rolled 3
+times and selected a total of 15 pieces of paper for folding. To assign each
+piece of paper to a factor level, I used a random number generator to assign
+the factors randomly. Each piece was then labeled with a number (1-15) and a
+letter (A-C) to keep track of each individual piece. I shuffled each piece and
+picked from the top to fold it into its assigned design. To further minimize
+any bias I may have with folding the paper, I split the folding responsibility
+with a classmate, Zach Tucker. For measuring the time afloat, I stood in a flat
+hallway on the second floor of the Lodge apartment complex. I grouped the paper
+airplanes via their design, and systematically threw one from each group until
+I had thrown them all. My order was Basic, Dart, Stable. As I threw each plane,
+Zach's roommate Eli started and stopped the stopwatch, and Zach recorded the
+measurement into an Excel file. Occasionally, we had to redo a throw due to Eli
+starting or stopping the stopwatch at the wrong time. When it comes to variance
+of running the experiment, I knew I couldn't fully control many of the
+variables that would affect the measurement. Things like measuring and
+controlling the angle and strength used to throw the paper airplanes are beyond
+the scope of this case study, simply because I don't have the ability to
+properly measure or control those. Thus, it is entirely possible that a portion
+of the variance observed is due to my lack of controlling those two important
+factors.
+
+Summary of Factors and Controls:
+
+Controlled - Varied: Design used on paper
+
+Controlled - Held Constant: Precision of assembly Wind speed Location thrown
+
+Not Controlled - Not Measured: Strength thrown Angle thrown
+
+### Photos From the Experiment
+
+![The Various Designs Before Throwing](images/IMG_4991.JPEG){width="275"}
+
+![Post-Throwing the Planes](images/IMG_4992.JPEG){width="275"}
+
+## Analysis
+
+We can observe the distribution of the times afloat below. The mean of the
+Basic design is almost double the means of the other two designs, and that is
+quite noticeable on the stripchart- displaying that the Basic design trumps the
+other two impressively with how long it stayed in the air. The Stable and the
+Dart have very similar means, interestingly enough. We can also note that the
+standard deviations of each design stay well within the requirements to satisfy
+the need of constant variance- which, in this study, I determined that the
+largest standard deviation must not be more than 2 times larger than the
+smallest standard deviation.
+
+```{r}
+ggplot(BF1data, aes(x = Design, y = TOF)) +
+  geom_jitter(position = position_jitter(width = 0, height = 0),
+              color = "slateblue", shape = 18, size = 5, alpha = 0.8) +
+  stat_summary(fun.data = "mean_sdl", fun.args = list(mult = 1),
+               geom = "pointrange", color = "slateblue4", linewidth = 0.5) +
+  labs(x = "Design Used", y = "Time in Air (s)", title = "Effect of Design of Paper Airplane on Time Afloat") +
+  theme_minimal()
+```
+
+```{r}
+pander(favstats(BF1data$TOF ~ Design, data = BF1data)[c(1,7,8,9)])
+bf1aov <- aov(TOF ~ Design, data = BF1data, contrasts = list(Design = contr.sum))
+pander(summary(bf1aov))
+```
+
+The ANOVA summary table above shows a significantly low p-value of 0.0002,
+which is well below the stated alpha significance level, showing that we can
+safely reject the null hypothesis. Below, we see that the grand mean is 0.8507,
+and each effect is 0.3493, -0.1807, and -0.1687 seconds. Again, the Basic
+design trumps each other design in terms of level of effect.
+
+```{r warning=FALSE}
+pander(dummy.coef(bf1aov))
+```
+
+### Diagnostics
+
+Across all the diagnostic plots, we can see that all requirements are met. My
+Quantile-Quantile plot, which measures normality, is extremely well met; every
+data point hugs the line and stays well within the allowable amount of
+variance. My Residuals vs. Fitted plot is less obvious, but it still meets the
+requirements with no visible megaphone shape. Finally, my Order plot shows no
+visible pattern, thus also meeting the requirements for independence.
+
+```{r}
+par(mfrow = c(1, 3))
+ qqPlot(bf1aov$residuals,
+       main = "Residuals - Normality",
+       id = FALSE)
+ plot(bf1aov$residuals ~ bf1aov$fitted.values,
+     main = "Residuals - Constant Variance",
+     xlab = "Fitted Values",
+     ylab = "Residuals")
+abline(h = 0, col = "red", lwd = 2)
+ plot(bf1aov$residuals,
+     main = "Residuals - Independence",
+     xlab = "Index",
+     ylab = "Residuals",
+     type = "b")
+abline(h = 0, col = "red", lwd = 2)
+```
+
+## Conclusion
+
+With so many paper airplane designs readily available online, it is hard to
+narrow down the "best" one from just three designs pulled from one website.
+However, from the three designs picked- Basic, Stable, and Dart- I was
+successfully able to find the best from my pick. While yes, there were a
+handful of key parts of the design that I could not control, such as angle and
+strength thrown, I am still confident in my ability to say that one design
+stood out significantly from the rest.
+
+The Basic design shines through with nearly double the average time afloat
+compared to the Stable and Dart designs. And, after analyzing the diagnostic
+plots and the standard deviations, I can confidently say that all requirements
+are met to validate this study. With the p-value of 0.0002 lower than our alpha
+significance level of 0.05, I can reject the null hypothesis that there is no
+variance and support the alternative hypothesis stating that at least one is
+different from the rest. Thus, I can report back to Boeing's engineering team
+with the result that the Basic design from the
+[Fold'NFly](https://www.foldnfly.com/#/1-1-1-1-1-1-1-1-2-1) website is the best
+for time afloat.

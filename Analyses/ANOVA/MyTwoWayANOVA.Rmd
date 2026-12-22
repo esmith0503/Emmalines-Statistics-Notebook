@@ -1,0 +1,178 @@
+---
+title: "My Two-way ANOVA"
+output: 
+  html_document:
+    theme: flatly
+    code_folding: hide
+---
+
+```{r, warning=FALSE, message=FALSE}
+library(mosaic)
+library(DT)
+library(pander)
+library(car)
+library(tidyverse)
+GPTDATA <- read_csv("../../Data/GPTDATA.csv") 
+```
+
+```{r}
+GPTDATA<-GPTDATA%>% 
+  rename(Pink=`Wearing Pink`,Sleep=`Sleep Quality`,Hair=`Hair Score`) %>%
+  mutate(Pink=as.factor(Pink),Sleep=as.factor(Sleep))
+```
+
+## Background
+
+This data is pulled from ChatGPT, so none of this is actually relevant and therefore must be taken with so many grains of salt you'll need to call your doctor for salt poisoning. That being said, this was the prompt I gave to ChatGPT to create the data used for this analysis:
+
+"give me two-way ANOVA data for the movie "Legally Blonde" where factor A is if [Elle Woods] is wearing pink that day (2 levels ("Pink", "Not Pink")), factor B is if she got good sleep that night (3 levels ("Well Rested", "OK", "Bad")) and the DV is how well her hair turned out, from a scale of 0 to 100." 
+
+You can find the individual data under the "Data" tab below!
+
+## {.tabset .tabset-pills}
+
+### Hide
+
+### Data
+
+```{r}
+datatable(GPTDATA)
+```
+
+
+## Analysis
+
+This analysis will be using a **Two-Way ANOVA**, meaning this is analysis will contain *three* hypotheses.
+
+#### Hypotheses
+
+1. Does the color of Elle's clothing (pink, not pink) affect her hair quality?
+
+$$
+H_0:\mu_\text{Pink}=\mu_\text{Not Pink}=\mu\
+$$
+$$
+H_a:\mu_\text{Pink}\neq\mu_\text{Not Pink}
+$$
+2. Does the quality of her sleep (well rested, OK, bad) affect her hair quality?
+
+$$
+H_0:\text{All means are the same}
+$$
+$$
+H_a:\text{At  least one mean differs}
+$$
+3. Is there an interaction between her outfit color and her quality of sleep?
+
+$$
+H_0:\text{The effect of the color of Elle's outfit on her hair score}\\
+\text{is not affected by the quality of her sleep}
+$$
+$$
+H_a:\text{The effect of the color of Elle's outfit on her hair score}\\
+\text{is affected by the quality of her sleep}
+$$
+
+#### The Two-Way ANOVA
+
+Now that we have our hypotheses, we can compute the effects of study methods and time of day with *R*. 
+
+Our alpha is 0.05.
+
+```{r}
+CHAT.aov<-aov(Hair~Pink+Sleep+Pink:Sleep,data=GPTDATA)
+summary(CHAT.aov) %>% pander()
+```
+
+Per the ANOVA table above, we have three conclusions to draw from each of the three p-values. Those are as follows:
+We can conclude that her outfit color is a significant factor, with a p-value of 2.788e-05. 
+We can conclude that her quality of sleep is also not a significant factor, with a p-value of 7.273e-09.
+We can conclude that the effect of 
+
+#### Diagnostics and Requirement Satisfaction
+
+In order for a Two-Way ANOVA to be appropriate, there are three requirements that *must* be satisfied:
+
+1. The samples are representative of their populations
+
+This does not need to be satisfied for this particular analysis because we are using a small and fictional data set.
+
+2. The data is normally distributed in each group.
+
+This is seen being satisfied in our diagnostic plots below.
+
+3. The population variance of each group is assumed to be the same.
+
+This is also seen being satisfied in our diagnostic plots below.
+
+```{r}
+par(mfrow=c(1,2))
+plot(CHAT.aov,which=1:2,pch=19,col="hotpink")
+```
+
+### Graphs
+
+In order to fully understand the data, I have provided results from all three hypotheses. 
+
+#### Outfit Color
+
+```{r}
+ggplot(GPTDATA, aes(x=Pink, y=Hair, group=1)) +
+  geom_point(color="hotpink") +
+  stat_summary(fun="mean", geom="line") +
+  labs(title="Hair Quality Increases When Elle's Outfit is Pink", x="Color of Outfit", y="Quality of Hair")+
+  theme_minimal()
+```
+
+
+```{r}
+GPTDATA %>%
+  group_by(Pink) %>%
+  summarise(`Mean Hair Quality`=mean(Hair)) %>%
+  pander(caption="Mean Hair Quality according to Outfit Color")
+```
+
+
+#### Quality of Sleep
+
+```{r}
+ggplot(GPTDATA, aes(x=Sleep, y=Hair, group=1)) +
+  geom_point(color="hotpink") +
+  stat_summary(fun="mean", geom="line") +
+  labs(title="Hair Quality Increases When Elle is Well Rested", x="Quality of Sleep", y="Quality of Hair")+
+  theme_minimal()
+```
+
+
+```{r}
+GPTDATA %>%
+  group_by(Sleep) %>%
+  summarise(`Mean Hair Quality`=mean(Hair)) %>%
+  pander(caption="Mean Hair Quality according to Quality of Sleep")
+```
+
+
+#### Hair Quality Based on Outfit Color and Sleep
+
+```{r}
+ggplot(GPTDATA, aes(x=Sleep, y=Hair, group=Pink, color=Pink)) +
+  geom_point() +
+  stat_summary(fun="mean", geom="line") +
+  labs(title="Pink Outfits and Good Sleep is Best for Elle", x="Sleep Quality (Well Rested,OK,Bad)", y="Quality of Hair")+
+  theme_minimal()
+```
+
+
+```{r}
+GPTDATA %>%
+  group_by(Pink,Sleep) %>%
+  summarise(ave=mean(Hair),.groups="drop") %>%
+  spread(Sleep,ave) %>% 
+  pander(caption="Mean Hair Quality according to Outfit Color (Pink, Not Pink) and Quality of Sleep (Well Rested, OK, Bad)")
+```
+
+
+## Conclusions
+
+With this flurry of data regarding the beloved lawyer Elle Woods, we can make some conclusions about outfit color, sleep quality, and hair quality. From the ANOVA, the graphs, and the table summaries, we can gather that Elle is stochastically more likely to have a PHD (perfect hair day) when she is both well rested and wearing pink.
+

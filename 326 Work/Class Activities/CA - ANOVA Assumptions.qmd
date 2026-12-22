@@ -1,0 +1,69 @@
+---
+title: "Week3"
+format: 
+  html:
+    embed-resources: true
+    code-fold: true
+---
+
+```{r}
+library(readr)
+library(mosaic)
+library(tidyverse)
+library(car)
+IVData <- read_csv("../../Data/IVData.csv")
+auxin <- read_csv("../../Data/auxin.csv")
+```
+
+```{r}
+## IVData
+# at least one of the particle counts is different than the other companies
+# level of significance = 0.05
+# P-value = 0.0138
+myaov <- aov(Particles ~ Companies, data = IVData)
+summary(myaov)
+
+# rule of thumb = the largest stdev should be less than/equal to 3x of the smallest stdev.
+# this barely slides under the rule of thumb.
+favstats(IVData$Particles ~ IVData$Companies)
+stripchart(Particles ~ Companies, data = IVData, vertical = TRUE)
+
+# diagnostic plots
+par(mfrow = c(1,3))
+plot(myaov, which = 1)
+plot(myaov, which = 2)
+qqPlot(myaov$residuals)
+
+# you want the P-value for the levene test to be higher than your level of significance
+leveneTest(myaov)
+```
+
+```{r}
+## auxin
+myaov1 <- aov(days ~ auxin, data = auxin)
+summary(myaov1)
+
+favstats(auxin$days ~ auxin$auxin)
+stripchart(days ~ auxin, data = auxin, vertical = TRUE)
+
+par(mfrow = c(1,3))
+plot(myaov1, which = 1)
+plot(myaov1, which = 2)
+qqPlot(myaov1$residuals)
+
+leveneTest(myaov1)
+
+# heteroskedasticity strikes again - time to log and squash it
+myaov2 <- aov(log(days) ~ auxin, data = auxin)
+summary(myaov2)
+
+par(mfrow = c(1,3))
+plot(myaov2, which = 1)
+plot(myaov2, which = 2)
+qqPlot(myaov2$residuals)
+
+leveneTest(myaov2)
+
+```
+
+

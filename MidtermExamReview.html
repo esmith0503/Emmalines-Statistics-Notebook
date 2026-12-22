@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>Math 425 - Final Exam Review</title>
+
+<script src="legacy-site-libs/header-attrs-2.29/header-attrs.js"></script>
+<script src="legacy-site-libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="legacy-site-libs/bootstrap-3.3.5/css/cerulean.min.css" rel="stylesheet" />
+<script src="legacy-site-libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="legacy-site-libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="legacy-site-libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="legacy-site-libs/navigation-1.1/tabsets.js"></script>
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+
+
+
+
+
+
+<link rel="stylesheet" href="styles.css" type="text/css" />
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html"><img src='Images/snlogo.png' alt='Statistics Notebook Logo' style='height: 30px; margin: -5px 0px'></a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    R Help
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="RCommands.html">R Commands</a>
+    </li>
+    <li>
+      <a href="RMarkdownHints.html">R Markdown Hints</a>
+    </li>
+    <li>
+      <a href="RCheatSheetsAndNotes.html">R Cheatsheets &amp; Notes</a>
+    </li>
+    <li>
+      <a href="DataSources.html">Data Sources</a>
+    </li>
+    <li>
+      <a href="mynotes.html">Random Class/HW Notes</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Describing Data
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="GraphicalSummaries.html">Graphical Summaries</a>
+    </li>
+    <li>
+      <a href="NumericalSummaries.html">Numerical Summaries</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Making Inference
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="MakingInference.html">Making Inference</a>
+    </li>
+    <li>
+      <a href="tTests.html">t Tests</a>
+    </li>
+    <li>
+      <a href="WilcoxonTests.html">Wilcoxon Tests</a>
+    </li>
+    <li>
+      <a href="Kruskal.html">Kruskal-Wallis Test</a>
+    </li>
+    <li>
+      <a href="ANOVA.html">ANOVA</a>
+    </li>
+    <li>
+      <a href="LinearRegression.html">Linear Regression</a>
+    </li>
+    <li>
+      <a href="LogisticRegression.html">Logistic Regression</a>
+    </li>
+    <li>
+      <a href="ChiSquaredTests.html">Chi Squared Tests</a>
+    </li>
+    <li>
+      <a href="PermutationTests.html">Randomization</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Analyses
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="Analyses/Random/StudentHousing.html">Good Example Analysis</a>
+    </li>
+    <li>
+      <a href="Analyses/Random/StudentHousingPOOR.html">Poor Example Analysis</a>
+    </li>
+    <li>
+      <a href="Analyses/Random/Rent.html">Rent</a>
+    </li>
+    <li>
+      <a href="Analyses/Random/Stephanie.html">Stephanie</a>
+    </li>
+    <li>
+      <a href="Analyses/t Tests/HighSchoolSeniors.html">High School Seniors</a>
+    </li>
+    <li>
+      <a href="Analyses/Wilcoxon Tests/RecallingWords.html">Recalling Words</a>
+    </li>
+    <li>
+      <a href="Analyses/ANOVA/MyTwoWayANOVA.html">My Two-way ANOVA</a>
+    </li>
+    <li>
+      <a href="Analyses/Kruskal-Wallis Test/Food.html">Food</a>
+    </li>
+    <li>
+      <a href="Analyses/Linear Regression/MySimpleLinearRegression.html">My Simple Linear Regression</a>
+    </li>
+    <li>
+      <a href="Analyses/Linear Regression/Weather.html">Weather</a>
+    </li>
+    <li>
+      <a href="Analyses/Logistic Regression/MyLogisticRegression.html">My Logistic Regression</a>
+    </li>
+    <li>
+      <a href="Analyses/Chi Squared Tests/MyChiSquaredTest.html">My Chi-squared Test</a>
+    </li>
+    <li>
+      <a href="PEACE101.html">Peace 101 Outcomes</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    425 Analyses and Theories
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="Analyses/425 Analyses/PredictingWeather.html">Predicting the Weather</a>
+    </li>
+    <li>
+      <a href="Analyses/Theory Assignments/residuals.html">Residuals</a>
+    </li>
+    <li>
+      <a href="Analyses/425 Analyses/CarSellingPrice.html">Car Selling Price</a>
+    </li>
+    <li>
+      <a href="Analyses/Theory Assignments/samplingdistributionsunveiled.html">Sampling Distributions Unveiled</a>
+    </li>
+    <li>
+      <a href="Analyses/425 Analyses/MidtermDecision.html">Midterm Decision</a>
+    </li>
+    <li>
+      <a href="Analyses/425 Analyses/HouseSellingPrices.html">House Selling Prices</a>
+    </li>
+    <li>
+      <a href="Analyses/425 Analyses/ConsultingProject.html">Consulting Project</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    My Notes
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="mynotes.html">325 Notes</a>
+    </li>
+    <li>
+      <a href="425Notes.html">425 Notes</a>
+    </li>
+    <li>
+      <a href="326 Work/Merged HW/HW and CA.html">326 Class and HW Notes</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    326 Case Studies
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="326 Work/Case Studies/case-study-1-bf1.html">BF[1]</a>
+    </li>
+    <li>
+      <a href="326 Work/Case Studies/case-study-2-bf2.html">BF[2]</a>
+    </li>
+    <li>
+      <a href="326 Work/Case Studies/case-study-3-cb3.html">CB[1]</a>
+    </li>
+    <li>
+      <a href="326 Work/Case Studies/Case-Study---SP-RM.html">SPRM[1]</a>
+    </li>
+    <li>
+      <a href="Analyses/Random/math326project.html">Final Group Project</a>
+    </li>
+  </ul>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">Math 425 - Final Exam Review</h1>
+
+</div>
+
+
+<div id="unit-1" class="section level1">
+<h1>Unit 1</h1>
+<div id="week-1-simple-linear-regression" class="section level2">
+<h2>Week 1: Simple Linear Regression</h2>
+<p>Students should be able to:</p>
+<ul>
+<li>State the normal error regression model <span
+class="math inline">\(Y_i = \beta_0 + \beta_1 X_i + \epsilon_i\)</span>
+where <span class="math inline">\(\epsilon_i \sim N(0,
+\sigma^2)\)</span> and diagram each element of the model on a 2D
+scatterplot.</li>
+<li>Distinguish between the meanings of the notations for <span
+class="math inline">\(E\{Y_i\}\)</span>, <span
+class="math inline">\(Y_i\)</span>, and <span
+class="math inline">\(\widehat{Y}_i\)</span>.</li>
+<li>Modify code in RStudio that simulates data from a normal error
+regression model in order to visualize the implications of <span
+class="math inline">\(\sigma\)</span>, <span
+class="math inline">\(n\)</span>, the spread of the <span
+class="math inline">\(X_i\)</span>, <span
+class="math inline">\(\beta_0\)</span>, and <span
+class="math inline">\(\beta_1\)</span> on the ability of an estimated
+regression model to recapture the true model.</li>
+<li>Code in RStudio to fit a simple linear regression model with
+<code>lm(...)</code> and <code>summary(...)</code>.</li>
+<li>Code in RStudio to visualize a simple linear regression on a
+scatterplot using <code>lm(...)</code> and either of
+<code>plot(...)</code> or <code>ggplot(...)</code>.</li>
+<li>Interpret the contextual meaning of the slope and y-intercept for a
+given data set.</li>
+</ul>
+</div>
+<div id="week-2-residuals-sums-of-squares-and-r-squared"
+class="section level2">
+<h2>Week 2: Residuals, Sums of Squares, and R-squared</h2>
+<p>Students should be able to:</p>
+<ul>
+<li>Interpret the contextual meaning of a single residual: <span
+class="math inline">\(r_i = Y_i - \hat{Y}_i\)</span></li>
+<li>Compute residuals both by hand and with RStudio.</li>
+<li>Explain how residuals are used in least squares estimation of the
+slope and intercept in the normal error regression model.</li>
+<li>State and interpret the formulas for the three sums of squares: SSE,
+SSR, and SSTO.</li>
+<li>Interpret the meaning of variance for a single random variable.</li>
+<li>Demonstrate the connection between a variance and a sum of
+squares.</li>
+<li>State the definition of <span class="math inline">\(R^2\)</span> and
+interpret its meaning contextually.</li>
+<li>Obtain the <span class="math inline">\(R^2\)</span> value by hand
+from knowledge of the SSE, SSR, and SSTO and from RStudio for a given
+simple linear regression.</li>
+<li>State and interpret the equation for MSE.</li>
+<li>State and interpret the equation for the residual standard
+error.</li>
+<li>Compute the residual standard error using RStudio.</li>
+<li>Explain the relationships between residual standard error, MSE, and
+<span class="math inline">\(R^2\)</span> and how they each provide
+different perspectives about the residuals.</li>
+</ul>
+</div>
+<div id="week-3-diagnosing-the-model-model-transformations"
+class="section level2">
+<h2>Week 3: Diagnosing the Model &amp; Model Transformations</h2>
+<p>Students should be able to:</p>
+<ul>
+<li>State the six regression assumptions of the normal error regression
+model (linear relation, normal errors, constant variance, fixed-x,
+independent errors, and no outliers present).</li>
+<li>Interpret a residual vs fitted-values plot and the implications
+departures from linearity or constant variance have on the regression
+model estimates.</li>
+<li>Interpret normal Q-Q Plots of the residuals and the implications
+departures from normality may have on the regression model
+estimates.</li>
+<li>Interpret residuals vs order plots and the implications that
+patterns in this plot may have on the model estimates.</li>
+<li>Apply the following Y-transformations: <span
+class="math inline">\(Y&#39; = \log(Y)\)</span>, <span
+class="math inline">\(Y&#39;=\sqrt{Y}\)</span>, <span
+class="math inline">\(Y&#39;=Y^2\)</span>, <span
+class="math inline">\(Y&#39;=1/Y\)</span>, <span
+class="math inline">\(Y&#39;=1/Y^2\)</span>, and <span
+class="math inline">\(Y&#39;=\sqrt{\sqrt{Y}} = Y^{1/4}\)</span>.</li>
+<li>Identify an appropriate Y-transformation using the Box-Cox
+approach.</li>
+<li>Write the <span class="math inline">\(Y&#39;\)</span> equation and
+algebraically solve that equation back to the original <span
+class="math inline">\(Y_i\)</span> units.</li>
+<li>Graph the simple linear regression resulting from a Y-transformation
+in both the transformed space for <span
+class="math inline">\(Y&#39;\)</span> as well as in the original units
+for <span class="math inline">\(Y\)</span>.</li>
+<li>Interpret the meaning of the slope term from a <span
+class="math inline">\(log(Y)\)</span> transformation back in the
+original units for <span class="math inline">\(Y\)</span>.</li>
+<li>Experience applying an X-transformation.</li>
+</ul>
+</div>
+<div id="week-4-hypothesis-tests-for-model-parameters"
+class="section level2">
+<h2>Week 4: Hypothesis Tests for Model Parameters</h2>
+<p>Students should be able to:</p>
+<ul>
+<li>Simulate sampling distributions of <span
+class="math inline">\(b_0\)</span> and <span
+class="math inline">\(b_1\)</span> in RStudio from a normal error
+regression model.</li>
+<li>Interpret a sampling distribution and how a single sample of data
+can be used to estimate the standard deviation of a sampling
+distribution.</li>
+<li>Identify the shape, center, and spread of the sampling distributions
+for <span class="math inline">\(b_0\)</span> and <span
+class="math inline">\(b_1\)</span> both theoretically and
+empirically.</li>
+<li>Explain the use of the “standard error” of the slope and intercept
+in the calculation of test statistics and confidence intervals
+concerning the true model slope and intercept.</li>
+<li>Perform hypothesis tests for <span
+class="math inline">\(\beta_0\)</span> and <span
+class="math inline">\(\beta_1\)</span> using both the default output in
+RStudio and “manual” calculations for the t-statistic and p-values using
+the <code>pt(...)</code> function.</li>
+<li>Create and interpret confidence intervals for <span
+class="math inline">\(\beta_0\)</span> and <span
+class="math inline">\(\beta_1\)</span> both using the
+<code>confint(...)</code> command in RStudio and the
+<code>qt(...)</code> function and standard error formulas.</li>
+</ul>
+</div>
+<div id="week-5-confidence-and-prediction-intervals"
+class="section level2">
+<h2>Week 5: Confidence and Prediction Intervals</h2>
+<p>Students should be able to:</p>
+<ul>
+<li>Compute confidence intervals of <span
+class="math inline">\(E\{Y_h\}\)</span> for any <span
+class="math inline">\(X_h\)</span> using software.</li>
+<li>Compute prediction intervals for <span
+class="math inline">\(Y_h\)</span> for any <span
+class="math inline">\(X_h\)</span> using software.</li>
+<li>Identify scenarios in which a prediction interval for <span
+class="math inline">\(Y_h\)</span> or a confidence interval for <span
+class="math inline">\(E\{Y_h\}\)</span> is more appropriate for
+inference.</li>
+<li>Visualize prediction and confidence intervals on a scatterplot in
+RStudio.</li>
+<li>Interpret prediction intervals for <span
+class="math inline">\(Y_h\)</span>.</li>
+<li>Interpret confidence intervals for <span
+class="math inline">\(E\{Y_h\}\)</span>.</li>
+</ul>
+<p>(Midterm testing Unit 1 material.)</p>
+</div>
+</div>
+
+
+
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,387 @@
+---
+title: "Skills Quiz: Regression Diagnostics & Transformations"
+output: 
+  html_document:
+    theme: cerulean
+    code_folding: hide
+    toc: true
+    toc_float: true
+---
+
+## Instructions
+
+Use this file to keep a record of your work as you complete the "Skills Quiz: Regression Diagnostics & Transformations" assignment in Canvas.
+
+------------------------------------------------------------------------
+
+<!-- Note: The {} after each Problem and Part header allows you to keep track of what work you have completed. Write something like {Done} once you complete each problem and your html file will then show you a nice summary of what you have "done" already. -->
+
+## Problem 1
+
+```{r}
+library(mosaic)
+library(pander)
+library(ResourceSelection)
+library(alr4)
+library(DT)
+library(haven)
+library(ggplot2)
+library(car)
+library(tidyverse)
+```
+
+Open the `Davis` dataset in R, found in `library(car)`. As stated in the help file for this data set, "The subjects were men and women engaged in regular exercise."
+
+Perform a simple linear regression of the height of the individual based on their weight.
+
+### Part (a)
+
+Type out the mathematical equation for this regression model and label both $Y$ and $X$ in the equation.
+
+::: YourAnswer
+$$
+  \underbrace{Y_i}_\text{Height} = \overbrace{b_0}^{\text{estimated y-intercept}}
++ \overbrace{b_1}^{\text{estimated slope}} \underbrace{X_i}_{\text{Weight}}
+$$
+:::
+
+### Part (b)
+
+Plot a scatterplot of the data with your regression line overlaid.
+
+::: YourAnswer
+```{r}
+mylm<- lm(height~weight, data = Davis)
+plot(height ~ weight, data = Davis)
+abline(mylm)
+```
+:::
+
+### Part (c)
+
+Create a residuals vs fitted-values plot for this regression. What does this plot show?
+
+::: YourAnswer
+```{r}
+# par(mfrow = c(1,3))
+plot(mylm, which = 1)
+```
+
+Type your answer here...
+:::
+
+### Part (d)
+
+State and interpret the slope, y-intercept, and $R^2$ of this regression. Are they meaningful for this data under the current regression?
+
+::: YourAnswer
+```{r}
+summary(mylm)
+```
+
+Type your answer here...
+:::
+
+### Part (e)
+
+Run `View(Davis)` in your Console. What do you notice about observation #12 in this data set?
+
+Perform a second regression for this data with observation #12 removed. Recreate the scatterplot of Part (b) with two regression lines showing this time. The first regression line should include the outlier. The second should exclude the outlier. Include a legend to show which line is which.
+
+::: YourAnswer
+```{r}
+davis12 <-filter(Davis, weight < 130)
+mylm12<- lm(height ~ weight, data = davis12)
+b <- coef(mylm12)
+ggplot(Davis,aes(x = weight, y = height))+
+  theme_minimal()+
+  geom_point(color = "grey20")+
+  geom_smooth(method = "lm", formula = y~x, se = FALSE, color = "grey20", linewidth = 0.25)+
+  stat_function(fun = function(x) b[1] + b[2]*x, color="skyblue")+
+  theme(plot.title=element_text(hjust=0.5))+
+  labs(x = "Measured Weight of the Individual in kg (weight)", y = "Measured Height of the Individual in cm (height)",title = "Exercising Individuals (Davis data set)")
+```
+:::
+
+### Part (f)
+
+Compute the slope, y-intercept, and $R^2$ value for the regression with the outlier removed. compare the results to the values when the outlier was present.
+
+::: YourAnswer
+```{r}
+summary(mylm12)
+```
+
+Type your answer here...
+:::
+
+### Part (g)
+
+Create a residuals vs fitted-values plot for the regression with the outlier removed. How do things look now?
+
+::: YourAnswer
+```{r}
+plot(mylm12, which = 1)
+```
+
+Type your answer here...
+:::
+
+------------------------------------------------------------------------
+
+## Problem 2
+
+Open the **Prestige** data set found in `library(car)`.
+
+Perform a regression that explains the 1971 average annual **income** from jobs according to their "Pineo-Porter **prestige** score for occupation, from a social survey conducted in the mod-1960's."
+
+### Part (a)
+
+Plot the data and fitted simple linear regression line.
+
+::: YourAnswer
+```{r}
+prestigelm <- lm(income ~ prestige, data = Prestige)
+plot(income ~ prestige, data = Prestige, col = "green")
+abline(prestigelm)
+```
+:::
+
+### Part (b)
+
+State the estimated values for $\beta_0$, $\beta_1$, and $\sigma$ for this regression.
+
+::: YourAnswer
+```{r}
+summary(prestigelm)
+```
+:::
+
+### Part (c)
+
+Create a residuals vs fitted-values plot and a Q-Q Plot of the residuals for this regression.
+
+::: YourAnswer
+```{r}
+par(mfrow = c(1,3))
+plot(prestigelm, which = 1)
+plot(prestigelm, which = 2)
+qqPlot(prestigelm$residuals)
+```
+:::
+
+### Part (d)
+
+Comment on any difficulties the diagnostic plots in Part (c) reveal about the regression.
+
+Comment on which estimates of Part (b) are likely effected by these difficulties.
+
+::: YourAnswer
+Type your answer here...
+:::
+
+------------------------------------------------------------------------
+
+## Problem 3
+
+Open the **Burt** data set from library(car).
+
+This data set is famous for being fraudulent, or fake. See ?Burt for more details. One of the first indicators that it was fraudulent was revealed by regressing IQbio \~ IQfoster. This regression was just a little too good to be real. (Note that for social science data, like this data, $R^2$ values above 0.3 are impressive. Values above 0.7 are rare.)
+
+### Part (a)
+
+Plot the data and fitted regression line. State the estimated values of $\beta_0$, $\beta_1$, and $\sigma$ as well as the $R^2$ of the regression.
+
+::: YourAnswer
+```{r}
+burtlm <- lm(IQbio ~ IQfoster, data = Burt)
+plot(IQbio ~ IQfoster, data = Burt)
+abline(burtlm)
+summary(burtlm)
+```
+:::
+
+### Part (b)
+
+Create a (1) residuals vs. fitted-values plot, (2) Q-Q Plot of the residuals, and (3) residuals vs. order plot for this regression. Are any problems with regression assumption violations visible in these plots?
+
+::: YourAnswer
+```{r}
+par(mfrow = c(1,3))
+plot(burtlm, which = 1)
+plot(burtlm, which = 2)
+qqPlot(burtlm$residuals)
+```
+:::
+
+### Part (c)
+
+Comment on what the three diagnostic plots of Part (b) show for the regression.
+
+::: YourAnswer
+Type your answer here...
+:::
+
+------------------------------------------------------------------------
+
+## Problem 4
+
+Open the **mtcars** data set in R.
+
+Perform a regression of **mpg** explained by the **disp**lacement of the vehicle's engine.
+
+### Part (a)
+
+Plot the data and fitted regression line. State the estimated values of $\beta_0$, $\beta_1$, and $\sigma$ as well as the $R^2$ of the regression.
+
+::: YourAnswer
+```{r}
+carslm <- lm(mpg ~ disp, data = mtcars)
+plot(mpg ~ disp, data = mtcars)
+abline(carslm)
+summary(carslm)
+```
+:::
+
+### Part (b)
+
+Create a (1) residuals vs. fitted-values plot, (2) Q-Q Plot of the residuals, and (3) residuals vs. order plot for this regression. Are any problems with regression assumption violations visible in these plots?
+
+::: YourAnswer
+```{r}
+par(mfrow = c(1,3))
+plot(carslm, which = 1)
+plot(carslm, which = 2)
+qqPlot(carslm$residuals)
+```
+:::
+
+### Part (c)
+
+Comment on what the three diagnostic plots of Part (b) show for the validity of the values computed in Part (a).
+
+::: YourAnswer
+Type your answer here...
+:::
+
+## Problem 5
+
+Open the **Orange** data set found in R.
+
+Perform a regression that explains the **circumference** of the trunk of the orange tree as the tree **age**s.
+
+### Part (a)
+
+Plot the data and fitted simple linear regression line.
+
+::: YourAnswer
+```{r}
+orangelm <- lm(circumference ~ age, data = Orange)
+plot(circumference ~ age, data = Orange)
+abline(orangelm)
+```
+:::
+
+### Part (b)
+
+State the estimated values for $\beta_0$, $\beta_1$, and $\sigma$ for this regression.
+
+::: YourAnswer
+```{r}
+summary(orangelm)
+```
+:::
+
+### Part (c)
+
+Create a residuals vs fitted-values plot and a Q-Q Plot of the residuals for this regression.
+
+::: YourAnswer
+```{r}
+par(mfrow = c(1,3))
+plot(orangelm, which = 1)
+plot(orangelm, which = 2)
+qqPlot(orangelm$residuals)
+```
+:::
+
+### Part (d)
+
+Comment on any difficulties the diagnostic plots in Part (c) reveal about the regression.
+
+Comment on which estimates of Part (b) are likely effected by these difficulties.
+
+::: YourAnswer
+Type your answer here...
+:::
+
+### Part (e)
+
+Perform a Box-Cox analysis of the regression. Which Y-transformation is suggested?
+
+::: YourAnswer
+```{r}
+boxCox(orangelm)
+```
+
+Type your answer here...
+:::
+
+### Part (f)
+
+Perform a regression with the transformed y-variable. Plot the regression in the transformed units. Diagnose the fit of the regression on the transformed data.
+
+::: YourAnswer
+```{r}
+# lm(sqrt(Y) ~ X)
+orangelmT <- lm(sqrt(circumference) ~ age, data = Orange)
+summary(orangelmT)
+b <- coef(orangelmT)
+plot(circumference ~ age, data = Orange)
+curve( ((b[1] + b[2] * x)^2), add = TRUE)
+abline(orangelm, col = "orange")
+```
+:::
+
+### Part (g)
+
+Write out the fitted model for $\hat{Y}_i'$. Then solve the transformed model back into the original units for $\hat{Y}_i$. Then compute the following.
+
+When $X_i = 500$, then $\hat{Y}_i = \ldots$.
+
+::: YourAnswer
+$$
+  \hat{Y}_i' = ...
+$$
+
+$$
+  \hat{Y}_i = ...
+$$
+:::
+
+### Part (h)
+
+Plot the data in the original units. Place the transformed line, back in the original units, on this plot.
+
+::: YourAnswer
+```{r}
+#Type your code here...
+```
+:::
+
+------------------------------------------------------------------------
+
+```{=html}
+<style>
+
+.YourAnswer {
+  color: #317eac;
+  padding: 10px;
+  border-style: solid;
+  border-width: 2px;
+  border-color: skyblue4;
+  border-radius: 5px;
+}
+
+</style>
+```

@@ -1,0 +1,217 @@
+---
+title: "Case Study 2 BF[2]"
+output: 
+  html_document:
+    theme: flatly
+    code_folding: hide
+    toc: true
+    toc_float: true
+editor_options: 
+  markdown: 
+    wrap: 79
+---
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+library(readr)
+library(mosaic)
+library(tidyverse)
+library(car)
+library(emmeans)
+library(readxl)
+library(ggplot2)
+library(Hmisc)
+library(knitr)
+library(pander)
+bf2data <- read.csv("../../Data/BF2Data.csv")
+bf2data <- select(bf2data, coats, type, time)
+bf2data <- mutate(bf2data, minutes = time / 60)
+bf2data$type <- as.factor(bf2data$type)
+```
+
+## Introduction
+
+I am someone who is really interested in nail polish. I have an in-depth
+understanding of the prep done to make nail polish last longer, the different
+types and application methods of nail polish, and an understanding of the
+various nail polish brands. Along with this, I have been curious to the factors
+that may effect the dry time for regular (air-dry) nail polish. Different
+factors, like humidity, age of the polish, or brand, have a well known effect
+on this variable.
+
+In this experiment, I measured two different types of polish (iridescent and
+creme) against the number of coats applied (1 or 2) to determine what has the
+greatest effect on the time it takes for your nail polish to dry. I am running
+an analysis of variance (ANOVA), with a basic factorial of 2 for the design. I
+have added the important information regarding variables, factors, and units
+below.
+
+Response Variable: Time til Dry
+
+Treatment Factor 1: Type of Polish (Creme, Iridescent)
+
+Treatment Factor 2: Number of Coats (1, 2)
+
+Experimental Units: 4 Different Bottles of Polish
+
+Research Question: Does the interaction between type of polish and number of
+coats have a significant effect on the time it takes for nail polish to dry?
+
+Here I have included my effects model formula for this analysis of variance:
+
+$$ Y_{ijk} = \mu + \alpha_i + \beta_j + (\alpha\beta)_{ij} + \epsilon_{ij} $$
+And my null and alternative hypotheses:
+
+The main effect of type of polish: $$ H_0: \alpha_{i} = 0 \text{ for all }i$$
+
+$$ H_a: \alpha_i \ne 0 \text{ for some }i $$The main effect for the number of
+coats:
+
+$$ H_0: \beta_j = 0 \text{ for all }j
+$$
+
+$$
+H_a: \beta_j \ne 0 \text{ for some }j
+$$
+
+The interaction between polish type and number of coats:
+
+$$
+H_0: (\alpha\beta)_{ij} = 0 \text{ for all }ij
+$$
+
+$$
+H_a: (\alpha\beta)_{ij} \ne 0 \text{ for some }ij
+$$
+
+And finally, my alpha significance level: $$ (\alpha = 0.05) $$
+
+## Method
+
+To run this case study, I enlisted the help of my future sister-in-law, Abby.
+She and I pooled together our nail polish collection and were able to find 4
+bottles of polish that would suit the requirements for this experiment. The
+requirements set were like so:
+
+- We needed two polishes that were labelled as "creme" polishes- AKA a type of
+  polish that is one solid color, decently opaque, and has no shimmer or
+  glitter in it.
+
+- We needed two polishes that were labelled as "iridescent" polishes- AKA a
+  type of polish that is usually sheer, and when shifting angles it shows many
+  different sparkles and colors in a cohesive manner.
+
+Because Abby and I didn't track down the purchase dates for the polishes
+picked, we can't control for the factor of age of polish, despite it having a
+known effect on dry time. However, we did control for the humidity, skill of
+application, and thickness of coats. We controlled for these by painting our
+nails in the same room at the same time, checking to make sure we were painting
+as similarly to one another as possible. Due to the fact that our pooled
+collection is still quite narrow, we couldn't randomly select polishes as much
+as I'd like to have. Thus, this experiment leans more into a quasi-experimental
+design, simply because we had to "cherry-pick" our sample size to match the
+population.
+
+We measured the dry time simply. We first defined "dry" as: "when pressing on
+the applied polish with your finger, no indents or displacement is visible".
+Then, we each started a stopwatch for every finished application, and stopped
+the stopwatch when the polish was determined to be dry. For second-coat
+applications, the first coat was given 5 seconds to set before adding a
+similarly thick coat.
+
+Summary of Factors and Controls:
+
+Controlled - Varied: Who applies the polish
+
+Controlled - Held Constant: Thickness of application, previous polish on nail,
+if the polish bottle was shaken prior to use
+
+Not Controlled - Measured: Humidity in room
+
+Not Controlled - Not Measured: Age of polish
+
+### Photos From the Experiment
+
+![](images/IMG_5065.JPEG){width="267"}
+
+![](images/IMG_5066.JPEG){width="150"}
+
+## Analysis
+
+Below, we can see the interaction between type and number of coats. While there
+is a noticeable difference between the two, and the lines on the interaction
+plot aren't parallel, the interaction doesn't have much of an effect on dry
+time. Instead, we see that the number of coats is the most significant factor
+regarding the dry time.
+
+```{r}
+interaction.plot(factor(bf2data$type), 
+                 bf2data$coats, bf2data$minutes,
+                 xlab = "Type of Polish",
+                 ylab = "Time til dry (in minutes)",
+                 main = "Effect of Type of Polish and Number of Coats\non Nail Polish Dry Time",
+                 trace.label = "Number\n   of Coats",
+                 type = 'b',
+                 pch = 16,
+                 lty = 1,
+                 col = c("pink", "purple"))
+```
+
+```{r}
+kable(favstats(minutes ~ type + coats, data = bf2data)[c(1,7,8,9)])
+bf2aov <- aov(minutes ~ type + coats + type:coats, data = bf2data)
+pander(summary(bf2aov))
+```
+
+The above ANOVA summary table shows p-values of varying significance. The only
+significant factor is number of coats, with the type of polish barely passing
+insignificance and the interaction wildly passing into insignificance. Thus,
+while we fail to reject the null hypothesis for the interaction, we can safely
+fail the null hypothesis for the number of coats. However, a larger issue is
+present. The standard deviations between the groups are far too different in
+size from one another, therefore failing a vital assumption of ANOVA.
+
+```{r}
+dummy.coef(bf2aov)
+```
+
+### Diagnostics
+
+The diagnostic plots show varying degrees of normality and assumption
+violation. Most notably, constant variance is very much violated with its clear
+megaphone shape. This was established earlier with the large differences in
+standard deviations from the favstats table. But, the Quantile-Quantile and
+Independence plots pass the assumptions well.
+
+```{r}
+par(mfrow = c(1, 3))  
+qqPlot(bf2aov$residuals,        
+       main = "Residuals - Normality",        
+       id = FALSE)  
+plot(bf2aov$residuals ~ bf2aov$fitted.values,      
+     main = "Residuals - Constant Variance",      
+     xlab = "Fitted Values",      
+     ylab = "Residuals") 
+abline(h = 0, col = "red", lwd = 2)  
+plot(bf2aov$residuals,      
+     main = "Residuals - Independence",      
+     xlab = "Index",      
+     ylab = "Residuals",      
+     type = "b") 
+abline(h = 0, col = "red", lwd = 2)
+```
+
+## Conclusion
+
+\*\* Group means/effect means
+
+\*\* P-value
+
+\*\* Confidence intervals
+
+From this experiment, the results are mixed and not as clear as I would've
+hoped. It was clear that one of the iridescent polishes, "Let's Get Digital" by
+Sally Hansen, skewed the data out of normality. We suspect that this is due to
+its age; Abby commented a few times that it's gotten "goopier" as time has gone
+on, and that likely is the main contributing factor to its lengthy dry time.
+But, that polish aside, this experiment further confirms that the more coats
+applied, the longer it takes for your nail polish to dry.

@@ -1,0 +1,200 @@
+---
+title: "Predicting the Weather"
+format: 
+  html:
+    embed-resources: false
+    code-fold: true
+---
+
+```{r setup, include=FALSE}
+library(mosaic)
+library(pander)
+library(ResourceSelection)
+library(alr4)
+library(DT)
+library(haven)
+library(ggplot2)
+library(car)
+library(tidyverse)
+library(readxl)
+library(dplyr)
+library(readxl)
+rexweather <- read_excel("../../Data/predictingweather.xlsx")
+rexweather<-rexweather |> 
+  rename(InitialDate=DATEI,
+         PostDate=DATEP)
+```
+
+```{r}
+#| message: false
+#| warning: false
+#| inclue: false
+rexlm<-lm(Temp~Pressure,data=rexweather)
+rexweather$InitialDate<-as.Date(substr(rexweather$InitialDate,1,10))
+rexweather$PostDate<-as.Date(substr(rexweather$PostDate,1,10))
+```
+
+# Predicting the Weather: An Analysis
+
+### Introduction
+
+Many individuals want to know what the weather will be like in advance- this is made clear by both how many weather tracking and prediction tools are available to the general population and by how often these tools are observed and used by said population. Many weather sources, however, omit the truth that their outputs are simply predictions and instead choose to label them with definitive verbiage like "Today's temperature range **is**..." and "Sunday's low **will be**...". The intention with this analysis is to showcase how despite how precise (or likely in my case, how *imprecise*) your weather prediction tools may be, there is no way for us to contain full assurance as to what the weather will be before it has happened.
+
+### Graphic of the Linear Regression Relationship
+
+##### *Including the predictions made for Monday, September 21st*
+
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+#| inclue: false
+ggplot(rexweather,aes(x=Pressure,y=Temp))+
+  geom_point(color="slateblue",shape=19,size=2,alpha=.8)+
+  geom_segment(x=30.11,y=74.5,xend=30.11,yend=67,linewidth=0.5,color="coral3",
+               linetype="twodash")+
+  geom_segment(x=0,y=72,xend=30.3,yend=72,linetype="solid",color="darkturquoise",
+               linewidth=0.5)+
+  geom_smooth(method="lm",formula=y~x,se=FALSE,linewidth=1,color="darkslateblue")+
+  geom_point(x=30.11,y=74.93,color="coral1",shape=18,size=4)+
+  geom_label(label="Final Prediction: 74.93 F",x=30.11,y=66,label.padding=unit(0.2,"lines"),label.size=0.3,color="darkslateblue",
+             fill="cornsilk")+
+  theme(plot.title=element_text(hjust=0.5))+
+  labs(
+    title="Maximum Temperature Trend and Prediction for Monday,\n September 21st, in Rexburg, Idaho",
+       x="Barometric Pressure (Hg) Collected 2 Days Prior",
+       y="Maximum Daily Temperature (F)")+
+  geom_segment(x=29.575,y=72,xend=29.575,yend=77,linetype="twodash",
+               color="darkturquoise",linewidth=0.5)+
+  geom_label(label="Initial Prediction: 72 F",x=29.575,y=79,label.padding=unit(0.2,"lines"),label.size=0.3,
+             color="darkslateblue",fill="cornsilk")
+```
+
+On the scatterplot, there is evidently some loose crowding around the line, but not enough to clearly indicate a statistical significance of a relationship between barometric pressure and the maximum temperature two days later.
+
+### Data, Interpretation, and Assumptions
+
+##### *The Data*
+
+I looked at the barometric pressure on days where it was raining or storming from August to October, from the years 2023 to 2026 at 3:53 PM, as roughly each days' maximum temperature is around 3 to 5 PM in the data recorded. I wanted to choose a consistent and somewhat relevant time to record the measurement.
+
+For this specific analysis, because I am aiming to predict the maximum temperature for Monday- two days ahead of when I am submitting this report- I am choosing my barometric pressure data from two days prior to match the conditions of this projection.
+
+Below, I have included the data used in this analysis and a further explanation of each column.
+
+*InitialDate* refers to the date I collected the barometric pressure data from. On most of these days, there was rain or a storm.
+
+*Pressure* refers to the barometric pressure in inches of mercury (inHg, or Hg). Barometric pressure is the atmospheric pressure, which is commonly reported in detailed weather data as it impacts several important weather factors.
+
+*PostDate* refers to the date I collected the maximum temperature data from.
+
+*Temp* is the day's maximum temperature in Fahrenheit.
+
+```{r}
+DT::datatable(rexweather)
+```
+
+[Source of Weather Data](https://www.timeanddate.com/weather/@5605242/historic?month=9&year=2026)
+
+##### *The Interpretations*
+
+To better understand the graphic from earlier, I have included the numerical summary of the regression performed in this analysis here. From the summary, one of the key things to note is that the p-value of our x variable, pressure, is above 0.05 (0.05 being the chosen significance level), meaning that we cannot conclude a statistically significant relationship between the two variables. With the produced predicted temperature of 74.93, I have chosen to round up to the nearest whole number, as the data I recorded only showed a whole number for the temperature.
+
+```{r}
+pander(summary(rexlm),caption="Numeric Result of the Rexburg Weather Regression")
+pander(predict(rexlm,data.frame(Pressure=30.11)),caption="Prediction of the Maximum Temperature for September 21st")
+```
+
+My hypothesis for this is that there is a linear and significant relationship between barometric pressure and the maximum daily temperature. I believe that as the barometric pressure increases, so does the temperature
+
+The *True Regression Model*:
+
+$$
+\underbrace{{Y}_i}_{\text{Max Temp}}
+=
+\overbrace{\beta_0}^{\text{Y-Intercept}}
++
+\overbrace{\beta_1}^{\text{Slope}}
+\underbrace{X_i}_{\text{Pressure}} \text{where} \ \epsilon_i \sim N(0, \sigma^2)$$
+
+The *Hypotheses and Significance level*:
+
+$$
+\begin{aligned} H_0 &: \beta_1 = 0 \\ H_a &: \beta_1 \neq 0 \\ \alpha &= 0.05 \end{aligned}
+$$ The *Estimated Regression Model:*
+
+$$
+\underbrace{\hat{Y}_i}_{\text{Max Temp}}
+=
+\overbrace{b_0}^{\text{Estimated Y-Intercept}}
++
+\overbrace{b_1}^{\text{Estimated Slope}}
+\underbrace{X_i}_{\text{Pressure}}
+$$
+
+The *Prediction Equation*:
+
+$$
+\begin{aligned}
+{\text{Temp}}
+&= -533.4 + 20.2(\text{Pressure}) \\
+&= -533.4 + 20.2(30.11) \\
+&=74.93^\circ\text{F}
+\end{aligned}
+$$
+
+From these models and the summary, we can interpret the slope: For every one unit increase in barometric pressure, the average maximum temperature increases by roughly 20.2 degrees Fahrenheit.
+
+##### *The Assumptions*
+
+In order to see fully how appropriate this linear regression model is in this analysis, I have added three diagnostic plots and their interpretations below.
+
+*Residuals vs Fitted Plot* shows a clear trend, with each point grouping towards the center of the plot. This shows that we lack both a linear relationship between the variables and adequate constant variance.
+
+*Q-Q Residuals Plot* shows a distinct lack of normality, displaying a heavy left skew in the data; the error terms lack constant variance.
+
+Finally, the *Residuals vs Order Plot* is the only one of the plots that is normal. The lack of trend within the points show that the error terms are independent.
+
+```{r}
+## Diagnostic Plots
+par(mfrow = c(1, 3))
+
+# 1. Normality (Q-Q Plot)
+qqPlot(rexlm$residuals,main = "Residuals - Normality",
+id = FALSE)
+
+# 2. Constant Variance (Residuals vs Fitted)
+plot(rexlm$fitted.values,rexlm$residuals,main = "Residuals - Constant Variance",xlab = "Fitted Values",ylab = "Residuals")
+abline(h = 0, col = "red", lwd = 2)
+
+# 3. Independence (Residuals vs Index)
+plot(rexlm$residuals,
+     main = "Residuals - Independence",xlab = "Index",ylab = "Residuals",type = "b")
+abline(h = 0, col = "red", lwd = 2)
+par(mfrow = c(1, 1))
+ 
+```
+
+### Conclusions
+
+As stated above, there is ample evidence that this linear regression is not accurate. With the produced p-value, we must fail to reject the null hypothesis and say that there is no statistically significant evidence to suggest a linear relationship between barometric pressure and maximum temperature. With our diagnostic plots, two of the three failed noticeably, furthering that this analysis is inaccurate.
+
+I would like to note that there is a well documented and observed positive linear relationship between barometric pressure and the weather. But the results I produced clearly shows that I made an error (or several) with my data collection process. Were I to run this again, I would look further into the factors for selecting the pressure data, such as selecting times where a storm was at its peak or end as opposed to a flat decision of 3:53 PM.
+
+### Addendum: Prediction Interval
+
+As per the request of the Class Activity, I have added here the prediction interval and its related graph.
+
+```{r}
+#| message: false
+#| warning: false
+b <- coef(rexlm)
+predict(rexlm, data.frame(Pressure = 30.11), interval = "prediction")
+
+ggplot(rexweather, aes(x = Pressure, y = Temp)) + 
+  geom_point() +
+  stat_function(fun=function(x) (b[1] + b[2]*x) ) + 
+  geom_segment(aes(x = 30.11, xend = 30.11, y = 52.18105, 
+                   yend = 97.67367),
+               color="red", lwd=2)
+```

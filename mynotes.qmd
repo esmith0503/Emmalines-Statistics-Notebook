@@ -1,0 +1,625 @@
+---
+title: "Random Class/HW Notes"
+---
+
+```{r setup, include=FALSE}
+library(mosaic)
+library(pander)
+library(ResourceSelection)
+library(alr4)
+library(DT)
+library(haven)
+library(ggplot2)
+library(car)
+library(tidyverse)
+gss2021 <- read_sas("./Data/gss2021.sas7bdat", 
+    NULL)
+HSS <- read_csv("./Data/HighSchoolSeniors.csv",show_col_types=FALSE)
+```
+
+# Notes and Homework {.panel-tabset}
+
+## Simple Logistic Regression 
+
+### Class Notes 
+
+Logistic regressions are when we want to know the probability that a situation will occur. So with kidsfeet, boys and length, what are the odds that the longer the foot means that it belongs to a boy? do not use a logistic regression graph to say that boys have longer feet. use a boxplot for that. a logistic regression graph says "what's the chance that it's a boy?" avoid our situations which could be solved with a t-test
+
+baseline odds nonsense...
+
+log(odds) is linear
+
+baseline odds = $e^{b_0}(e^{b_1})^{X_i}$
+
+the odds that $Y_i = 1$ are $\pi_i/1-\pi_i$ 
+
+so, for every centimeter that the length of the foot increases, multiply 1.66 for the odds that it is a boy. 
+
+```{r}
+myglm<-glm(sex=="B"~length,data=KidsFeet,family=binomial)
+summary(myglm) %>% pander()
+plot(sex=="B"~length,data=KidsFeet,col=as.factor(sex))
+curve(exp(-12.49+0.5074*x)/(1+exp(-12.49+0.5074*x)),add=TRUE)
+exp(-12.49+0.5074*25)/(1+exp(-12.49+0.5074*25))
+b<-coef(myglm)
+exp(b[1])
+exp(b[2])
+```
+
+### Homework Notes/Work/Answers
+
+Question 2:
+
+```{r}
+#library (alr4) and dataset (Challeng)
+chall.glm <- glm(fail>0 ~ temp, data=Challeng, family=binomial)
+```
+
+Question 3: 
+
+```{r}
+#dataset (infert)
+infert.glm<-glm((spontaneous>0)~age,data=infert,family=binomial)
+summary(infert.glm)
+plot((spontaneous>0)~age,data=infert)
+table(infert$age)
+pchisq(334.01,246,lower.tail=FALSE)
+```
+
+Question 4: 
+
+```{r}
+#library (mosaic) dataset (Galton)
+galt.glm<-glm((sex=="M")~height,data=Galton,family=binomial)
+summary(galt.glm)
+plot((sex=="M")~height,data=Galton)
+curve(exp(-52.98422+0.79683*x)/(1+exp(-52.98422+0.79683*x)),add=TRUE)
+b<-coef(galt.glm)
+exp(b[1])
+exp(b[2])
+exp(-52.98422+0.79683*60)/(1+exp(-52.98422+0.79683*60)) #false
+exp(-52.98422+0.79683*70)/(1+exp(-52.98422+0.79683*70)) #true
+exp(-52.98422+0.79683*66.5)/(1+exp(-52.98422+0.79683*66.5)) #true
+exp(-52.98422+0.79683*65)/(1+exp(-52.98422+0.79683*65))
+table(Galton$height)
+hoslem.test(galt.glm$y,galt.glm$fitted,g=10)
+
+```
+
+
+## Chi Squared Test 
+
+### Class Notes
+
+
+```{r}
+gssmar<-gss2021 %>% 
+  select(PREMARSX,HAPMAR) %>% 
+  na.omit() %>% 
+  mutate(PREMARSX=case_when(
+  PREMARSX==1~"ALWAYS WRONG",
+  PREMARSX==2~"ALMST ALWAYS WRG",
+  PREMARSX==3~"SOMETIMES WRONG",
+  PREMARSX==4~"NOT WRONG AT ALL"
+  ),
+  HAPMAR=case_when(
+  HAPMAR==1~"VERY HAPPY",
+  HAPMAR==2~"PRETTY HAPPY",
+  HAPMAR==3~"NOT TOO HAPPY"
+  ))
+rownames
+colnames
+marriaget <- table(gssmar$PREMARSX,gssmar$HAPMAR)
+rownames(marriaget) <- c("ALWAYS WRONG", "ALMST ALWAYS WRG", "SOMETIMES WRONG","NOT WRONG AT ALL")
+colnames(marriaget) <- c("VERY HAPPY", "PRETTY HAPPY","NOT TOO HAPPY")
+marriaget %>% 
+  pander(split.table=Inf)
+```
+
+
+```{r message=FALSE, warning=FALSE}
+chisq.test(marriaget) %>% 
+  pander()
+```
+
+```{r message=FALSE, warning=FALSE}
+marriage<-chisq.test(marriaget)
+marriage$expected
+marriage$residuals
+```
+
+we keep the expected counts to make sure our test is appropriate. 
+
+```{r}
+ggplot(gss2021, aes(x=PREMARSX, fill=HAPMAR)) + 
+  geom_bar(position="dodge", color="darkgray") +
+  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1)) + 
+  labs(title="Hi", y="Count", x="How Often R Prays", fill="Legend Title")
+```
+
+ggplot is a great way to go if you have a dataset but not if you only have tally counts.
+
+#### Base R Approach
+
+```{r}
+mytable2 <- table(gss2021$PRAY, gss2021$GOD)
+
+rownames(mytable2) <- c("Several times a day", "Once a day", "Several times a week", "Once a week", "Less than once a week", "Never") 
+
+colnames(mytable2) <- c("Don't believe", "Don't know, no way to find out", "Higher power", "Believe sometimes", "Believe with doubts", "No doubts") #these replace the 1 and 2
+
+mytable2 %>%
+  pander(split.table=Inf)
+
+barplot(mytable2, beside=TRUE, legend.text=TRUE, args.legend=list(x="topleft", bty="n", title="Color Legend"), col=c("#3288bd","#99d594","#e6f598","#fee08b","#fc8d59","#d53e4f"), cex.names=0.5, main="My main title", ylab="Stuff goes here", xlab="Good label here")
+
+chisq.test(mytable2)
+
+mytabletest2<-chisq.test(mytable2)
+
+## interpretable results from the difference from what was expected in percentages.
+mytabletest2$residuals*(1/sqrt(mytabletest2$expected))*100
+
+```
+
+#### ggplot Approach
+
+```{r}
+
+gss20211 <- gss2021 %>%
+  select(PRAY, GOD) %>%
+  na.omit() %>%
+  mutate(PRAY = case_when(
+    PRAY == 1 ~ "Several times a day", 
+    PRAY == 2 ~ "Once a day", 
+    PRAY == 3 ~ "Several times a week", 
+    PRAY == 4 ~ "Once a week", 
+    PRAY == 5 ~ "Less than once a week", 
+    PRAY == 6 ~ "Never"
+  ),
+  GOD = case_when(
+    GOD == 1 ~ "Don't believe", 
+    GOD == 2 ~ "Don't know, no way to find out",
+    GOD == 3 ~ "Higher power", 
+    GOD == 4 ~ "Believe sometimes", 
+    GOD == 5 ~ "Believe with doubts", 
+    GOD == 6 ~ "No doubts")
+)
+
+
+mytable3 <- table(gss20211$PRAY, gss20211$GOD)
+
+mytable3 %>%
+  pander(split.table=Inf)
+
+
+
+ggplot(gss20211, aes(x=PRAY, fill=GOD)) + 
+  geom_bar(position="dodge", color="darkgray") +
+  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1)) + 
+  labs(title="Hi", y="Count", x="How Often R Prays", fill="Legend Title")
+
+```
+
+### Homework Notes/Work/Answers
+
+Question 3:
+
+```{r message=FALSE, warning=FALSE}
+glasses <- cbind( Males = c(Glasses = 5, Contacts = 12, None = 18), Females = c(Glasses = 4, Contacts = 14, None = 22))
+glasses
+barplot(glasses,beside=TRUE,legend.text=TRUE,args.legend=list(x="topleft",bty="n"))
+chis.glasses<-chisq.test(glasses)
+chis.glasses$expected
+chis.glasses
+```
+
+Question 4:
+
+```{r message=FALSE, warning=FALSE}
+education <- cbind( `United States` = c(Engineering = 61941, `Natural Science` = 111158, `Social Science` = 182166), `Western Europe` = c(Engineering = 158931, `Natural Science` = 140126, `Social Science` = 116353), Asia = c(280772, 242879, 236018))
+education
+chis.education<-chisq.test(education)
+chis.education$expected
+chis.education
+barplot(education,beside=TRUE,legend.text=TRUE,args.legend=list(x="topleft",bty="n"),main="College Degrees Awarded By Region")
+chis.education$residuals
+```
+
+Question 5:
+
+```{r message=FALSE, warning=FALSE}
+## this is an ANOVA test
+insect.aov<-aov(count~spray,data=InsectSprays)
+summary(insect.aov)
+par(mfrow=c(1,2))
+plot(insect.aov,which=1:2)
+```
+
+### Assessment Quiz
+
+```{r}
+Kids2 <- KidsFeet %>%     
+  mutate(        
+    season = case_when(            
+      birthmonth %in% c(12,1,2) ~ "Winter",            
+      birthmonth %in% c(3,4,5) ~ "Spring",            
+      birthmonth %in% c(6,7,8) ~ "Summer",            
+      birthmonth %in% c(9,10,11) ~ "Fall"        
+   )    
+)
+```
+
+```{r}
+## Question 1
+kids.tab<-table(Kids2$season,Kids2$domhand)
+kidtest<-chisq.test(kids.tab)
+kidtest
+kidtest$expected
+## Question 2
+barplot(t(kids.tab), beside=TRUE, legend.text = TRUE, col=c("darkgray","snow","skyblue2","skyblue4"), main="Children in 4th Grade", xlab="Dominant Hand", args.legend=list(title="Dominant Hand"))
+barplot(kids.tab, beside=TRUE, legend.text = TRUE, col=c("skyblue","skyblue4"), main="Children in 4th Grade", args.legend=list(title="Dominant Hand", bty="n"), xlab="Birth Season")
+```
+
+```{r}
+air2 <- airquality %>%
+    mutate(Wind12 = case_when(Wind > 12 ~ "Windy", TRUE ~ "Calm"),
+           Temp80 = case_when(Temp > 80 ~ "Hot", TRUE ~ "Fair"))
+```
+
+```{r}
+## Question 3
+chisq.test(air2$Wind12,air2$Temp80)
+chisq.test(air2$Wind12,air2$Temp80)$residuals
+```
+
+## Permutation Tests
+
+### Class Notes
+
+What is needed for a test?
+
+1. A test statistic / Donkey
+2. Distribution of test stats / Hula Hoop
+
+
+
+```{r}
+boxplot(sample(height)~sex,data=Davis,main="Sample creates a different result often")
+boxplot(height~sex,data=Davis,main="The same result comes every time")
+```
+
+use the "for" code to run the code automatically a certain amount of times. industry standard is 2000 times.
+
+```{r}
+HSSRTG<-HSS %>% 
+    select(Gender,Reaction_time) %>% 
+    drop_na %>% 
+    filter(Reaction_time<=1&Reaction_time>=0.1)
+t.test(Reaction_time~Gender,data=HSSRTG,mu=0,alternative="greater",conf.level=0.95)
+```
+
+```{r}
+HSStest<-t.test(Reaction_time~Gender,data=HSSRTG,mu=0,alternative="greater",conf.level=0.95)
+HSSstat<-HSStest$statistic
+
+N<-2000
+pHSStestStats<-rep(NA,N) 
+for (i in 1:N){
+  pHSS<-t.test(sample(Reaction_time)~Gender,data=HSSRTG,mu=0,alternative="greater",conf.level=0.95)
+  pHSStestStats[i]<-pHSS$statistic
+}
+
+hist(pHSStestStats,col="royalblue")
+abline(v=HSSstat,col="skyblue",lwd=3)
+sum(pHSStestStats>=HSSstat)/N
+```
+
+Because my abline isn't showing, due to it being past the graph, we can pretty safely assume we are rejecting the null. 
+
+if the requirements of the parametric test are satisfied, then the histograms will match.
+
+```{r}
+mtcars1<-filter(mtcars,cyl%in%c(4,8))
+mttest<-t.test(wt~cyl,data=mtcars1)
+mtteststat<-mttest$statistic
+mtteststat
+mttest
+N<-2000
+permmtteststat<-rep(NA,N)
+for (i in 1:N){
+  permmttest<-t.test(sample(wt)~cyl,data=mtcars1)
+  permmtteststat[i]<-permmttest$statistic
+}
+hist(permmtteststat,col="royalblue")
+abline(v=mtteststat,col="red",lwd=3)
+2*sum(permmtteststat>=mtteststat)/N
+```
+
+```{r}
+dia.aov<-aov(price~clarity,data=diamonds)
+diaTestStat<-summary(dia.aov)[[1]]$`F value`[1]
+diaTestStat
+N<-100
+PdiaTestStat<-rep(NA,N)
+for(i in 1:N){
+  Pdia.aov<-aov(sample(price)~clarity,data=diamonds)
+  PdiaTestStat[i]<-summary(Pdia.aov)[[1]]$`F value`[1]
+}
+hist(PdiaTestStat,col="royalblue")
+abline(v=diaTestStat,col="red",lwd=3)
+sum(PdiaTestStat>=diaTestStat)/N
+```
+
+```{r}
+SAT.glm<-glm(sat>1000~expend,data=SAT,family=binomial)
+SATteststat<-summary(SAT.glm)[[12]][2,3]
+SATteststat
+N<-100
+pSATteststat<-rep(NA,N)
+for (i in 1:N){
+  pSAT.glm<-glm(sample(sat>1000)~expend,data=SAT,family=binomial)
+  pSATteststat[i]<-summary(pSAT.glm)[[12]][2,3]
+}
+hist(pSATteststat,col="royalblue")
+abline(v=SATteststat,col="red")
+```
+
+### Homework Notes/Work/Answers 
+
+Question 3:
+
+```{r}
+set.seed(1140411)
+   sample1 <- rnorm(30, 69, 2.5)
+   sample2 <- rnorm(30, 69, 2.5)
+   theData <- data.frame(values = c(sample1,sample2), group = rep(c(1,2), each=30)) 
+   boxplot(values ~ group, data = theData)
+```
+
+```{r}
+myTest<-t.test(values~group,data=theData,mu=0)
+observedTestStat<-myTest$statistic
+myTest
+observedTestStat
+N<-2000
+permutedTestStats<-rep(NA,N)
+for (i in 1:N){
+  permutedTest<-t.test(sample(values)~group,data=theData,mu=0)
+  permutedTestStats[i]<-permutedTest$statistic
+}
+hist(permutedTestStats)
+abline(v=observedTestStat)
+sum(permutedTestStats >= observedTestStat)/N
+sum(permutedTestStats <= observedTestStat)/N
+2*sum(permutedTestStats<=observedTestStat)/N
+```
+
+Question 4:
+
+```{r}
+set.seed(121) #ensure we each get the same set of random values
+sample1 <- rnorm(30, 185, 8) #randomly sample n=30 normally distributed values with a mu=185 and sigma=8.
+sample2 <- sample1 - rnorm(30, 0, 3.5) #randomly shift each value from sample1, but with mu=0 change overall.
+theData2 <- data.frame(values = c(sample1,sample2), group = rep(c(1,2), each=30), id = rep(c(1:30),times=2)) #load the data into a data set
+with(theData2, hist(values[group==1] - values[group==2]))
+```
+
+```{r, eval=FALSE}
+myTest2 <- myTest2 <- t.test(x = theData2$values[theData2$group == 1],y = theData2$values[theData2$group == 2],paired = TRUE, mu = 0)
+observedTestStat2 <- myTest2$statistic
+observedTestStat2
+N <- 2000      
+permutedTestStats2 <-  rep(NA, N)
+for  (i in 1:N ) {
+   permutedData2 <- sample(x=c(1,-1),size=30,replace=TRUE)
+   permutedTest2 <- with(theData2,t.test(permutedData2*(values[group==1]-values[group==2]),mu=0))
+   permutedTestStats2[i]  <-  permutedTest2$statistic
+}
+hist(permutedTestStats2)
+abline(v=observedTestStat2)
+sum(permutedTestStats2 >= observedTestStat2)/N
+sum(permutedTestStats2 <= observedTestStat2)/N
+2*sum(permutedTestStats2<=observedTestStat2)/N
+```
+
+Question 5:
+
+```{r}
+table(SaratogaHouses$fuel)
+sh.krusk<-kruskal.test(price~fuel,data=SaratogaHouses)
+sh.krusk
+boxplot(price~fuel,data=SaratogaHouses)
+SaratogaHouses %>% 
+  group_by(fuel) %>% 
+  summarise(median=median(price))
+```
+
+Question 6:
+
+```{r}
+ xyplot(len ~ dose, groups=supp, data=ToothGrowth, type=c("p","a"), auto.key=TRUE)
+```
+```{r}
+ToothGrowth1<-ToothGrowth %>% 
+  mutate(dose=as.factor(dose))
+tg.aov<-aov(len~supp+dose+supp:dose,data=ToothGrowth1)
+summary(tg.aov)
+```
+
+```{r}
+ boxplot(cloudcover ~ weekday, data=RailTrail, names=c("Weekend/Holiday", "Weekday"), ylab="Cloud Cover Measurement (in oktas)")
+```
+
+```{r}
+cc.wilcox<-wilcox.test(cloudcover~weekday,data=RailTrail)
+cc.wilcox
+```
+
+### Assessment Quiz
+
+
+
+## Practice Final Exams
+
+### PFE 1
+
+```{r}
+## Q1:
+starwars2<-starwars %>% 
+  filter(species%in%c("Wookiee","Gungan","Kaminoan")) %>% 
+  select(name,species,height) %>% 
+  filter(!is.na(height))
+boxplot(height~species,data=starwars2)
+starwars2 %>% 
+  group_by(species) %>% 
+  summarise(aveheight=mean(height))
+sw.aov<-aov(height~species,data=starwars2)
+summary(sw.aov)
+```
+
+```{r}
+## Q2:
+Highway2<-Highway1 %>% 
+  filter(lane%in%c(2,4))
+t.test(rate~lane,data=Highway2,mu=0,alternative="two.sided",conf.level=0.95)
+Highway2 %>% 
+  group_by(lane) %>% 
+  summarise(ss=sum(lane))
+qqPlot(rate~lane,data=Highway2)
+```
+
+```{r}
+## Q3:
+plot(height~age,data=Loblolly)
+lob.lm<-lm(height~age,data=Loblolly)
+summary(lob.lm)
+par(mfrow=c(1,3))
+plot(lob.lm,which=1:2)
+plot(lob.lm$residuals)
+plot(height~age,data=Loblolly)
+abline(lob.lm)
+```
+
+```{r}
+## Q5:
+wilcox.test(width~sex,data=KidsFeet)
+```
+
+```{r}
+## Q6:
+Highway1 %>% 
+  group_by(htype) %>% 
+  summarise(average=mean(rate))
+```
+
+```{r}
+## Q8:
+KidsFeet1<-KidsFeet %>% 
+  filter(name%in%c("Josh","Caitlin","David"))
+
+KidsFeet1 %>% 
+  group_by(name) %>% 
+  summarise(avewidth=mean(width))
+```
+
+```{r}
+## Q9:
+iris1<-iris %>% 
+  filter(Species%in%c("setosa","versicolor","virginica"))
+iris.lm<-lm(Sepal.Length~Sepal.Width+Species,data=iris1)
+summary(iris.lm)
+## for versicolor, we calculate (intercept+speciesversicolor) + sepal.width, or, (2.2514+1.4587)+0.8036, or, 3.71+0.804.
+```
+
+```{r}
+## Q11:
+cars.lm<-lm(speed~dist,data=cars)
+predict(cars.lm,newdata=data.frame(dist=130))
+```
+
+```{r}
+## Q12:
+# First run the initial test and gain the test statistic:
+myTest1 <- t.test(height~sex, data = Galton, mu = 0)
+observedTestStat1 <- myTest1$statistic
+
+# Now we run the permutations to create a distribution of test statistics
+N <- 2000
+permutedTestStats1 <- rep(NA, N)
+for (i in 1:N){
+  permutedTest1 <- t.test(sample(height) ~ sex, data = Galton, mu = 0)
+  permutedTestStats1[i] <- permutedTest1$statistic
+}
+
+# Now we show a histogram of that distribution
+hist(permutedTestStats1, col = "skyblue")
+abline(v = observedTestStat1, col = "red", lwd = 3)
+
+# Two-Sided p-value: This is the one we want based on our alternative hypothesis.
+2*sum(permutedTestStats1 <= observedTestStat1)/N
+myTest
+```
+
+```{r}
+## Q13:
+wilcox.test(rate~lane,data=Highway2)
+```
+
+```{r}
+## Q14:
+plot(rate~slim,data=Highway1,pch=16,xlab="Speed Limit",ylab="Accident Rate",main="1973 Minnesota Highway Safety Study")
+```
+
+```{r}
+## Q15:
+singer %>% 
+  group_by(voice.part) %>% 
+  summarise(aveheight=mean(height))
+sing.aov<-aov(height~voice.part,data=singer)
+summary(sing.aov)
+```
+
+```{r}
+## Q16:
+plot(speed > 15 ~ dist, data=cars, ylab="Probability Speed > 15 mph", xlab="Stopping Distance (feet)")
+curve(exp(-3.68686+0.08824*x)/(1+exp(-3.68686+0.08824*x)),add=TRUE)
+spd.glm<-glm(speed>15~dist,data=cars,family=binomial)
+summary(spd.glm)
+exp(-3.68686+0.08824*70)/(1+exp(-3.68686+0.08824*70))
+```
+
+```{r}
+## Q17:
+kd.aov<-aov(length~sex+domhand+sex:domhand,data=KidsFeet)
+summary(kd.aov)
+xyplot(length ~ sex, data=KidsFeet, group=domhand, type=c("p","a"), auto.key=TRUE)
+```
+
+```{r}
+## Q19:
+hist(islands, xlab="Area in Thousands of Square Miles", main="Areas of the World's Major Landmasses")
+median(islands)
+sd(islands)
+var(islands)
+max(islands)
+summary(islands)
+mean(islands)
+```
+
+```{r}
+## Q20:
+cartab<-table(mtcars$am,mtcars$cyl)
+cartab %>% pander()
+barplot(t(cartab),beside=TRUE)
+```
+
+```{r}
+## Q23:
+exp(0.251)
+```
+
+```{r}
+## Q25:
+t.test(len~supp,data=ToothGrowth)
+```

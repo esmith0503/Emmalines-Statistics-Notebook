@@ -1,0 +1,72 @@
+---
+title: "CA - CB[1]"
+format: html
+---
+
+```{r}
+#| message: false
+#| warning: false
+library(readr)
+library(mosaic)
+library(tidyverse)
+library(car)
+library(emmeans)
+library(readxl)
+library(ggplot2)
+library(Hmisc)
+library(pander)
+shrew <- read.csv("../../Data/Shrew.csv")
+```
+
+```{r}
+shrew$Shrew <- factor(shrew$Shrew)
+# using Shrew as a block design:
+stripchart(HeartRate ~ Shrew, data = shrew, vertical = TRUE)
+## not including Shrew and running it as a BF1
+# stripchart(HeartRate ~ Sleep, data = shrew, vertical = TRUE)
+
+# CB[1] aov summary:
+# using the contrasts = () allows dummy.coef() to run with GM as zero, to match the decompositions we've done in Excel.
+# when talking about the statistical significance, notate the statistical and practical significance. 
+cbaov <- aov(HeartRate ~ Shrew + Sleep, data = shrew, 
+             contrasts = list(Shrew = contr.sum, Sleep = contr.sum))
+summary(cbaov)
+dummy.coef(cbaov)
+## BF[1] aov summary:
+ bf1 <- aov(HeartRate ~ Sleep, data = shrew)
+# summary(bf1)
+# dummy.coef(bf1)
+
+par(mfrow = c(2,3))
+qqPlot(cbaov$residuals,
+       main = "Residuals - Normality CB[1]",
+       id = FALSE)
+plot(cbaov$fitted.values,
+     cbaov$residuals,
+     main = "Residuals - Constant Variance CB[1]",
+     xlab = "Fitted Values",
+     ylab = "Residuals")
+abline(h = 0, col = "red", lwd = 2)
+plot(cbaov$residuals,
+     main = "Residuals - Independence CB[1]",
+     xlab = "Index",
+     ylab = "Residuals",
+     type = "b")
+abline(h = 0, col = "red", lwd = 2)
+
+qqPlot(bf1$residuals,
+       main = "Residuals - Normality BF[1]",
+       id = FALSE)
+plot(bf1$fitted.values,
+     bf1$residuals,
+     main = "Residuals - Constant Variance BF[1]",
+     xlab = "Fitted Values",
+     ylab = "Residuals")
+abline(h = 0, col = "red", lwd = 2)
+plot(bf1$residuals,
+     main = "Residuals - Independence BF[1]",
+     xlab = "Index",
+     ylab = "Residuals",
+     type = "b")
+abline(h = 0, col = "red", lwd = 2)
+```

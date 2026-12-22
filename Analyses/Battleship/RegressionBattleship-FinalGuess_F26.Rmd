@@ -1,0 +1,176 @@
+---
+title: "Regression Battleship - Final Guess"
+author: "Emmaline Smith"
+output: 
+  html_document:
+    theme: cerulean
+    toc: true
+    toc_float: true
+    code_folding: hide
+---
+
+#  {.tabset}
+
+## Final Guess
+
+```{r message=FALSE, warning=FALSE}
+# Load any libraries you need here:
+library(Applr)
+library(tidyverse)
+
+# Read in the rdat here:
+rdat <- read.csv("rbdata_psalm_92_1.csv", header=TRUE, stringsAsFactors = TRUE)
+# Put ALL searching and scratch work at the bottom of this file
+# Put your final guess here at the top:
+```
+
+### The Model of your Guess
+
+<!-- Enter your guessed model in the math notation below. -->
+
+$$
+Y_i ={} \beta_0 + \beta_1x_{1i} + \beta_2x_{9i} + \beta_3x_{10i} \\
++ \beta_4x_{1i}x_{9i} + \beta_5x_{1i}x_{10i}
+ + \beta_6x_{9i}x_{10i} \\
++ \beta_7x_{1i}x_{3i} + \beta_8x_{9i}x_{3i}
+ + \beta_9x_{10i}x_{3i} \\
++ \beta_{10}x_{1i}x_{9i}x_{3i}
+ + \beta_{11}x_{1i}x_{10i}x_{3i}
+ + \beta_{12}x_{9i}x_{10i}x_{3i} \\
++ \beta_{13}x_{3i}x_{6i}
+ + \beta_{14}x_{3i}^{2}x_{9i}x_{10i} \\
++ \beta_{15}z_i + \beta_{16}z_ix_{3i}
+ + \beta_{17}z_ix_{3i}^{2} \\
++ \beta_{18}z_ix_{3i}^{3}
+ + \beta_{19}z_ix_{3i}^{4}
+ + \beta_{20}z_ix_{3i}^{5} + \epsilon_i,
+\qquad z_i=\mathbf{1}(x_{5i}>2).
+$$
+
+### The lm(...) of your Final Guess
+
+```{r}
+rdat$x5_body <- as.numeric(rdat$x5 > 2)
+
+final.lm <- lm(y ~ (x1 + x9 + x10)^2 + x3:(x1 + x9 + x10)^2 + x3:x6 
+               + I(x3^2):x9:x10 + x5_body + x5_body:x3 + x5_body:I(x3^2) 
+               + x5_body:I(x3^3) + x5_body:I(x3^4) + x5_body:I(x3^5), data = rdat)
+lm_latex(final.lm)
+```
+
+
+
+```{r, comment=NA}
+################################################################
+#Don't edit this part:
+  summary(final.lm)
+#and please don't pander it for this particular assignment.
+
+```
+
+### The Plot of your Final Guess
+
+```{r}
+# Plot your guess at the model here:
+# Remember, your guess only counts for credit if you correctly plot it in a single 2D scatterplot.
+
+# Please show these three things in your plot:
+# ## the data properly colored to match each "line"
+# ## the "fitted values" from your final.lm$fit with colors matching the data colors but use smaller dots or a different plotting character
+# ## your manually drawn curves of your regression model going through all fitted value points
+
+
+b <- coef(final.lm)[c(
+  "(Intercept)", "x1", "x9", "x10", "x1:x9", "x1:x10", "x9:x10",
+  "x1:x3", "x9:x3", "x10:x3", "x1:x9:x3", "x1:x10:x3",
+  "x9:x10:x3", "x3:x6", "x9:x10:I(x3^2)", "x5_body",
+  "x5_body:x3", "x5_body:I(x3^2)", "x5_body:I(x3^3)",
+  "x5_body:I(x3^4)", "x5_body:I(x3^5)")]
+
+b[17:18] <- coef(final.lm)[c("x3:x5_body", "I(x3^2):x5_body")]
+
+rdat$Fit <- final.lm$fit
+
+rdat$group <- paste0("Tail: ", rdat$x6)
+rdat$group[rdat$x10 == 1] <- "Leg 1"
+rdat$group[rdat$x9 == 1] <- "Leg 2"
+rdat$group[rdat$x1 == 1] <- "Outline 1"
+rdat$group[rdat$x1 == 1 & rdat$x9 == 1] <- "Outline 2"
+rdat$group[rdat$x1 == 1 & rdat$x10 == 1] <- "Outline 3"
+rdat$group[rdat$x9 == 1 & rdat$x10 == 1] <- "Head"
+rdat$group[rdat$x5_body == 1] <- "Body"
+
+ggplot(rdat, aes(x = x3, color = group)) +
+
+  # Tail 
+  stat_function(fun = function(x) b[1] - 2.5*b[14]*x,
+                xlim = c(-0.86, 1.02), color = "red3") +
+  stat_function(fun = function(x) b[1] - 1.5*b[14]*x,
+                xlim = c(-1.45, 1.15), color = "orangered3") +
+  stat_function(fun = function(x) b[1] - 0.95*b[14]*x,
+                xlim = c(-2.15, 1.52), color = "darkorange2") +
+  stat_function(fun = function(x) b[1] - 0.65*b[14]*x,
+                xlim = c(-2.50, 1.83), color = "goldenrod3") +
+  stat_function(fun = function(x) b[1] - 0.38*b[14]*x,
+                xlim = c(-2.52, 2.20), color = "olivedrab3") +
+  stat_function(fun = function(x) b[1] - 0.15*b[14]*x,
+                xlim = c(-2.45, 2.29), color = "green4") +
+  stat_function(fun = function(x) b[1] + 0.08*b[14]*x,
+                xlim = c(-2.26, 2.25), color = "turquoise4") +
+  stat_function(fun = function(x) b[1] + 0.3*b[14]*x,
+                xlim = c(-2.19, 1.99), color = "royalblue3") +
+
+  # Body
+  stat_function(fun = function(x)
+    b[1] + b[2] + b[4] + b[6] + b[16] +
+    (b[8] + b[10] + b[12] + b[17])*x +
+    b[18]*x^2 + b[19]*x^3 + b[20]*x^4 + b[21]*x^5,
+    xlim = c(-2.10, 1.86), color = "sienna4") +
+
+  # Head
+  stat_function(fun = function(x)
+    b[1] + b[3] + b[4] + b[7] +
+    (b[9] + b[10] + b[13])*x + b[15]*x^2,
+    xlim = c(0.90, 2.50), color = "deeppink3") +
+
+  # Other outline stuffs
+  stat_function(fun = function(x) b[1] + b[2] + b[8]*x,
+                xlim = c(1.49, 2.57), color = "navy") +
+  stat_function(fun = function(x)
+    b[1] + b[2] + b[3] + b[5] + (b[8] + b[9] + b[11])*x,
+    xlim = c(1.17, 1.64), color = "purple3") +
+  stat_function(fun = function(x)
+    b[1] + b[2] + b[4] + b[6] + (b[8] + b[10] + b[12])*x,
+    xlim = c(0.93, 1.92), color = "orange1") +
+
+  # Legs
+  stat_function(fun = function(x) b[1] + b[4] + b[10]*x,
+                xlim = c(0.81, 2.50), color = "gray30") +
+  stat_function(fun = function(x) b[1] + b[3] + b[9]*x,
+                xlim = c(0.81, 1.50), color = "deepskyblue3") +
+
+
+  geom_point(aes(y = y), size = 1.8, alpha = 0.5) +
+  geom_point(aes(y = Fit), shape = 4, size = 1, stroke = 0.6) +
+
+  scale_color_manual(values = c(
+    "Tail: -2.5" = "red3", "Tail: -1.5" = "orangered3",
+    "Tail: -0.95" = "darkorange2", "Tail: -0.65" = "goldenrod3",
+    "Tail: -0.38" = "olivedrab3", "Tail: -0.15" = "green4",
+    "Tail: 0.08" = "turquoise4", "Tail: 0.3" = "royalblue3",
+    "Body" = "sienna4", "Head" = "deeppink3",
+    "Outline 1" = "navy", "Outline 2" = "purple3",
+    "Outline 3" = "orange1", "Leg 1" = "gray30",
+    "Leg 2" = "deepskyblue3")) +
+  labs(x = "x3", y = "y", color = "Segment") +
+  guides(color = guide_legend(ncol = 2)) +
+  theme_classic()
+```
+
+
+
+## Searching for the Model
+
+<!-- Put all your scratch work down here. -->
+
+...i may or may not have deleted the work done with thomas in class... dont \@ me

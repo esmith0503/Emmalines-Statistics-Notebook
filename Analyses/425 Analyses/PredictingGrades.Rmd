@@ -1,0 +1,203 @@
+---
+title: "Predicting MATH325 Students' Grades"
+output: 
+  html_document:
+    theme: flatly
+    code_folding: hide
+    toc: true
+    toc_float: true
+editor_options: 
+  markdown: 
+    wrap: 79
+---
+
+```{r message=FALSE, warning=FALSE}
+library(mosaic)
+library(pander)
+library(ResourceSelection)
+library(ggplot2)
+library(car)
+library(tidyverse)
+library(dplyr)
+library(tidyr)
+m325 <- read.csv("../../Data/m325_2025.csv")
+m325 <- m325 |> 
+  mutate(Final.ScoreA = ifelse(Final.Score >= 90, 1, 0))
+```
+
+## My Model
+
+#### The Interpretation:
+
+Note that in this context, I've condensed an 'A' to be a final score of $90$ or
+higher.
+
+The model I chose is a simple additive model using the total final score across
+all analyses, skills quizzes, and the completion percentage for the assessment
+quizzes.
+
+For a MATH325 student, the baseline odds of getting an A are near $0$ if they
+fail every other aspect of the model spectacularly (AKA, getting a $0$ in all
+other aspects). However, for every point scored on an analysis assignment, the
+odds of getting an A in the class increases by $53.6$%, with both quiz scores
+held constant. Similarly, for every completed assessment quiz, their odds
+increases by $7.8$% (with the other predictors held constant). Finally, and
+most interestingly, a students' odds of getting an A increase by $18.49$x for
+every point gained on a skills quiz (with the other predictors held constant).
+
+The assessment quiz scores don't impact a students' grade- only completing them
+does. Skills quiz grades do impact your score, but you have infinite attempts
+on them, and can see which questions are incorrect easily. Getting perfect
+scores on these assignments are both extremely possible and extremely important
+to your grade- so while I suggest resubmitting as much as possible on the
+analyses, do the assessment and skills quizzes. The skills gained from doing
+both of these assignment types are key to a high grade and higher understanding
+of statistics.
+
+```{r warning=FALSE}
+gradesglm <- glm(Final.ScoreA ~ Analyses.Final.Score +
+                   Assessment.Quiz.Completion.Final.Score + 
+                   Skills.Quizzes.Final.Score, data = m325, family = binomial)
+grades_table <- summary(gradesglm)$coefficients
+
+rownames(grades_table) <- c("Intercept", "Analyses Final Score", 
+                            "Assessment Quiz Completion", "Skills Quizzes")
+
+pander(grades_table, digits = 3)
+
+pander(setNames(exp(gradesglm$coef), c("Intercept", "Analyses Final Score",
+                                       "Assessment Quiz Completion",
+                                       "Skills Quizzes")), digits = 3)
+
+
+analysesglm <- glm(Final.ScoreA ~ Analyses.Final.Score, data = m325,
+                   family = binomial)
+assessglm <- glm(Final.ScoreA ~ Assessment.Quiz.Completion.Final.Score,
+                 data = m325, family = binomial)
+skillsglm <- glm(Final.ScoreA ~ Skills.Quizzes.Final.Score, data = m325,
+                 family = binomial)
+```
+
+#### The Visuals:
+
+I have the individual predictors graphed below, along with some highlighted
+points for where a student's probabilities lie at certain grades.
+
+Namely, the blue stars are if you score a 95, pink are 90, and purple are 80.
+You can see that while students have the most wiggle room with their analyses
+scores, there is not much in the way of completing the assessment quizzes and
+getting perfect scores on the skills quizzes.
+
+```{r message=FALSE, warning=FALSE}
+
+ggplot(m325, aes(x = Analyses.Final.Score, y = Final.ScoreA))+
+  geom_point(color = "slateblue2", alpha = 0.1, size = 4) +
+  geom_smooth(method = "glm", formula = y ~ x,
+              method.args = list(family = "binomial"), color = "slateblue2",
+              se = F) +
+  labs(title = "Odds of Getting an A in MATH325 Via Analyses Grades",
+       x = "Overall Score from Analyses", y = "Odds of Getting an A") +
+  geom_point(x = 90, y = 0.5982043, fill = "pink2", color = "deeppink4",
+             shape=23, size=4) +
+  geom_point(x = 80, y = 0.05045625, fill = "purple", color = "deeppink4",
+             shape=23, size=4) +
+  geom_point(x = 95, y = 0.8873966, fill = "lightblue1", color = "deeppink4",
+             shape=23, size=4) +
+  theme_minimal()
+
+
+ggplot(m325, aes(x = Assessment.Quiz.Completion.Final.Score, y = Final.ScoreA))+
+  geom_point(color = "lightblue2", alpha = 0.1, size = 4) + 
+  geom_smooth(method = "glm", formula = y ~ x,
+              method.args = list(family = "binomial"), color = "lightblue2",
+              se = F) +
+  labs(title = "Odds of Getting an A in MATH325 Via Completing Assessment Quizzes",
+       x = "Percentage of Completed Assessment Quizzes", y = "Odds of Getting an A") +
+  geom_point(x = 90, y = 0.1100398, fill = "pink2", color = "deeppink4",
+             shape=23, size=4) +
+  geom_point(x = 80, y = 0.00949298, fill = "purple", color = "deeppink4",
+             shape=23, size=4) +
+  geom_point(x = 95, y = 0.3075348, fill = "lightblue1", color = "deeppink4",
+             shape=23, size=4) +
+  theme_minimal()
+
+
+ggplot(m325, aes(x = Skills.Quizzes.Final.Score, y = Final.ScoreA))+
+  geom_point(color = "aquamarine2", alpha = 0.1, size = 4) + 
+  geom_smooth(method = "glm", formula = y ~ x,
+              method.args = list(family = "binomial"), color = "aquamarine2",
+              se = F) +
+  labs(title = "Odds of Getting an A in MATH325 Via Skills Quiz Grades",
+       x = "Overall Skills Quiz Grade", y = "Odds of Getting an A") +
+  geom_point(x = 90, y = 5.084909e-11, fill = "pink2", color = "deeppink4",
+             shape=23, size=4) +
+  geom_point(x = 80, y = 2.220446e-16, fill = "purple", color = "deeppink4",
+             shape=23, size=4) +
+  geom_point(x = 95, y = 1.072197e-05, fill = "lightblue1", color = "deeppink4",
+             shape=23, size=4) +
+  theme_minimal()
+```
+
+## Validation
+
+Below I have shown the validation score of how well I've predicted student
+outcomes. With a score of $0.9024$, it means I have accurately predicted
+$90.24$% of the students with my model.
+
+```{r warning=FALSE}
+#hoslem.test(gradesglm$y, gradesglm$fitted, g = 4)
+set.seed(121)
+n <- nrow(m325)
+# I took 60% of the data:
+keep <- sample(1:n, 63)
+
+train <- m325[keep,]
+test <- m325[-keep,]
+
+valglm <- glm(Final.ScoreA ~ Analyses.Final.Score +
+                Assessment.Quiz.Completion.Final.Score + 
+                Skills.Quizzes.Final.Score, data = train, family = binomial)
+
+myprobs <- predict(valglm, newdata = test, type = "response")
+
+decision <- ifelse(myprobs > 0.5, 1, 0)
+confusionmatrix <- table(test$Final.ScoreA, decision)
+PCC <- (confusionmatrix[1] + confusionmatrix[4])/sum(confusionmatrix)
+pander(PCC) # = 90.24%
+
+```
+
+## My Process
+
+To start finding a decent model, I wanted to avoid using stepAIC() to find the
+"best" model and do it by hand. I first opened up the data set and looked at
+some of the columns towards the end- those were percentages regarding overall
+completion and grades for the different types of assignments. I inferred that
+the final score of all Analyses would be a decent predictor, and I then spent
+time trying different combinations and testing their AICs against one another.
+I found one fairly decent model- the model I use in this analysis- on my third
+try, but to be sure I wasn't missing something better, I still tried a total of
+6 models before settling on it.
+
+I kept each of my test logistic models in the code chunk below.
+
+```{r warning=FALSE}
+testglm <- glm(Final.ScoreA ~ Analyses.Final.Score +
+                 Assessment.Quiz.Completion.Final.Score, data = m325,
+               family = binomial)
+testglm1 <- glm(Final.ScoreA ~ Analyses.Final.Score +
+                  Assessment.Quiz.Completion.Final.Score + Gender,
+data = m325, family = binomial)
+testglm3 <- glm(Final.ScoreA ~ Analyses.Final.Score +
+                  Assessment.Quiz.Completion.Final.Score +
+                  Skills.Quizzes.Final.Score + Gender, data = m325,
+                family = binomial)
+testglm4 <- glm(Final.ScoreA ~ Analyses.Final.Score +
+                  Assessment.Quiz.Completion.Final.Score +
+                  Skills.Quizzes.Final.Score + Class.Activities.Final.Score,
+                data = m325, family = binomial)
+testglm5 <- glm(Final.ScoreA ~ Analyses.Final.Score +
+                  Assessment.Quiz.Completion.Final.Score +
+                  Skills.Quizzes.Final.Score + Class.Activities.Final.Score +
+                  Gender, data = m325, family = binomial)
+```

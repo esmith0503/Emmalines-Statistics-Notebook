@@ -1,0 +1,13 @@
+.quarto-title-banner {
+  background: linear-gradient(135deg, #5F5E70 0%, #413F42 60%, #BDAEC4 100%);
+}
+
+h2 {
+  color: #5F5E70;
+  border-bottom: 2px solid #BDAEC4;
+  padding-bottom: 4px;
+}
+
+h3 { color: #413F42; }
+.nav-tabs .nav-link { color: #5F5E70; font-weight: 600; }
+.nav-tabs .nav-link.active { color: #413F42; border-bottom: 3px solid #BDAEC4; }

@@ -1,0 +1,231 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+  - index.qmd
+  - RCommands.qmd
+  - RMarkdownHints.qmd
+  - RCheatSheetsAndNotes.qmd
+  - DataSources.qmd
+  - GettingStartedTutorial.qmd
+  - GraphicalSummaries.qmd
+  - NumericalSummaries.qmd
+  - MakingInference.qmd
+  - tTests.qmd
+  - WilcoxonTests.qmd
+  - Kruskal.qmd
+  - ANOVA.qmd
+  - LinearRegression.qmd
+  - LogisticRegression.qmd
+  - ChiSquaredTests.qmd
+  - PermutationTests.qmd
+  - mynotes.qmd
+  - Analyses/Random/StudentHousing.qmd
+  - Analyses/Random/StudentHousingPOOR.qmd
+  - Analyses/Random/Rent.qmd
+  - Analyses/Random/Stephanie.qmd
+  - Analyses/t Tests/HighSchoolSeniors.qmd
+  - Analyses/Wilcoxon Tests/RecallingWords.qmd
+  - Analyses/ANOVA/MyTwoWayANOVA.qmd
+  - Analyses/Kruskal-Wallis Test/Food.qmd
+  - Analyses/Linear Regression/MySimpleLinearRegression.qmd
+  - Analyses/Linear Regression/Weather.qmd
+  - Analyses/Logistic Regression/MyLogisticRegression.qmd
+  - Analyses/Chi Squared Tests/MyChiSquaredTest.qmd
+  - PEACE101.qmd
+  - Analyses/425 Analyses/PredictingWeather.qmd
+  - Analyses/Theory Assignments/residuals.qmd
+  - Analyses/425 Analyses/CarSellingPrice.qmd
+  - Analyses/Theory Assignments/samplingdistributionsunveiled.qmd
+  - Analyses/425 Analyses/MidtermDecision.qmd
+  - Analyses/425 Analyses/HouseSellingPrices.qmd
+  - Analyses/425 Analyses/ConsultingProject.qmd
+  - 425Notes.qmd
+  - 326 Work/Merged HW/HW and CA.qmd
+  - 326 Work/Case Studies/case-study-1-bf1.qmd
+  - 326 Work/Case Studies/case-study-2-bf2.qmd
+  - 326 Work/Case Studies/case-study-3-cb3.qmd
+  - 326 Work/Case Studies/Case-Study---SP-RM.qmd
+  - Analyses/Random/math326project.qmd
+  resources:
+  - Images
+  - legacy-site-libs
+  - Data
+  - 326 Work/HW Keys/HW - CB[1]_files
+  - 326 Work/HW Keys/HW---CB[1]_files
+  - Analyses/Battleship/RegressionBattleshipCreatingYourData_files
+  - Analyses/Consulting Project/PEACE101_files
+  - Analyses/Other School Classes Stuff/Student-Outcomes-in-PEACE101_files
+  - PEACE101Good_files
+  - 326 Work/Case Studies/Case-Study-1---BF[1].html
+  - 326 Work/Case Studies/Case-Study-2-BF[2].html
+  - 326 Work/Case Studies/Case-Study-3---CB[3].html
+  - 326 Work/Class Activities/CA---SPRM.html
+  - 326 Work/Exams/Exam-3.html
+  - 326 Work/HW Keys/HW - ANOVA Assumptions.html
+  - 326 Work/HW Keys/HW - BF[2].html
+  - 326 Work/HW Keys/HW - CB[1].html
+  - 326 Work/HW Keys/HW - Contrasts.html
+  - 326 Work/HW Keys/HW---SP-RM.html
+  - Analyses/425 Analyses/PredictingGrades.html
+  - Analyses/ANOVA/Examples/CO2ThreeWayANOVA.html
+  - Analyses/ANOVA/Examples/ChickWeightANOVABlock.html
+  - Analyses/ANOVA/Examples/DayCare.html
+  - Analyses/ANOVA/Examples/chickwtsOneWayANOVA.html
+  - Analyses/ANOVA/Examples/warpbreaksTwoWayANOVA.html
+  - Analyses/Battleship/ClassActivity-RecoverTrueModels.html
+  - Analyses/Battleship/RegressionBattleship-FinalGuess_F26.html
+  - Analyses/Battleship/RegressionBattleshipCreatingYourData.html
+  - Analyses/Battleship/RegressionBattleship_TipsTricks.html
+  - Analyses/Chi Squared Tests/Examples/HairEyeColorChiSquaredTest.html
+  - Analyses/Chi Squared Tests/Examples/Math325StudentRatings.html
+  - Analyses/Chi Squared Tests/Examples/movies.html
+  - Analyses/Chi Squared Tests/codetouse.html
+  - Analyses/Consulting Project/PEACE101.html
+  - Analyses/Consulting Project/PEACE101Good.html
+  - Analyses/Kruskal-Wallis Test/Examples/pigweightsKruskal.html
+  - Analyses/Kruskal-Wallis Test/Examples/wagesKruskal.html
+  - Analyses/Linear Regression/Examples/BodyWeightSLR.html
+  - Analyses/Linear Regression/Examples/CivicVsCorollaMLR.html
+  - Analyses/Linear Regression/Examples/cadillacsMLR.html
+  - Analyses/Linear Regression/Examples/carsSLR.html
+  - Analyses/Logistic Regression/Examples/GSSMultipleLogisticReg.html
+  - Analyses/Logistic Regression/Examples/challengerLogisticReg.html
+  - Analyses/Logistic Regression/Examples/mouseLogisticReg.html
+  - Analyses/Other School Classes Stuff/Race-and-Ethnic-Relations-Data.html
+  - Analyses/Other School Classes Stuff/Student-Outcoems-in-PEACE101.html
+  - Analyses/Other School Classes Stuff/Student-Outcomes-in-PEACE101.html
+  - Analyses/Other School Classes Stuff/psych378test.html
+  - Analyses/Wilcoxon Tests/Examples/BugSprayWilcoxonRankSum.html
+  - Analyses/Wilcoxon Tests/Examples/CornHeightsPairedWilcoxon.html
+  - Analyses/Wilcoxon Tests/Examples/MoralIntegration.html
+  - Analyses/Wilcoxon Tests/Examples/SleepPairedWilcoxon.html
+  - Analyses/t Tests/Examples/Math325AnalysisResubmits.html
+  - Analyses/t Tests/Examples/NormalProbabilityPlots.html
+  - Analyses/t Tests/Examples/SleepIndependentt.html
+  - Analyses/t Tests/Examples/SleepPairedt.html
+  - Analyses/t Tests/Examples/Student1Independent.html
+  - Analyses/t Tests/Examples/Student1Paired.html
+  - Analyses/t Tests/Examples/Student2Independent.html
+  - MidtermExamReview.html
+  - PEACE101Good.html
+  - README.html
+  - header.html
+  - notes-attachments/SkillsQuiz-DiagnosticsTransformations.html
+website:
+  title: Statistics Notebook
+  navbar:
+    title: Statistics Notebook
+    left:
+    - text: R Help
+      menu:
+      - text: R Commands
+        href: RCommands.html
+      - text: R Markdown Hints
+        href: RMarkdownHints.html
+      - text: R Cheatsheets & Notes
+        href: RCheatSheetsAndNotes.html
+      - text: Data Sources
+        href: DataSources.html
+      - text: Random Class/HW Notes
+        href: mynotes.html
+    - text: Describing Data
+      menu:
+      - text: Graphical Summaries
+        href: GraphicalSummaries.html
+      - text: Numerical Summaries
+        href: NumericalSummaries.html
+    - text: Making Inference
+      menu:
+      - text: Making Inference
+        href: MakingInference.html
+      - text: t Tests
+        href: tTests.html
+      - text: Wilcoxon Tests
+        href: WilcoxonTests.html
+      - text: Kruskal-Wallis Test
+        href: Kruskal.html
+      - text: ANOVA
+        href: ANOVA.html
+      - text: Linear Regression
+        href: LinearRegression.html
+      - text: Logistic Regression
+        href: LogisticRegression.html
+      - text: Chi Squared Tests
+        href: ChiSquaredTests.html
+      - text: Randomization
+        href: PermutationTests.html
+    - text: Analyses
+      menu:
+      - text: Good Example Analysis
+        href: ./Analyses/Random/StudentHousing.html
+      - text: Poor Example Analysis
+        href: ./Analyses/Random/StudentHousingPOOR.html
+      - text: Rent
+        href: ./Analyses/Random/Rent.html
+      - text: Stephanie
+        href: ./Analyses/Random/Stephanie.html
+      - text: High School Seniors
+        href: ./Analyses/t Tests/HighSchoolSeniors.html
+      - text: Recalling Words
+        href: ./Analyses/Wilcoxon Tests/RecallingWords.html
+      - text: My Two-way ANOVA
+        href: ./Analyses/ANOVA/MyTwoWayANOVA.html
+      - text: Food
+        href: ./Analyses/Kruskal-Wallis Test/Food.html
+      - text: My Simple Linear Regression
+        href: ./Analyses/Linear Regression/MySimpleLinearRegression.html
+      - text: Weather
+        href: ./Analyses/Linear Regression/Weather.html
+      - text: My Logistic Regression
+        href: ./Analyses/Logistic Regression/MyLogisticRegression.html
+      - text: My Chi-squared Test
+        href: ./Analyses/Chi Squared Tests/MyChiSquaredTest.html
+      - text: Peace 101 Outcomes
+        href: PEACE101.html
+    - text: 425 Analyses and Theories
+      menu:
+      - text: Predicting the Weather
+        href: ./Analyses/425 Analyses/PredictingWeather.html
+      - text: Residuals
+        href: ./Analyses/Theory Assignments/residuals.html
+      - text: Car Selling Price
+        href: ./Analyses/425 Analyses/CarSellingPrice.html
+      - text: Sampling Distributions Unveiled
+        href: ./Analyses/Theory Assignments/samplingdistributionsunveiled.html
+      - text: Midterm Decision
+        href: ./Analyses/425 Analyses/MidtermDecision.html
+      - text: House Selling Prices
+        href: ./Analyses/425 Analyses/HouseSellingPrices.html
+      - text: Consulting Project
+        href: ./Analyses/425 Analyses/ConsultingProject.html
+    - text: Coursework
+      menu:
+      - text: 325 Notes
+        href: mynotes.html
+      - text: 425 Notes
+        href: 425Notes.html
+      - text: 326 Class and HW Notes
+        href: ./326 Work/Merged HW/HW and CA.html
+      - text: '---'
+      - text: BF[1]
+        href: 326 Work/Case Studies/case-study-1-bf1.html
+      - text: BF[2]
+        href: 326 Work/Case Studies/case-study-2-bf2.html
+      - text: CB[1]
+        href: 326 Work/Case Studies/case-study-3-cb3.html
+      - text: SPRM[1]
+        href: ./326 Work/Case Studies/Case-Study---SP-RM.html
+      - text: Final Group Project
+        href: ./Analyses/Random/math326project.html
+format:
+  html:
+    theme: lux
+    css:
+    - styles.css
+    - quarto-theme.css
+    toc: true
+    title-block-banner: '#5F5E70'
+    title-block-banner-color: '#FFFFFF'
+    smooth-scroll: true
+    code-fold: true

@@ -1,0 +1,334 @@
+---
+title: "Regression Battleship - Creating your Data"
+author: "Emmaline Smith"
+output: 
+  html_document:
+    theme: flatly
+    code_folding: hide
+---
+
+```{r message=FALSE, warning=FALSE}
+library(pander)
+library(Applr)
+library(tidyverse)
+library(ggplot2)
+rbdatDAL <- read.csv("rbdata dallas.csv", header=TRUE, stringsAsFactors = TRUE)
+rbdatKIM <- read.csv("rbdatakimberly.csv", header=TRUE, stringsAsFactors = TRUE)
+```
+
+#  {.tabset .tabset-pills}
+
+## Instructions
+
+Using [Desmos](https://www.desmos.com/calculator), design a "true linear regression model" that is **2D-Drawable**, and follows all other **Regression Battleship Rules** (listed below), that is of the form
+
+$$
+  Y_i = \beta_0 + \underbrace{\quad\quad\quad\ldots\quad\quad\quad}_\text{Your Model Goes Here} + \epsilon_i \quad \text{where} \ \epsilon_i \sim N(0, \sigma^2)
+$$
+
+Then, use a simulation in R and your linear regression model to obtain a sample of data saved as `rbdata.csv`.
+
+Your sample of data will be given to other students and your teacher, but this Rmd file (which contains the secret on how you made your data) will remain hidden until after the competition is complete. Your teacher and two of your peers will use the sample of data your provide, `rbdata.csv`, to try to **guess** the **true linear regression model** you used to create the data. The goal is to hide your model well enough that no one can find it, while keeping the R-squared of your data as high as possible.
+
+### Official Rules {.tabset}
+
+#### Advanced Level Competition
+
+Competing in the *Advanced Level* will allow you the opportunity to earn full credit on the Regression Battleship portion of your grade in Math 425 (which is 15% of your Final Grade). However, if you compete at this level, you cannot ever discuss your actual model with your teacher. You can still ask for help from the TA, tutors, or other students that you are not competing against. And you can ask "vague" questions to your teacher as long as it doesn't give too much away about your model.
+
+There are five official rules your model must abide by. If you break any of the rules, you will be disqualified from winning the competition and a grade penalty will result.
+
+1.  Your csv file `rbdata.csv` must contain **11 columns of data**.
+    - The first column must be your (1) y-variable (labeled as `y`).
+    - The other ten columns must be (10) x-variables (labeled as `x1`, `x2`, ... , `x10`). *Please use all lower-case letters.* It does not matter which x-variables you use in your model, and you don't need to use all 10 x-variables in your model.
+
+<br/>
+
+2.  Your **y-variable** (or some transformation of the y-variable) must have been **created from a linear regression model** using only x-variables (or transformations of those x-variables) **from** within **your data set**.
+    - Be very careful with transformations. You must ensure that you do not break the rules of a linear regression if you choose to use transformations.
+    - If you choose transformations, only these functions are allowed when transforming X and Y variables: `1/Y^2`, `1/Y`, `log(Y)`, `sqrt(Y)`, `sqrt(sqrt(Y))`, `Y^2`, `Y^3`, `1/X^2`, `1/X`, `log(X)`, `sqrt(X)`, `sqrt(sqrt(X))`, `X^2`, `X^3`, `X^4`, and `X^5`. Don't forget to check Rule #3 carefully if you choose transformations.
+
+<br/>
+
+3.  Your **sample size** must be sufficiently large so that when the true model is fit to your data using lm(...), **all p-values** of terms found in the `summary(...)` output **are significant** at the $\alpha = 0.05$ level.
+
+4.  The $R^2$ value ("Multiple R-squared", not the "Adjusted R-squared") of your true model fit on your `rbdata` sample must be greater than or equal to $0.30$. The higher your $R^2$ value, the more impressive your model.
+
+5.  Your true model must be **2D-drawable**. This means that it can be drawn in both Desmos and with a single 2D scatterplot in R.
+
+<br/> <br/>
+
+## Desmos
+
+Start by creating a picture of your true model in Desmos. Snip a screenshot of your completed model. Include a picture of your Desmos graph showing your true model.
+
+![](images/Screenshot%202026-11-07%20145418-01.png)
+
+## Code
+
+Use the R-chunks below to create your simulated sample of data from your true regression model.
+
+```{r, comment=NA}
+set.seed(122) 
+n <- 110
+x1 <- rchisq(n, 2)
+x2 <- rnorm(n, 0, 1) ##
+x3 <- rnorm(n, 0, 1) ##
+x4 <- sample(c(0,1), n, replace=TRUE)
+x5 <- sample(c(-1,1), n, replace=TRUE) ## 
+x6 <- runif(n, -1, 1) #Position within a segment 
+x7 <- sample(c(-1,1), n, replace=TRUE) #Left/right eye position
+x8 <- sample(c(0,1), n, replace=TRUE) #0 = mouth; 1 = eyes 
+x9 <- sample(c(-1,1), n, replace=TRUE) ## 
+x10 <- rt(n, 8)
+beta0 <- -2.5
+beta1 <- 8
+beta2 <- 4
+beta3 <- 1.5
+beta4 <- 3
+beta5 <- 1
+beta6 <- -2
+sigma <- 1
+ ################################
+ # You ARE NOT ALLOWED to change this part:
+ epsilon_i <- rnorm(n, 0, sigma)
+ ################################ 
+y <- beta0 + beta1*x2*x3 + beta2*x5*x9 +
+  beta3*x5*x9*x6^2 + beta4*x8 +
+  beta5*x5*x9*x8 + beta6*x5*x9*x8*x6^2 + epsilon_i
+rbdata <- data.frame(y, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10)
+mylm <- lm(y ~ I(x2*x3) + I(x5*x9) + I(x5*x9*x6^2) +
+             x8 + I(x5*x9*x8) + I(x5*x9*x8*x6^2), data=rbdata)
+summary(mylm) 
+# write.csv(rbdata, "rbdata.csv", row.names=FALSE)
+```
+
+## R Plot
+
+Provide a 2D scatterplot that shows both your *true* model (dashed lines) and *estimated* model (solid lines) on the same scatterplot. This should match your Desmos graph.
+
+```{r message=FALSE, warning=FALSE}
+b <- coef(mylm)
+
+ggplot(rbdata, aes(x=(1.2 + (1-rbdata$x8)*rbdata$x6 +
+                        rbdata$x8*(0.6*5*rbdata$x7 + 0.15*rbdata$x6)),
+                   y=(rbdata$y - beta1*rbdata$x2*rbdata$x3)))+
+  geom_point(size = 1, color = "grey40")+
+  # Estimated red mouth
+  geom_function(fun=function(x) (b[1]-b[3])-b[4]*(x-1.2)^2,
+                xlim=c(0.2,2.2), color="red4", linewidth=1, alpha=0.5)+
+  # Estimated green mouth
+  geom_function(fun=function(x) (b[1]+b[3])+b[4]*(x-1.2)^2,
+                xlim=c(0.2,2.2), color="turquoise4", linewidth=1, alpha=0.5)+
+  # Estimated red eyes
+  geom_function(fun=function(x) (b[1]-b[3]+b[5]-b[6])+
+                  (-b[4]-b[7])*((x-0.55)/0.15)^2,
+                xlim=c(0.4,0.7), color="red4", linewidth=1, alpha=0.5)+
+  geom_function(fun=function(x) (b[1]-b[3]+b[5]-b[6])+
+                  (-b[4]-b[7])*((x-1.85)/0.15)^2,
+                xlim=c(1.7,2.0), color="red4", linewidth=1, alpha=0.5)+
+  # Estimated green eyes
+  geom_function(fun=function(x) (b[1]+b[3]+b[5]+b[6])+
+                  (b[4]+b[7])*((x-0.55)/0.15)^2,
+                xlim=c(0.4,0.7), color="turquoise4", linewidth=1, alpha=0.5)+
+  geom_function(fun=function(x) (b[1]+b[3]+b[5]+b[6])+
+                  (b[4]+b[7])*((x-1.85)/0.15)^2,
+                xlim=c(1.7,2.0), color="turquoise4", linewidth=1, alpha=0.5)+
+  # True red mouth
+  geom_function(fun=function(x) -6.5-1.5*(x-1.2)^2,
+                xlim=c(0.2,2.2), color="red4", linewidth=0.8, linetype=2)+
+  # True green mouth
+  geom_function(fun=function(x) 1.5+1.5*(x-1.2)^2,
+                xlim=c(0.2,2.2), color="turquoise4", linewidth=0.8, linetype=2)+
+  # True red eyes
+  geom_function(fun=function(x) -4.5+0.5*((x-0.55)/0.15)^2,
+                xlim=c(0.4,0.7), color="red4", linewidth=0.8, linetype=2)+
+  geom_function(fun=function(x) -4.5+0.5*((x-1.85)/0.15)^2,
+                xlim=c(1.7,2.0), color="red4", linewidth=0.8, linetype=2)+
+  # True green eyes
+  geom_function(fun=function(x) 5.5-0.5*((x-0.55)/0.15)^2,
+                xlim=c(0.4,0.7), color="turquoise4", linewidth=0.8, linetype=2)+
+  geom_function(fun=function(x) 5.5-0.5*((x-1.85)/0.15)^2,
+                xlim=c(1.7,2.0), color="turquoise4", linewidth=0.8, linetype=2)+
+  coord_cartesian(xlim=c(0,2.4), ylim=c(-11,9))+
+  theme_classic()+
+  theme(legend.position="none")
+```
+
+```{r, fig.height=10, fig.width=10}
+pairs(rbdata, panel=panel.smooth)
+```
+
+## Math Model
+
+Write out your "true" model in mathematical form. Make sure it matches your code. This could be "painful" if you chose a complicated model.
+
+$$
+\ Y_i = \beta_0 + \beta_1 X_{2i}x_{3i} + \beta_2 X_{5i}X_{9i} + \beta_3 X_{2i} X_{3i}X_{6i}^2  + \\ \beta_4 X_{8i} + \beta_5 X_{5i}X_{9i}X_{8i} + \beta_6 X_{5i}X_{9i}X_{8i}X_{6i}^2 + \epsilon_i \quad \text{where} \ \epsilon_i \sim N(0, \sigma^2)
+$$
+
+## Results
+
+Once the Regression Battleship competition is completed, you will be given instructions on how to complete this section. The basic idea is to compare the three guesses at your true model (from two peers, and your teacher) to decide who won (i.e., who had the closest guess).
+
+I am so happy to say that Kimberly nearly got my entire model and from the model validation, she trumps both Saunders and Dallas. Her validation adjusted R-squared was 0.9808, which is actually 0.0001 point higher than my own! (Go data diva go)
+
+Here is the true model:
+
+$$
+\ Y_i = \beta_0 + \beta_1 X_{2i}x_{3i} + \beta_2 X_{5i}X_{9i} + \beta_3 X_{2i} X_{3i}X_{6i}^2  + \\ \beta_4 X_{8i} + \beta_5 X_{5i}X_{9i}X_{8i} + \beta_6 X_{5i}X_{9i}X_{8i}X_{6i}^2 + \epsilon_i \quad \text{where} \ \epsilon_i \sim N(0, \sigma^2)
+$$
+
+Here is Kimberly's:
+
+$$
+Y_i = \beta_0 + \beta_1X_8 + \beta_2X_2X_3 + \beta_3X_5X_9 + \epsilon_i \quad \text{where} \ \epsilon_i \sim N(0, \sigma^2)
+$$
+
+Here is Dallas's:
+
+$$
+Y_i = \beta_0 + \beta_1X_2X_3 + \beta_2X_1X_8 + \beta_3X_5X_8X_9 + \epsilon_i \quad \text{where} \ \epsilon_i \sim N(0, \sigma^2)
+$$
+
+Here is Brother Saunders' $$
+Y_i = \beta_0 + \beta_1 X_{3i}^2 + \beta_2 X_{3i}^3 + \beta_3 X_{8i} + \beta_4 X_{8i} \\ X_{3i}^3 + \beta_5 X_{4i} X_{3i}^2 + \beta_6 X_{4i} X_{3i}^3 + \beta_7 X_{4i} \\ 
+X_{8i} X_{3i}^3 + \epsilon_i \quad \text{where} \ \epsilon_i \sim N(0, \sigma^2)
+$$
+
+Below are both mine and Saunders' models, graphed:
+
+```{r message=FALSE, warning=FALSE}
+b <- coef(mylm)
+ggplot(rbdata, aes(x=(1.2 + (1-rbdata$x8)*rbdata$x6 +
+                        rbdata$x8*(0.6*5*rbdata$x7 + 0.15*rbdata$x6)),
+                   y=(rbdata$y - beta1*rbdata$x2*rbdata$x3)))+
+  geom_point(size = 1, color = "grey40")+
+  geom_function(fun=function(x) (b[1]-b[3])-b[4]*(x-1.2)^2,
+                xlim=c(0.2,2.2), color="red4", linewidth=1, alpha=0.5)+
+  geom_function(fun=function(x) (b[1]+b[3])+b[4]*(x-1.2)^2,
+                xlim=c(0.2,2.2), color="turquoise4", linewidth=1, alpha=0.5)+
+  geom_function(fun=function(x) (b[1]-b[3]+b[5]-b[6])+
+                  (-b[4]-b[7])*((x-0.55)/0.15)^2,
+                xlim=c(0.4,0.7), color="red4", linewidth=1, alpha=0.5)+
+  geom_function(fun=function(x) (b[1]-b[3]+b[5]-b[6])+
+                  (-b[4]-b[7])*((x-1.85)/0.15)^2,
+                xlim=c(1.7,2.0), color="red4", linewidth=1, alpha=0.5)+
+  geom_function(fun=function(x) (b[1]+b[3]+b[5]+b[6])+
+                  (b[4]+b[7])*((x-0.55)/0.15)^2,
+                xlim=c(0.4,0.7), color="turquoise4", linewidth=1, alpha=0.5)+
+  geom_function(fun=function(x) (b[1]+b[3]+b[5]+b[6])+
+                  (b[4]+b[7])*((x-1.85)/0.15)^2,
+                xlim=c(1.7,2.0), color="turquoise4", linewidth=1, alpha=0.5)+
+  geom_function(fun=function(x) -6.5-1.5*(x-1.2)^2,
+                xlim=c(0.2,2.2), color="red4", linewidth=0.8, linetype=2)+
+  geom_function(fun=function(x) 1.5+1.5*(x-1.2)^2,
+                xlim=c(0.2,2.2), color="turquoise4", linewidth=0.8, linetype=2)+
+  geom_function(fun=function(x) -4.5+0.5*((x-0.55)/0.15)^2,
+                xlim=c(0.4,0.7), color="red4", linewidth=0.8, linetype=2)+
+  geom_function(fun=function(x) -4.5+0.5*((x-1.85)/0.15)^2,
+                xlim=c(1.7,2.0), color="red4", linewidth=0.8, linetype=2)+
+  geom_function(fun=function(x) 5.5-0.5*((x-0.55)/0.15)^2,
+                xlim=c(0.4,0.7), color="turquoise4", linewidth=0.8, linetype=2)+
+  geom_function(fun=function(x) 5.5-0.5*((x-1.85)/0.15)^2,
+                xlim=c(1.7,2.0), color="turquoise4", linewidth=0.8, linetype=2)+
+  coord_cartesian(xlim=c(0,2.4), ylim=c(-11,9))+
+  theme_classic()+
+  theme(legend.position="none")
+
+
+final.lm <- lm(y ~ I(x3^2) + I(x3^3) +  
+                 x8 + x8:I(x3^3) + 
+                 x4:I(x3^2) + x4:I(x3^3) + 
+                 x4:x8:I(x3^3), data= rbdata)
+plot(y ~ x3, data=rbdata, col=interaction(x4,x8)) 
+points(final.lm$fit ~ x3, data=rbdata, col=interaction(x4,x8), pch=16, cex=0.5)
+
+add_slice_2d(final.lm, x_axis="x3", x4=0, x8=0, col=palette()[1])
+add_slice_2d(final.lm, x_axis="x3", x4=1, x8=0, col=palette()[2])
+add_slice_2d(final.lm, x_axis="x3", x4=0, x8=1, col=palette()[3])
+add_slice_2d(final.lm, x_axis="x3", x4=1, x8=1, col=palette()[4])
+```
+
+```{r}
+# new sample
+set.seed(711)
+n <- 110
+x1 <- rchisq(n, 2)
+x2 <- rnorm(n, 0, 1) ##
+x3 <- rnorm(n, 0, 1) ##
+x4 <- sample(c(0,1), n, replace=TRUE)
+x5 <- sample(c(-1,1), n, replace=TRUE) ## 
+x6 <- runif(n, -1, 1) #Position within a segment 
+x7 <- sample(c(-1,1), n, replace=TRUE) #Left/right eye position
+x8 <- sample(c(0,1), n, replace=TRUE) #0 = mouth; 1 = eyes 
+x9 <- sample(c(-1,1), n, replace=TRUE) ## 
+x10 <- rt(n, 8)
+beta0 <- -2.5
+beta1 <- 8
+beta2 <- 4
+beta3 <- 1.5
+beta4 <- 3
+beta5 <- 1
+beta6 <- -2
+sigma <- 1
+epsilon_i <- rnorm(n, 0, sigma)
+y <- beta0 + beta1*x2*x3 + beta2*x5*x9 +
+  beta3*x5*x9*x6^2 + beta4*x8 +
+  beta5*x5*x9*x8 + beta6*x5*x9*x8*x6^2 + epsilon_i
+
+rbdatanew <- data.frame(y, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10)
+
+dallaslm <- lm(y ~ x2:x3 + x1:x8 + x5:x8:x9, data = rbdata)
+
+kimberlylm <- lm(y ~ x8 + x2:x3 + x5:x9, data = rbdata)
+
+saunderslm <- lm(y ~ I(x3^2) + I(x3^3) + x8 + x8:I(x3^3) +x4:I(x3^2)
+                 + x4:I(x3^3) + x4:x8:I(x3^3), data = rbdata)
+```
+
+```{r}
+# Get y-hat for each model on new data.
+yht <- predict(mylm, newdata=rbdatanew)
+yhs <- predict(dallaslm, newdata=rbdatanew)
+yhc <- predict(saunderslm, newdata=rbdatanew)
+yhk <- predict(kimberlylm, newdata=rbdatanew)
+# Compute y-bar
+ybar <- mean(rbdatanew$y) #Yi is given by Ynew from the new sample of data
+# Compute SSTO
+SSTO <- sum( (rbdatanew$y - ybar)^2 )
+# Compute SSE for each model using y - yhat
+SSEt <- sum( (rbdatanew$y - yht)^2 )
+SSEs <- sum( (rbdatanew$y - yhs)^2 )
+SSEc <- sum( (rbdatanew$y - yhc)^2 )
+SSEk <- sum( (rbdatanew$y - yhk)^2 )
+# Compute R-squared for each
+rst <- 1 - SSEt/SSTO
+rss <- 1 - SSEs/SSTO
+rsc <- 1 - SSEc/SSTO
+rsk <- 1 - SSEk/SSTO
+# Compute adjusted R-squared for each
+n <- length(rbdatanew$y) #sample size
+pt <- length(coef(mylm)) #num. parameters in model
+ps <- length(coef(dallaslm)) #num. parameters in model
+pc <- length(coef(saunderslm)) #num. parameters in model
+pk <- length(coef(kimberlylm)) #num. parameters in model
+rsta <- 1 - (n-1)/(n-pt)*SSEt/SSTO
+rssa <- 1 - (n-1)/(n-ps)*SSEs/SSTO
+rsca <- 1 - (n-1)/(n-pc)*SSEc/SSTO
+rsck <- 1 - (n-1)/(n-pk)*SSEk/SSTO
+my_output_table2 <- data.frame(
+  Model = c("True", "Dallas", "Saunders", "Kimberly"),
+  `Original R2` = c(summary(mylm)$r.squared,
+                    summary(dallaslm)$r.squared,
+                    summary(saunderslm)$r.squared,
+                    summary(kimberlylm)$r.squared),
+  `Orig. Adj. R-squared` = c(summary(mylm)$adj.r.squared,
+                             summary(dallaslm)$adj.r.squared,
+                             summary(saunderslm)$adj.r.squared,
+                             summary(kimberlylm)$adj.r.squared),
+  `Validation R-squared` = c(rst, rss, rsc, rsk),
+  `Validation Adj. R^2` = c(rsta, rssa, rsca, rsck))
+colnames(my_output_table2) <- c("Model", "Original $R^2$", "Original Adj. $R^2$", "Validation $R^2$", "Validation Adj. $R^2$")
+knitr::kable(my_output_table2, escape=TRUE, digits=4)
+```

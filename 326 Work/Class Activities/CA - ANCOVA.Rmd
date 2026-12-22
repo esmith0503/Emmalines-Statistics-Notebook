@@ -1,0 +1,97 @@
+---
+title: "CA - ANCOVA"
+output: html_document
+---
+
+```{r}
+#| message: false
+#| warning: false
+library(readr)
+library(mosaic)
+library(tidyverse)
+library(car)
+library(emmeans)
+library(readxl)
+library(ggplot2)
+library(Hmisc)
+library(pander)
+library(kableExtra)
+library(readxl)
+library(Applr)
+math <- read_xlsx("../../Data/math.xlsx")
+handwash <- read_csv("../../Data/handwash.csv")
+math$Gender <- as.factor(math$Gender)
+handwash$Cleanser <- as.factor(handwash$Cleanser)
+volume <- read_csv("../../Data/ForcedExpiratoryVolume.csv")
+volume$Gender <- as.factor(volume$Gender)
+volume$SmokingStatus <- as.factor(volume$SmokingStatus)
+```
+
+```{r}
+plot(Score ~ ConfidenceRatingMean, data = math, col = c("pink", "lightblue")[Gender], pch = 16,
+     main = "ANCOVA As a Two Lines Model (With Interaction)")
+ancova <- lm(Score ~ ConfidenceRatingMean + Gender + ConfidenceRatingMean:Gender, data = math,
+             contrasts = list(Gender = contr.treatment))
+b <- coef(ancova)
+curve(b[1] + b[2]*x, col="pink", lwd=2, add=TRUE) 
+curve((b[1] + b[3]) + (b[2] + b[4])*x, col="lightblue", lwd=2, add=TRUE)
+Anova(ancova, type = 3)
+ancovaI <- lm(Score ~ ConfidenceRatingMean + Gender, data = math,
+              contrasts = list(Gender = contr.treatment))
+Anova(ancovaI, type = 3)
+```
+
+```{r}
+diagnose(ancova)
+diagnose(ancovaI)
+```
+```{r}
+handlm <- lm(CFUAfter ~ CFUBefore + Cleanser + CFUBefore:Cleanser, data = handwash,
+             contrasts = list(Cleanser = contr.treatment))
+Anova(handlm, type = 3)
+
+handlm2 <- lm(CFUAfter ~ CFUBefore + Cleanser, data = handwash,
+              contrasts = list(Cleanser = contr.treatment))
+Anova(handlm2, type = 3)
+
+b <- coef(handlm2)
+
+palette(c("pink", "lightblue", "lightgreen"))
+plot(CFUAfter ~ CFUBefore, data = handwash, col = Cleanser, pch = 16)
+legend("topright", pch = 16, col = palette(), legend = c("Antibacterial", "Hand Sanitizer", "Regular"))
+curve(b[1] + b[2]*x, col="pink", lwd=2, add=TRUE) 
+
+```
+```{r}
+diagnose(handlm)
+diagnose(handlm2)
+```
+```{r}
+handbf1 <- aov(CFUAfter ~ Cleanser, data = handwash,
+               contrasts = list(Cleanser = contr.treatment))
+summary(handbf1)
+```
+
+
+A cross-sectional study was conducted in East Boston to determine if smoking affects the pulmonary (lung) function of youths. The subjects in this observational study reported their age, gender, and if they currently smoke. The researchers also measured the height and forced expiratory volume (FEV) of each of the subjects. FEV is a measure of pulmonary function, and higher values are more favorable. FEV is measured as the volume of air (in liters) that is expelled in the first second after the lungs are filled to capacity. The primary objective of this study was to determine if smoking (SmokingStatus) affects the subjects’ FEV. Use height as a covariate in the analysis. Use α=0.05.
+
+Check if there is an interaction between the covariate and Smoking Status.
+
+
+
+```{r}
+vollm <- lm(FEV ~ Height + SmokingStatus + Height:SmokingStatus, data = volume,
+            contrasts = list(SmokingStatus = contr.treatment))
+Anova(vollm, type = 3)
+
+vollm1 <- lm(FEV ~ Height + SmokingStatus, data = volume,
+            contrasts = list(SmokingStatus = contr.treatment))
+Anova(vollm1, type = 3)
+diagnose(vollm1)
+```
+
+
+
+
+
+

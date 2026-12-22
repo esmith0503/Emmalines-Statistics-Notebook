@@ -1,0 +1,99 @@
+---
+title: "Chi Squared Test"
+output: 
+  html_document:
+    theme: flatly
+    code_folding: hide
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r message=FALSE, warning=FALSE}
+library(tidyverse)
+library(pander)
+library(haven)
+gss2021 <- read_sas("../../Data/gss2021.sas7bdat", 
+    NULL)
+```
+
+
+
+<!-- Directions
+
+Come up with a chi squared test analysis of your own creation. 
+
+* Write the Background and clearly state your question. Then collect data and perform the chi-squared test analysis in order to answer your question. Use the proper order of first, ask the question, then second, figure out the answer.
+
+* You can use data from 
+    - An R data set
+    - the internet (like weather data, Facebook data, or sports data) 
+    - your own experiment 
+    - your own observational study
+* However,     
+    - Do not violate the "Human Subjects Rules" of the university: http://www.byui.edu/executive-strategy-and-planning/institutional-research/research-and-assessments/research-and-surveys
+
+* You need a sample size large enough to meet the requirements of the chi squared test. Unfortunately, the sample size is completely dependent on the situation you select. A good rule of thumb is 10 observations per "combination-group" in your data.
+
+-->
+
+
+## Analysis {.tabset}
+
+### Base R Approach
+
+```{r}
+mytable <- table(gss2021$PRAY, gss2021$GOD)
+
+rownames(mytable) <- c("Several times a day", "Once a day", "Several times a week", "Once a week", "Less than once a week", "Never") 
+
+colnames(mytable) <- c("Don't believe", "Don't know, no way to find out", "Higher power", "Believe sometimes", "Believe with doubts", "No doubts") #these replace the 1 and 2
+
+mytable %>%
+  pander(split.table=Inf)
+
+barplot(mytable, beside=TRUE, legend.text=TRUE, args.legend=list(x="topleft", bty="n", title="Color Legend"), col=c("#3288bd","#99d594","#e6f598","#fee08b","#fc8d59","#d53e4f"), cex.names=0.5, main="My main title", ylab="Stuff goes here", xlab="Good label here")
+
+```
+
+### ggplot Approach
+
+```{r}
+
+gss2021 <- gss2021 %>%
+  select(PRAY, GOD) %>%
+  na.omit() %>%
+  mutate(PRAY = case_when(
+    PRAY == 1 ~ "Several times a day", 
+    PRAY == 2 ~ "Once a day", 
+    PRAY == 3 ~ "Several times a week", 
+    PRAY == 4 ~ "Once a week", 
+    PRAY == 5 ~ "Less than once a week", 
+    PRAY == 6 ~ "Never"
+  ),
+  GOD = case_when(
+    GOD == 1 ~ "Don't believe", 
+    GOD == 2 ~ "Don't know, no way to find out",
+    GOD == 3 ~ "Higher power", 
+    GOD == 4 ~ "Believe sometimes", 
+    GOD == 5 ~ "Believe with doubts", 
+    GOD == 6 ~ "No doubts")
+)
+
+
+mytable <- table(gss2021$PRAY, gss2021$GOD)
+
+mytable %>%
+  pander(split.table=Inf)
+
+
+
+ggplot(gss2021, aes(x=PRAY, fill=GOD)) + 
+  geom_bar(position="dodge", color="darkgray") +
+  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1)) + 
+  labs(title="Hi", y="Count", x="How Often R Prays", fill="Legend Title")
+
+```
+
+
+
+

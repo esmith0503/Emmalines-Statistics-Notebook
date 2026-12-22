@@ -1,0 +1,31 @@
+---
+title: "RBtest"
+format: 
+  html:
+    embed-resources: true
+    code-fold: true
+editor: 
+  markdown: 
+    wrap: sentence
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE)
+library(mosaic)
+library(pander)
+library(ResourceSelection)
+library(alr4)
+library(DT)
+library(haven)
+library(ggplot2)
+library(car)
+library(tidyverse)
+library(Ecdat)
+library(readr)
+library(Applr)
+```
+
+
+
+
+

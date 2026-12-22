@@ -1,0 +1,44 @@
+---
+title: "battleship fight"
+format: html
+---
+
+```{r}
+library(pander)
+library(Applr)
+library(tidyverse)
+library(dplyr)
+library(stringr)
+rbdatDAL <- read.csv("rbdata dallas.csv", header=TRUE, stringsAsFactors = TRUE)
+rbdatKIM <- read.csv("rbdatakimberly.csv", header=TRUE, stringsAsFactors = TRUE)
+```
+
+```{r}
+rbdat1 <- rbdatDAL |> 
+  mutate(x8 == "D")
+testlm <- lm(y ~ x3 + x1:x8, data = rbdat1)
+#did some similar sneaky stuff NOT pivots technically
+#r-squared above .9
+autoplot(testlm)
+```
+
+```{r, fig.height=10, fig.width=10}
+pairs(rbdatDAL, panel = panel.smooth, col = as.factor(x8))
+```
+
+```{r}
+testlm <- lm(y ~ x4, data = rbdatKIM)
+autoplot(testlm)+
+  facet_wrap(~(x2))
+```
+
+
+```{r, fig.height=10, fig.width=10}
+pairs(rbdatKIM, panel = panel.smooth, col = as.factor(rbdatKIM$x2))
+```
+
+```{r}
+kimberlylm <- lm(y ~ x4 + x10 + I(x10^2) + x2:x10 + x2:x4:x10, data = rbdatKIM)
+summary(kimberlylm)
+```
+

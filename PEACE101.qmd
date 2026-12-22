@@ -1,0 +1,180 @@
+---
+title: "PEACE101"
+author: "Emmaline E. Smith"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(mosaic)
+library(pander)
+library(ResourceSelection)
+library(alr4)
+library(DT)
+library(haven)
+library(ggplot2)
+library(car)
+library(tidyverse)
+peace<-read.csv("./Data/PEACE101.csv")
+```
+
+# Overall Analysis
+
+## Introduction {.panel-tabset}
+
+PEACE101: Conflict and Peace is the introductory course to the Conflict and Peace Transformation minor and clusters. In previous semesters, this course has only been offered as an on-campus and in-person class, but has recently been adapted for online Pathways and BYU-Idaho students. 
+
+A problem with creating this as an online course is the lack of student to student interaction and teamwork, which are arguably two of the most important aspects of the in-person course. With the online course for Pathways students, standard weekly Zoom meetings aren't possible like they are for regular BYU-Idaho online classes, as Pathways students span across the globe. 
+
+The beauty of PEACE101 is that it's constantly being changed and adapted for the best student experience possible, and thus brings me to the task at hand. What are the most useful assignments in the current online course? What predicts student success the best? Are there assignments that need to be dropped or adapted? This analysis hopes to answer even just one of these questions.
+
+## Analysis
+
+### Current Course Structure
+
+The current online course is structured as a 7 week, or 1 block, class. The assignment schedule for the particular class of SPRING 2025 opened on April 21, 2025 and had assignments due from April 23, 2025, to June 7, 2025. There were 18 overall assignments, with 10 Learning Journals, 5 Quizzes, 1 Midterm, and a 2-part Final Exam. 
+
+**Learning Journals** were writing assignments worth 50 points each, typically asking a minimum of 300 words each, and usually required the student to apply the concepts and principles from the class to their own lives. These were worth 30% of a student's overall grade.
+
+**Quizzes** ranged from being worth 16 to 20 points each, and were questions pertained to the required reading from that week. These were worth 30% of a student's overall grade.
+
+The **Midterm** was a large writing assignment worth 100 points with a minimum requirement of 1600 words. It asked that the student write in-depth about a conflict from their own life as objectively as possible and using the concepts and terms taught so far. The Midterm was worth 20% of a student's overall grade.
+
+The **Final Exam** came in 2 different assignments worth a total of 200 points. Part 1 was an in-depth analysis of a hypothetical conflict using the concepts taught in the course. Part 2 was a follow-up, and was a proposal of how the student could help those in the hypothetical conflict. The entire Final Exam was worth 20% of the student's overall grade.
+
+### First Half of the Course
+
+The exact midpoint in the course via the start and end of the course May 14, 2025. At that point in the semester, there were 4 Quizzes, 6 Learning Journals, and the Midterm due. 
+
+At this point in the semester, 79.17% of the total Quiz grade, 60% of the total Learning Journal grade, and 100% of the Midterm grade have been completed. Or, in terms of the final grade, 61.75%.
+
+The midpoint in terms of assignment completion isn't exactly 50/50, but is close at 54.66%, or May 11, 2025. At this point, there have only been 3 Quizzes, 5 Learning Journals, and the Midterm. (Their respective percentages are 65.52%, 50%, and 100%)
+
+```{r}
+peace<-peace[-c(83,84,85),]
+peace1 <- peace %>% # peace1 has the total scores for students
+  mutate(
+    quiz = Q.FS,
+    learning = LJ.FS,
+    final_exam = E.FS,
+    midterm = W03.M
+  )
+peace3<-peace %>% # peace3 is the 54.66% first half
+   mutate(
+    quiz_1half = rowSums(select(.,"W01.Q","W02.Q1","W02.Q.2"),na.rm = TRUE),
+    learning_1half = rowSums(select(.,"W01.LJ.1","W01.LJ.2","W02.LJ.1","W02.LJ.2","W03.LJ"),na.rm= TRUE),
+    quiz = (quiz_1half/3),
+    learning = (learning_1half/5),
+    midterm = W03.M
+  )
+```
+
+## Extra Numbers and Graphs {.panel-tabset}
+
+### Summary
+
+Total Peace: 
+
+For every one point increase in your overall Quiz grade, your odds of getting an A increases by 17.91%.
+
+For every one point increase in your overall Learning Journal grade, your odds of getting an A increases by 28.04%.
+
+For every one point increase in your overall Final Exam grade, your odds of getting an A increases by 11.71%.
+
+For every one point increase in your overall Midterm grade, your odds of getting an A increases by 6.81%.
+
+
+First Half of Peace:
+
+For every one point increase in the first 65.52% Quiz grade (or, before May 11, 2025), your odds of getting an A increases by 15.73%.
+
+For every one point increase in the first 50% Learning Journal grade (or, before May 11, 2025), your odds of getting an A increases by 16.67%.
+
+### Overall Scores (Tables + Graphs)
+
+```{r}
+peaceq.glm<-glm(FS>90~quiz,data=peace1,family=binomial)
+summary(peaceq.glm) %>% pander()
+peacelj.glm<-glm(FS>90~learning,data=peace1,family=binomial)
+summary(peacelj.glm) %>% pander()
+peacefe.glm<-glm(FS>90~final_exam,data=peace1,family=binomial)
+summary(peacefe.glm) %>% pander()
+peacem.glm<-glm(FS>90~midterm,data=peace1,family=binomial)
+summary(peacem.glm) %>% pander()
+```
+
+```{r}
+plot(FS>90~quiz,data=peace1, xlab="Total Quizzes Out of 100", ylab='Probability of Getting an A', pch=16,col="lightgreen", main="Total Quizzes from PEACE101")
+curve(exp(-13.45+0.1648*x)/(1+exp(-13.45+0.1648*x)), add=TRUE,col="lightgreen")
+legend("right", bty="n", legend=c("Total Scores"), pch=16, col="lightgreen", cex=0.7)
+
+plot(FS>90~learning,data=peace1, xlab="Total Learning Journal Scores Out of 100", ylab='Probability of Getting an A', pch=16,col="royalblue", main="Total Learning Journal Scores from PEACE101")
+curve(exp(-20.83+0.2472*x)/(1+exp(-20.83+0.2472*x)), add=TRUE,col="royalblue")
+legend("right", bty="n", legend=c("Total Scores"), pch=16, col="royalblue", cex=0.7)
+
+plot(FS>90~final_exam,data=peace1, xlab="Total Final Exam Scores Out of 100", ylab='Probability of Getting an A', pch=16,col="hotpink", main="Total Final Exam Scores from PEACE101")
+curve(exp(-9.157+0.1108*x)/(1+exp(-9.157+0.1108*x)), add=TRUE,col="hotpink")
+legend("right", bty="n", legend=c("Total Scores"), pch=16, col="hotpink", cex=0.7)
+
+plot(FS>90~midterm,data=peace1, xlab="Midterm Scores", ylab='Probability of Getting an A', pch=16,col="orange", main="Midterm Scores from PEACE101")
+curve(exp(-4.939+0.06595*x)/(1+exp(-4.939+0.06595*x)), add=TRUE,col="orange")
+legend("right", bty="n", legend=c("Total Scores"), pch=16, col="orange", cex=0.7)
+```
+
+### First Half of Scores (Tables + Graphs)
+
+```{r}
+peaceq2.glm<-glm(FS>90~quiz,data=peace3,family=binomial)
+summary(peaceq2.glm) %>% pander()
+peacelj2.glm<-glm(FS>90~learning,data=peace3,family=binomial)
+summary(peacelj2.glm) %>% pander()
+```
+
+```{r}
+plot(FS>90~quiz,data=peace3, xlab="First Half of Quizzes Out of 100", ylab='Probability of Getting an A', pch=16,col="lightgreen", main="First Half of Quizzes from PEACE101")
+curve(exp(-12.15+0.1461*x)/(1+exp(-12.15+0.1461*x)), add=TRUE,col="lightgreen")
+legend("right", bty="n", legend=c("First Half of Scores"), pch=16, col="lightgreen", cex=0.7)
+
+plot(FS>90~learning,data=peace3, xlab="First Half of Learning Journal Scores Out of 100", ylab='Probability of Getting an A', pch=16,col="royalblue", main="First Half of Learning Journal Scores from PEACE101")
+curve(exp(-13.02+0.1542*x)/(1+exp(-13.02+0.1542*x)), add=TRUE,col="royalblue")
+legend("right", bty="n", legend=c("First Half of Scores"), pch=16, col="royalblue", cex=0.7)
+
+plot(FS>90~midterm,data=peace3, xlab="Midterm Scores", ylab='Probability of Getting an A', pch=16,col="orange", main="Midterm Scores from PEACE101")
+curve(exp(-4.939+0.06595*x)/(1+exp(-4.939+0.06595*x)), add=TRUE,col="orange")
+legend("right", bty="n", legend=c("Total Scores"), pch=16, col="orange", cex=0.7)
+```
+
+### Graphs
+
+```{r}
+plot(FS>90~quiz,data=peace3, xlab="First Half of Scores Out of 100", ylab='Probability of Getting an A', pch=16,col="lightgreen", main="First Half of Scores from PEACE101")
+curve(exp(-12.15+0.1461*x)/(1+exp(-12.15+0.1461*x)), add=TRUE,col="lightgreen", lwd = 2)
+curve(exp(-13.02+0.1542*x)/(1+exp(-13.02+0.1542*x)), add=TRUE,col="royalblue", lwd = 2)
+curve(exp(-4.939 + 0.06595 * x) / (1 + exp(-4.939 + 0.06595 * x)), add = TRUE, col = "orange", lwd = 2)
+
+points(peace3$learning, as.numeric(peace3$FS > 90), col = "royalblue", pch = 16)
+points(peace1$midterm, as.numeric(peace1$FS > 90), col = "orange", pch = 16)
+legend("right", bty="n", legend=c("Quizzes","Learning Journals","Midterm"), pch=16, col=c("lightgreen","royalblue","orange"), cex=0.7)
+```
+
+```{r}
+plot(FS > 90 ~ final_exam, data = peace1,
+     xlab = "Final Scores out of 100", ylab = 'Probability of Getting an A',
+     pch = 16, col = "hotpink",
+     main = "Total Scores from PEACE101")
+
+curve(exp(-9.157 + 0.1108 * x) / (1 + exp(-9.157 + 0.1108 * x)), add = TRUE, col = "hotpink", lwd = 2)
+curve(exp(-4.939 + 0.06595 * x) / (1 + exp(-4.939 + 0.06595 * x)), add = TRUE, col = "orange", lwd = 2)
+curve(exp(-13.45 + 0.1648 * x) / (1 + exp(-13.45 + 0.1648 * x)), add = TRUE, col = "lightgreen", lwd = 2)
+curve(exp(-20.83 + 0.2472 * x) / (1 + exp(-20.83 + 0.2472 * x)), add = TRUE, col = "royalblue", lwd = 2)
+
+points(peace1$final_exam, as.numeric(peace1$FS > 90), col ="hotpink", pch = 16)
+points(peace1$midterm, as.numeric(peace1$FS > 90), col = "orange", pch = 16)
+points(peace1$quiz,as.numeric(peace$FS>90),col = "lightgreen", pch= 16)
+points(peace1$learning, as.numeric(peace1$FS > 90), col = "royalblue", pch = 16) 
+
+legend("right", bty = "n",
+       legend = c("Final Exam", "Midterm","Quizzes","Learning Journals"),
+       pch = 16, col = c("hotpink", "orange","lightgreen","royalblue"), cex = 0.7)
+
+```
+

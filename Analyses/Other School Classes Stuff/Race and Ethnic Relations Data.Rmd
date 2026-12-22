@@ -1,0 +1,99 @@
+---
+title: "Race and Ethnic Data"
+author: "Emmaline E. Smith"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    theme: flatly
+    code_folding: hide
+---
+
+```{r, warning=FALSE, message=FALSE, ev}
+library(mosaic)
+library(pander)
+library(ResourceSelection)
+library(alr4)
+library(DT)
+library(haven)
+library(ggplot2)
+library(car)
+library(tidyverse)
+library(plotly)
+library(forcats)
+race<-read_csv("../../Data/RACE_ETHNIC.csv",show_col_types=FALSE)
+```
+
+```{r}
+race_ethnic <- race %>%
+  mutate(
+    RACE = case_when(
+      RACE == "White Alone" ~ "White",
+      RACE == "Black or African American" ~ "Black",
+      RACE == "Asian and Pacific Islander" ~ "Asian",
+      RACE == "Hispanic or Latino" ~ "Hispanic",
+      TRUE ~ RACE
+    ),
+    race = as.factor(RACE),
+    education = as.factor(Group),
+    year = as.factor(Year),
+  )
+race_ethnic <- race_ethnic %>%
+  mutate(education = fct_relevel(education,
+    "Graduate Degree",
+    "Bachelor's Degree",
+    "Associate's Degree",
+    "Some College No Degree",
+    "High School Graduate",
+    "Non-Complete"
+  ))
+race_percent <- race_ethnic %>%
+  group_by(year, race) %>%
+  mutate(totals = sum(Count))
+race_percent<-race_percent %>% 
+  group_by(year, education) %>%
+  mutate(percent = Count / totals)
+```
+
+```{r}
+ggplot(race_percent, aes(x = race, y = percent, fill = education)) +
+  geom_col(position = "fill") +  
+  facet_wrap(~ year) +        
+  scale_y_continuous(
+  breaks = seq(0, 1, by = 0.1), 
+  labels = scales::percent_format(scale = 100)
+) +
+   scale_fill_manual(values = c(
+    "Non-Complete" = "#FF0000",
+    "High School Graduate" = "#CC0033",
+    "Some College No Degree" = "#990066",
+    "Associate's Degree" = "#660099",
+    "Bachelor's Degree" = "#3300CC",
+    "Graduate Degree" = "#0000FF"
+  )) +
+  labs(
+    title = "Educational Attainment by Race/Ethnicity, 2000-2022",
+    x = NULL, y = "Percentage of Individuals",
+    fill = "Highest Level of\n Educational Completion"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+The data presented in the above graph have been somewhat simplified due to different surveying questions and standards over the 22 years. "Non-Complete" refers to any individual without a High School or GED diploma. "High School Graduates" include those with GEDs. Jumping to the top, "Graduate Degree" includes all upper level education beyond a bachelors, from professional degrees to any doctorate.
+
+Each bar pertains to a group of individuals within that race or ethnicity, and is grouped by year. The amount in the bars is split by the percentage of individiuals who attained that amount of education.
+
+For example, in 2000, only a little over 10% of Asian identifying individuals had no High School diploma or GED. In that same group of people at that time, over 15% had some form of graduate degree.
+
+```{r}
+race_percent %>% 
+  filter(year==2000) %>% 
+  group_by(race, education) %>% 
+  summarise("Amount of Individuals" = sum(percent*100), .groups = "drop") %>% 
+  pander()
+```
+
+```{r}
+
+```
+

@@ -1,0 +1,108 @@
+---
+title: "Recovering a True Model"
+output: 
+  html_document:
+    theme: cerulean
+    code_folding: hide
+---
+
+```{r, message=FALSE, warning=FALSE}
+library(Applr)
+rbdata_beg <- read.csv("../../Data/rbdata_beginner.csv", header=TRUE, stringsAsFactors = TRUE)
+rbdata_int <- read.csv("../../Data/rbdata_intermediate.csv", header=TRUE, stringsAsFactors = TRUE)
+rbdata_adv <- read.csv("../../Data/rbdata_advanced.csv", header=TRUE, stringsAsFactors = TRUE)
+```
+
+## Part 1 - Recovering a True Model (Beginner Level)
+
+We believe the true model to be...
+
+$$
+  Y_i = \underbrace{...}_\text{The True Model} + \epsilon_i
+$$
+
+And estimate that model by...
+
+$$
+  \hat{Y}_i = ...
+$$
+
+with our estimate of $\sigma$ as ...
+
+```{r}
+# view(rbdata_beg)
+pairs(rbdata_beg, panel = panel.smooth)
+rbdata_beg2 <- rbdata_beg |> 
+  select(y, x3, x5)
+pairs(rbdata_beg2, panel = panel.smooth)
+```
+
+
+## Part 2 - Recovering a True Model (Intermediate Level)
+
+We believe the true model to be...
+
+$$
+  Y_i = \underbrace{...}_\text{The True Model} + \epsilon_i
+$$
+
+And estimate that model by...
+
+$$
+  \hat{Y}_i = ...
+$$
+
+with our estimate of $\sigma$ as ...
+
+```{r}
+
+```
+
+
+
+## Part 3 - Recovering a True Model (Advanced Level)
+
+We believe the true model to be...
+
+$$
+  Y_i = \underbrace{...}_\text{The True Model} + \epsilon_i
+$$
+
+And estimate that model by...
+
+$$
+  \hat{Y}_i = ...
+$$
+
+with our estimate of $\sigma$ as ...
+
+
+Most cases it's best to color via discrete values, like spikes in the data. color by categorical variables, not quantitative (sex, not height)
+two-lines to 3d is the same, but the rules regarding x2 is what changes
+
+```{r, fig.height = 10, fig.width = 10}
+# view(rbdata_adv)
+#pairs(rbdata_adv, panel = panel.smooth, col = as.factor(rbdata_adv$x4))
+#pairs(rbdata_adv, panel = panel.smooth, col = as.factor(rbdata_adv$x5))
+#pairs(rbdata_adv, panel = panel.smooth, col = as.factor(rbdata_adv$x8))
+
+ggplot(rbdata_adv, aes(x =x2, y = y,
+                       color = interaction(x4, x5, x8)))+
+  geom_point()+
+  geom_smooth()+
+  facet_wrap(~x4)
+
+# when you * by something in an lm, the model adds a crap ton
+lm1 <- lm(y ~ (x2 + I(x2^2) + I(x2^3) + I(x2^4))*x4, data = rbdata_adv)
+lm2 <- lm(y ~ (x2 + I(x2^2) + I(x2^3) + I(x2^4))*x4*x5*x8, data = rbdata_adv)
+lm3 <- lm(y ~ I(x2^2) + I(x2^4) + x4 + I(x2^2):x4 + I(x2^4):x4 + x5 + I(x2^2):x5 
+          + I(x2^4):x5 + (x2^4):x5, data = rbdata_adv)
+#autoplot(lm1)+
+#  facet_wrap(~x4)
+
+# this makes a 3d model
+# autoplot(lm1, type = "3d")
+
+autoplot(lm2)+
+  facet_wrap(~interaction(x4, x5, x8))
+```

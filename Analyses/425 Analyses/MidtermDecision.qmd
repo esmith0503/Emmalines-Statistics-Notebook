@@ -1,0 +1,100 @@
+---
+title: "MidtermDecision"
+format: 
+  html:
+    embed-resources: false
+    code-fold: true
+---
+
+```{r setup, include=FALSE}
+library(mosaic)
+library(pander)
+library(ResourceSelection)
+library(alr4)
+library(DT)
+library(haven)
+library(ggplot2)
+library(car)
+library(tidyverse)
+library(Ecdat)
+library(readr)
+library(Applr)
+midtermdata <- read.csv("../../Data/m425_PastGrades.csv", header=TRUE, stringsAsFactors = TRUE)
+midtermdata1 <- midtermdata |> 
+  select(FinalExam, Midterm, AttendedAlmostAlways, SpentTimeInOfficeHours, Analysis_PredWeather,
+         Theory_Residuals, Analysis_CarPrices, Theory_SamplingDists, SkillsQuizzes, AssessmentQuizzes,
+         ClassActivitiesCompletedPerfectly, SkillsQuizzesCompletedPerfectly, MagicTwoGroups) |> 
+  drop_na()
+```
+
+## Introduction
+
+For my midterm decision, I have decided to **keep** my grade as opposed to dropping it. I chose this because I believe my midterm grade, combined with other factors, predicts that I will do well on my final exam. And, in the event that I do poorly on my final exam, the midterm will pose as a buffer against a lower final exam score.
+
+## Graphic, Prediction, and Model
+
+Below is the graphic for predicting my final exam score. The predictors used are Midterm, Predicting the Weather Analysis, Residuals Theory Assignment, Car Prices Analysis, Sampling Distributions Theory Assignment, Skill Quiz Scores, and the Assessment Quiz Scores. These are the columns that had noticeable slopes visible from the pairs plots, and combined had decent significance regarding predicting the final exam scores.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+midtermlm <- lm(FinalExam ~ Midterm + Analysis_PredWeather + Theory_Residuals + 
+            Analysis_CarPrices + Theory_SamplingDists + SkillsQuizzes + 
+            AssessmentQuizzes, data = midtermdata1)
+autoplot(midtermlm)+
+  labs(title = "Midterm Score: Keep or Drop?",
+       x = "Midterm Score",
+       y = "Final Exam Score",
+       caption = "Predictors: Midterm, Predicting Weather, Residuals Theory, Car Prices, Sampling Theory, Skills Quizzes, and Assessment Quizzes")
+```
+
+Here is the summary output of my model and the mathematical equation:
+
+```{r}
+pander(summary(midtermlm))
+```
+
+$$
+Y_i = \overbrace{\beta_0}^\text{Intercept}
+ + \beta_1 \overbrace{X_1}^{\text{Midterm}}
+ + \beta_2 \overbrace{X_2}^{\text{Predicting Weather}}
+ + \beta_3 \overbrace{X_3}^{\text{Residuals Theory}}
+ + \beta_4 \overbrace{X_4}^{\text{Car Prices}}
+ + \beta_5 \overbrace{X_4}^{\text{Sampling Theory}}
+ + \beta_6 \overbrace{X_5}^{\text{Skills Quizzes}}
+ + \beta_7 \overbrace{X_6}^{\text{Assessment Quizzes}}
+$$
+
+Fitted with my scores, the prediction for my final exam score looks like so:
+
+$$
+71.68 = \overbrace{-28.7}^\text{Intercept}
+ + \beta_1 \overbrace{0.245}^{\text{Midterm}}
+ + \beta_2 \overbrace{0.474}^{\text{Predicting Weather}}
+ + \beta_3 \overbrace{0.287}^{\text{Residuals Theory}}
+ + \beta_4 \overbrace{0.989}^{\text{Car Prices}}
+ + \beta_5 \overbrace{1.02}^{\text{Sampling Theory}}
+ + \beta_6 \overbrace{0.328}^{\text{Skills Quizzes}}
+ + \beta_7 \overbrace{0.314}^{\text{Assessment Quizzes}}
+$$
+
+And here is my prediction interval:
+
+```{r}
+myprediction <- data.frame(Midterm = 68, Analysis_PredWeather = 14.9,
+                           Theory_Residuals = 15, Analysis_CarPrices = 13,
+                           Theory_SamplingDists = 11.5, SkillsQuizzes = 98, 
+                           AssessmentQuizzes = 53.333)
+pander(predict(midtermlm, newdata = myprediction, interval = "prediction", level = 0.95))
+```
+
+Because, of course, it's impossible to get higher than 100 on the final, the bounds are instead 40.25 and 100.
+
+## Model Selection Process
+
+To be honest, I was completely lost on how I was to find a model to make this work. I thought I'd need to make a big complicated cubic or sextic two-lines model, I found instead that it was easiest (and most reasonable for myself) to have a multiple linear regression model that was relatively simple. That rang true when examining the pairs plot. The slopes were generally linear, with minimal curvature. I took a screenshot of the pairs plot and drew over it on my ipad to better analyze it. From my analysis, I took the data columns with the steepest slopes .
+
+While some of the plots had funky slopes, it wasn't too much of an issue for the significance to pretend the slopes were more straight. I wasn't expected it to work so well, but I won't question it. I included a portion of my original pairs plot where I marked up different plots here.
+
+![](images/Screenshot%202026-11-01%20194050.png)

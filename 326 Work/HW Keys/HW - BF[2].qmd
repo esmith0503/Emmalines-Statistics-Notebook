@@ -1,0 +1,51 @@
+---
+title: "HW - BF[2]"
+format: 
+  html:
+    embed-resources: true
+    code-fold: true
+---
+
+```{r}
+library(readr)
+library(mosaic)
+library(tidyverse)
+library(car)
+library(emmeans)
+library(ggplot2)
+wear <- read.csv("../../Data/wear.csv")
+programmers <- read.csv("../../Data/programmers.csv")
+```
+
+```{r}
+interaction.plot(factor(wear$prop), 
+                 wear$filler, wear$wear3,
+                 type = 'b',
+                 pch = 16,
+                 lty = 1,
+                 col = c("red", "orange", "darkgreen"))
+
+ggplot(wear, aes(x = prop, y = wear3)) +
+  geom_boxplot(aes(group = prop), fill = "white", outlier.shape = NA) +
+  geom_jitter(aes(color = filler), width = 0.08, height = 0, size = 2) +
+  labs(x = "Prop", y = "Response", color = "Filler") +
+  theme_minimal()
+multiaov <- aov(wear3 ~ prop + filler + prop:filler, data = wear)
+summary(multiaov)
+```
+
+```{r}
+interaction.plot(factor(programmers$LgSysEx), 
+                 programmers$YearsOfExp, programmers$TimePredE)
+progaov <- aov(TimePredE ~ LgSysEx + YearsOfExp + LgSysEx:YearsOfExp, data = programmers)
+summary(progaov)
+par(mfrow = c(1,3))
+qqPlot(progaov$residuals,main = "Residuals - Normality",
+       id = FALSE)
+plot(progaov$fitted.values,progaov$residuals,main = "Residuals - Constant Variance",xlab = "Fitted Values",ylab = "Residuals")
+abline(h = 0, col = "red", lwd = 2)
+plot(progaov$residuals,
+     main = "Residuals - Independence",xlab = "Index",ylab = "Residuals",type = "b")
+abline(h = 0, col = "red", lwd = 2)
+```
+

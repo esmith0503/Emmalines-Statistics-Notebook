@@ -1,0 +1,69 @@
+---
+title: "HW - Contrasts"
+format: 
+  html:
+    embed-resources: true
+    code-fold: true
+---
+
+```{r}
+library(readr)
+library(mosaic)
+library(tidyverse)
+library(car)
+library(emmeans)
+IVData <- read_csv("../../Data/IVData.csv")
+headinjury <- read_csv("../../Data/headinjury.csv")
+headinjury2 <- read_csv("../../Data/headinjury-2.csv")
+cancer <- read_csv("../../Data/Cancer for HW.csv")
+```
+
+```{r}
+ivaov <- aov(Particles ~ Companies, data = IVData)
+summary(ivaov)
+ivmeans <- emmeans(ivaov, "Companies")
+summary(ivmeans)
+contrast(ivmeans, list(abbot_mcgaw = c(0,1,-1)))
+contrast(ivmeans, list (abbot_mcgaw_vs_cutter = c(-1,0.5,0.5)))
+```
+
+```{r}
+# compact = 1, heavy = 2, light = 3, medium  = 4, minivan = 5, pickup = 6, van = 7
+headaov <- aov(HeadInjury ~ Type, data = headinjury)
+summary(headaov)
+headmeans <- emmeans(headaov, "Type")
+summary(headmeans)
+contrast(headmeans, list(pvmini_chlmed = c(0.25,0.25,0.25,0.25,-.333,-.333,-.333),
+                         hmed_lc = c(0.5,-0.5,0.5,-0.5,0,0,0),
+                         light_compact = c(1,0,-1,0,0,0,0)))
+```
+
+### Multiple Contrasts
+
+```{r}
+headaov <- aov(HeadInjury ~ Type, data = headinjury2)
+summary(headaov)
+headmeans <- emmeans(headaov, "Type")
+contrast(headmeans, method = "pairwise", adjust = "none")
+# type 1 error increases with the # of pairwise comparisons being done with fishers
+# bonferroni multiplies the original p-values by the number of comparisons being done as an inverse
+# of dividing the alpha significance level by the number of comparisons
+# bonferroni is pretty conservative to get signficance
+# the scheffe is pretty liberal to get significance
+# scheffe is for ad hoc un-planned comparisons
+# Tukey is the middle ground between bonferroni and scheffe
+# fisher is the most liberal to avoid a type 1 error and is used for intro exploratory analyses
+```
+
+```{r}
+canceraov <- aov(log(days) ~ type, data = cancer)
+
+cancermeans <- emmeans(canceraov, "type")
+# contrast(cancermeans, method = "pairwise", adjust = "none")
+
+contrast(cancermeans, list(col_rect = c(0,0,1,-1,0,0),
+                           kid_blad = c(0,0,0,0,1,-1),
+                           bron_all = c(0.2,-1,0.2,0.2,0.2,0.2)),
+         adjust = "scheffe")
+```
+

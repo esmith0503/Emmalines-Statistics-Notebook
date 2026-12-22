@@ -1,0 +1,182 @@
+---
+title: "Case Study - SP RM"
+editor_options: 
+  markdown: 
+    wrap: 79
+---
+
+```{r message=FALSE, warning=FALSE}
+library(readr)
+library(mosaic)
+library(tidyverse)
+library(car)
+library(emmeans)
+library(readxl)
+library(ggplot2)
+library(Hmisc)
+library(pander)
+library(Applr)
+sprmdata <- read.csv("../../Data/sprm_data.csv")
+sprmdata <- filter(sprmdata, time_min %in% c(10, 20, 30))
+sprmdata$time_min <- factor(sprmdata$time_min)
+sprmdata$insulation <- factor(sprmdata$insulation)
+sprmdata$replicate <- factor(sprmdata$replicate)
+```
+
+## Introduction
+
+I've been curious if various household insulation methods would affect how ice
+melts in a glass cup as opposed to buying a cup insulator, or an insulated
+tumbler. I used a Repeated Measures Design, with three types of insulation
+(nothing, paper towel, cloth) as my Between-Block factor, time sitting (10, 20,
+30 minutes) as my Within-Block factor, and each individual cup as my Block. I
+have added the important information regarding variables, factors, and units
+below.
+
+Research Question: Does insulation and time spent sitting affect how ice melts
+in a glass cup?
+
+Response Variable: Remaining ice (g)
+
+Between-Block Factor and Levels: insulation (nothing, paper towel, cloth)
+
+Block: Individual cups
+
+Within-Block Factor and Levels: time (10, 20, 30 minutes)
+
+Here I have included my effects model formula for this analysis of variance:
+
+The main effect of insulation type:
+
+$$
+H_0: \alpha_\text{i} = 0 \text{ for all } i 
+$$ $$
+H_0: \alpha_\text{i} \neq 0 \text{ for some } i
+$$
+
+The main effect for time sitting:
+
+$$
+H_0: \gamma_\text{k} = 0 \text{ for all } k 
+$$ $$
+H_0: \gamma_\text{k} \neq 0 \text{ for some } k
+$$
+
+The interaction between the two:
+
+$$
+H_0: (\alpha\gamma)_\text{ik} = 0 \text{ for all } ik 
+$$ $$
+H_0: (\alpha\gamma)_\text{ik} \neq 0 \text{ for some } ik
+$$
+
+And my alpha significance level for each hypothesis:
+
+$$
+\alpha = 0.05
+$$
+
+## Method
+
+I ran this experiment solo in my apartment kitchen. To run this experiment, I
+closed all the windows and kept the temperature set to roughly 68 degrees F,
+since temperature is a key consideration in this kind of experiment. Since I
+only have a handful of glasses, I did ask my brother and a friend to borrow
+their cups (each being glass still) to spend less time on this. I randomized
+which glass got which treatments to keep this as random as possible.
+
+I filled each glass halfway with cold tap water, applied the proper insulation
+type, then weighed the glass with the whole ensemble. I then placed an ice cube
+in each glass and weighed it again to find the original weight of the ice cube.
+At the designated times, I would use a slotted spoon to remove the ice cube and
+weigh the glass, thus finding the melted water amount. I did this for each
+replicate.
+
+Summary of Factors and Controls:
+
+Controlled - Varied: Times taken out to measure, treatment level application,
+which cup receives what treatment
+
+Controlled - Held Constant: Temperature in my kitchen
+
+Not Controlled - Measured: Individual ice cubes
+
+## A Photo From the Experiment
+
+![](images/IMG_5381.JPEG){width="501"}
+
+## Analysis
+
+From the summary output for this ANOVA, everything appears to have significance
+besides the individual replicate. Seeing how the higher order term, the
+interaction, is significant, we analyze this first. There is a significant
+relationship between insulation type, time sitting, and how an ice cube melts.
+However, it isn't much more significant than time sitting, which shows that
+while insulation type matters, time is the more important aspect of their
+interaction. With significance across all three hypotheses statements, I can
+safely reject each null hypothesis.
+
+```{r}
+splitaov <- aov(melted_water_g ~ insulation + replicate + time_min + insulation:time_min, data = sprmdata)
+splitaov1 <- aov(melted_water_g ~ insulation + Error(replicate) + time_min + insulation:time_min, data = sprmdata)
+aovtab <- anova(splitaov)
+aovtab[1,4] <- aovtab[1,3] / aovtab[2,3]
+aovtab[1,5] <- 1 - pf(aovtab[1,4], aovtab[1,1], aovtab[2,1])
+pander(aovtab)
+```
+
+### Diagnostics
+
+The diagnostic plots show that while there is normality in the data, constant
+variance is not- the Residuals vs Fitted plots shows a clear megaphone shape.
+So, to adjust for this, I will use a log() transformation on my Y variable.
+
+```{r}
+par(mfrow = c(1,3))
+qqPlot(splitaov$residuals,
+       main = "Residuals - Normality",
+       id = FALSE)
+plot(splitaov$fitted.values,
+     splitaov$residuals,
+     main = "Residuals - Constant Variance",
+     xlab = "Fitted Values",
+     ylab = "Residuals")
+abline(h = 0, col = "red", lwd = 2)
+plot(splitaov$residuals,
+     main = "Residuals - Independence",
+     xlab = "Index",
+     ylab = "Residuals",
+     type = "b")
+abline(h = 0, col = "red", lwd = 2)
+```
+
+This shows a clear improvement in the constant variance, and while the Q-Q Plot
+shows some slight adjustments outside its tolerance band, it's nothing extreme
+enough to be worrisome.
+
+```{r}
+splitaov2 <- aov(log(melted_water_g) ~ insulation + replicate + time_min + insulation:time_min, data = sprmdata)
+
+par(mfrow = c(1,3))
+qqPlot(splitaov2$residuals,
+       main = "Residuals - Normality",
+       id = FALSE)
+plot(splitaov2$fitted.values,
+     splitaov2$residuals,
+     main = "Residuals - Constant Variance",
+     xlab = "Fitted Values",
+     ylab = "Residuals")
+abline(h = 0, col = "red", lwd = 2)
+plot(splitaov2$residuals,
+     main = "Residuals - Independence",
+     xlab = "Index",
+     ylab = "Residuals",
+     type = "b")
+abline(h = 0, col = "red", lwd = 2)
+```
+
+## Conclusion
+
+This experiment proved to be significant and useful, showing that both
+insulation type and the time your glass of water with ice is sitting on your
+kitchen counter matters for how much ice is left in your drink.

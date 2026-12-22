@@ -1,0 +1,118 @@
+---
+title: "Chi Squared Test"
+---
+
+```{r message=FALSE, warning=FALSE}
+library(haven)
+library(mosaic)
+library(tidyverse)
+library(pander)
+library(ggplot2)
+gss2021 <- read_sas("../../Data/gss2021.sas7bdat", 
+    NULL)
+```
+
+```{r}
+gss2021<-gss2021 %>% 
+  select(PREMARSX,HAPMAR) %>% 
+  na.omit() %>% 
+  mutate(PREMARSX=case_when(
+  PREMARSX==1~"ALWAYS WRONG",
+  PREMARSX==2~"ALMST ALWAYS WRG",
+  PREMARSX==3~"SOMETIMES WRONG",
+  PREMARSX==4~"NOT WRONG AT ALL"
+  ),
+  HAPMAR=case_when(
+  HAPMAR==1~"VERY HAPPY",
+  HAPMAR==2~"PRETTY HAPPY",
+  HAPMAR==3~"NOT TOO HAPPY"
+  ))
+
+mytable <- table(gss2021$PREMARSX,gss2021$HAPMAR)
+rownames(mytable) <- c("ALWAYS WRONG", "ALMST ALWAYS WRG", "SOMETIMES WRONG","NOT WRONG AT ALL")
+colnames(mytable) <- c("VERY HAPPY", "PRETTY HAPPY","NOT TOO HAPPY")
+```
+
+## Background
+
+The [GSS](https://gssdataexplorer.norc.org/), or the General Social Survey, has been monitoring societal changes in America since 1972. With their extensive surveying, we have many different concepts, beliefs, and demographics spanning some 50 years. For this analysis, I have chosen two questions regarding marriage, both pulled from the year 2021. The two questions I chose are this:
+
+"There's been a lot of discussion about the way morals and attitudes about sex are changing in this country. If a man and woman have sex relations before marriage, do you think it is always wrong, almost always wrong, wrong only sometimes, or not wrong at all?"
+
+and
+
+"A. Taking things all together, how would you describe your marriage? Would you say that your marriage is very happy, pretty happy, or not too happy?"
+
+These are noted as PREMARSX and HAPMAR, respectively.
+
+## Analysis
+
+Using a Chi-Squared Test, I will assess if these concepts are independent from one another or if they are associated in any way.
+
+### Hypotheses
+
+$$
+H_0: \text{Beliefs on premarital sex and marital happiness are independent of one another.}
+$$
+$$
+H_a: \text{Beliefs on premarital sex and marital happiness are associated.}
+$$
+$$
+\text{Significance level: } \alpha = 0.05
+$$
+
+### Table
+
+To get a general understanding of the responses gathered, I have created a table for reference. Just eyeballing the responses in this table, we see many responses under SOMETIMES WRONG and both PRETTY HAPPY and NOT TOO HAPPY. This will give us some insight on the test results and graph.
+
+```{r}
+mytable <- table(gss2021$PREMARSX,gss2021$HAPMAR)
+rownames(mytable) <- c("ALWAYS WRONG", "ALMST ALWAYS WRG", "SOMETIMES WRONG","NOT WRONG AT ALL")
+colnames(mytable) <- c("VERY HAPPY", "PRETTY HAPPY","NOT TOO HAPPY")
+mytable %>% 
+  pander(split.table=Inf)
+```
+
+### Chi-Squared Test
+
+```{r message=FALSE, warning=FALSE}
+chisq.test(mytable) %>% 
+  pander()
+marriage<-chisq.test(mytable)
+```
+
+From the P-value the test produced, we see it is above the significance level, $\alpha=0.05$. With a P-value of 0.3048, we must *fail to reject* the null hypothesis, or that they are independent of one another. 
+
+#### Checking the Assumptions
+
+In order to utilize the interpretations in this analysis, we must check the assumptions to verify that this data is appropriate and meets all requirements.
+
+The most important assumption is that the expected counts are all above 5. Or, if they are not, that they are above 1 and average to above 5. We can observe the data in the table below.
+
+```{r}
+marriage$expected %>% pander()
+```
+
+As we can see, all counts are above five, with the exception of one: ALWAYS WRONG:VERY HAPPY. But, because the average is above 5, it passes. The next table below displays the residuals, or the difference between the observed and expected counts.
+
+```{r}
+marriage$residuals %>% pander()
+```
+
+### Graphs
+
+Both of these graphs display the same information, but in two different ways. But, from either, we can see that the relationship between marital happiness and beliefs about premarital sex is weak. 
+
+```{r}
+barplot(t(mytable), beside=TRUE, legend.text=TRUE, args.legend=list(x="topleft", bty="n", title="Marital Happiness"), col=c("#E40496","#F477B5","#FCB0C5"), cex.names=0.5, main="No Discernable Relationship Between\n Marital Happiness and Beliefs on Premarital Sex", ylab="Count", xlab="When is Premarital Sex Wrong?")
+```
+
+```{r}
+barplot(mytable, beside=TRUE, legend.text = TRUE, col=c("#E40496","#EC3DA6","#F477B5","#FCB0C5"), main="No Discernable Relationship Between\n Marital Happiness and Beliefs on Premarital Sex", args.legend=list(title="When is Premarital Sex Wrong?", bty="n"), xlab="Marital Happiness")
+```
+
+## Conclusion
+
+From the Chi-Squared Test's p-value of 0.3048, we can conclude that there is no association between marital happiness and beliefs on premarital sex. While discouraging, we can run more tests adjacent to this topic, such as the association between religiosity and marital happiness, or religiosity and beliefs on premarital sex.
+
+

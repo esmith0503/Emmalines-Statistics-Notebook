@@ -1,0 +1,151 @@
+---
+title: "BF[2]"
+format: 
+  html:
+    embed-resources: true
+    code-fold: true
+---
+
+```{r}
+library(readr)
+library(mosaic)
+library(tidyverse)
+library(car)
+library(emmeans)
+garlicbulb <- read_csv("../../Data/garlic_bulb_mass.csv")
+cancer <- read_csv("../../Data/Cancer.csv")
+singers <- read_csv("../../Data/singerheights.csv")
+```
+
+```{r}
+varaov <- aov(bulb_mass_g ~ variety, data = garlicbulb)
+sunaov <- aov(bulb_mass_g ~ sun_exposure, data = garlicbulb)
+summary(varaov)
+summary(sunaov)
+favstats(garlicbulb$bulb_mass_g ~ garlicbulb$variety)
+favstats(garlicbulb$bulb_mass_g ~ garlicbulb$sun_exposure)
+par(mfrow = c(1,2))
+stripchart(bulb_mass_g ~ variety, data = garlicbulb, vertical = TRUE)
+stripchart(bulb_mass_g ~ sun_exposure, data = garlicbulb, vertical = TRUE)
+```
+
+```{r}
+favstats(bulb_mass_g ~ variety + sun_exposure, data = garlicbulb)
+interaction.plot(factor(garlicbulb$variety), 
+                 garlicbulb$sun_exposure, garlicbulb$bulb_mass_g,
+                 xlab = "Variety of Garlic",
+                 ylab = "Mean of Garlic Bulb Mass (in g)",
+                 main = "Garlic Bulb Size",
+                 trace.label = "Sun Exposure",
+                 type = 'b',
+                 pch = 16,
+                 lty = 1,
+                 col = c("red", "orange", "darkgreen"))
+interaction.plot(factor(garlicbulb$sun_exposure), 
+                 garlicbulb$variety, garlicbulb$bulb_mass_g,
+                 xlab = "Sun Exposure",
+                 ylab = "Mean of Garlic Bulb Mass (in g)",
+                 main = "Garlic Bulb Size",
+                 trace.label = "Variety",
+                 type = 'b',
+                 pch = 16,
+                 lty = 1,
+                 col = c("red", "orange", "darkgreen"))
+# we're looking at if the lines are parallel or not with one another
+multiaov <- aov(bulb_mass_g ~ variety + sun_exposure + variety:sun_exposure, data = garlicbulb)
+summary(multiaov)
+# when you have an interaction term in your model, you have to immediately look at the interaction term first to establish its significance since that's the whole point of a BF[2]. You only look at the interaction, so with a p-value of 5.55e-14 being signficiant, we write our conclusion around this. 
+# aka, the music variety outperforms both varieties when it has full and partial sun. however, in the shade, it severely underperforms the other two varieties. and, that early italian is consistent under all amounts of sun.
+# an interaction is "a difference of differences"
+# you can't make a final judgement from just a graph- you must use the numerical summary outputs to make your final decisions.
+par(mfrow = c(1,3))
+qqPlot(multiaov$residuals,main = "Residuals - Normality",
+       id = FALSE)
+plot(multiaov$fitted.values,multiaov$residuals,main = "Residuals - Constant Variance",xlab = "Fitted Values",ylab = "Residuals")
+abline(h = 0, col = "red", lwd = 2)
+plot(multiaov$residuals,
+     main = "Residuals - Independence",xlab = "Index",ylab = "Residuals",type = "b")
+abline(h = 0, col = "red", lwd = 2)
+```
+## Unbalanced Designs and types I II and III ANOVAs
+
+```{r}
+# set the gender variable as a factor instead of an integer/numeric
+cancer$gender <- as.factor(cancer$gender)
+
+# always observe the raw data to see if there is visible imbalance
+#favstats(days ~ gender + type, data = cancer)
+
+# run the two type I ANOVA tables, swapping the order of the variables
+canceraov <- aov(days ~ gender * type, data = cancer, contrasts = list(
+  gender = contr.sum,type = contr.sum))
+canceraov2 <- aov(days ~ type * gender, data = cancer, contrasts = list(
+  gender = contr.sum, type = contr.sum))
+summary(canceraov)
+summary(canceraov2)
+
+# run the type III ANOVA tables
+# you can see how the order doesn't matter - the results are the same.
+#car::Anova(canceraov, type = 3)
+#car::Anova(canceraov2, type = 3)
+cancerlogaov <- aov(log(days) ~ gender * type, data = cancer)
+summary(cancerlogaov)
+
+par(mfrow = c(1,3))
+qqPlot(canceraov$residuals,main = "Residuals - Normality",
+       id = FALSE)
+plot(canceraov$fitted.values,canceraov$residuals,main = "Residuals - Constant Variance",xlab = "Fitted Values",ylab = "Residuals")
+abline(h = 0, col = "red", lwd = 2)
+plot(canceraov$residuals,
+     main = "Residuals - Independence",xlab = "Index",ylab = "Residuals",type = "b")
+abline(h = 0, col = "red", lwd = 2)
+
+par(mfrow = c(1,3))
+qqPlot(cancerlogaov$residuals,main = "Residuals - Normality",
+       id = FALSE)
+plot(cancerlogaov$fitted.values,cancerlogaov$residuals,main = "Residuals - Constant Variance",xlab = "Fitted Values",ylab = "Residuals")
+abline(h = 0, col = "red", lwd = 2)
+plot(cancerlogaov$residuals,
+     main = "Residuals - Independence",xlab = "Index",ylab = "Residuals",type = "b")
+abline(h = 0, col = "red", lwd = 2)
+```
+
+```{r}
+singers$gender <- as.factor(singers$gender)
+singersaov <- aov(height ~ part * gender, data = singers)
+summary(singersaov)
+par(mfrow = c(1,3))
+qqPlot(singersaov$residuals,
+       main = "Residuals - Normality",
+       id = FALSE)
+plot(singersaov$fitted.values,
+     singersaov$residuals,
+     main = "Residuals - Constant Variance",
+     xlab = "Fitted Values",ylab = "Residuals")
+abline(h = 0, col = "red", lwd = 2)
+plot(singersaov$residuals,
+     main = "Residuals - Independence",
+     xlab = "Index",
+     ylab = "Residuals",
+     type = "b")
+abline(h = 0, col = "red", lwd = 2)
+
+singerslogaov <- aov(log(height) ~ gender * part, data = singers)
+summary(singerslogaov)
+par(mfrow = c(1,3))
+qqPlot(singerslogaov$residuals,
+       main = "Residuals - Normality",
+       id = FALSE)
+plot(singerslogaov$fitted.values,
+     singerslogaov$residuals,
+     main = "Residuals - Constant Variance",
+     xlab = "Fitted Values",ylab = "Residuals")
+abline(h = 0, col = "red", lwd = 2)
+plot(singerslogaov$residuals,
+     main = "Residuals - Independence",
+     xlab = "Index",
+     ylab = "Residuals",
+     type = "b")
+abline(h = 0, col = "red", lwd = 2)
+```
+

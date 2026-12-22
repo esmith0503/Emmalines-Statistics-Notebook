@@ -1,0 +1,45 @@
+---
+title: "Exam 1"
+format: 
+  html:
+    embed-resources: true
+    code-fold: true
+---
+
+```{r}
+library(readr)
+library(mosaic)
+library(tidyverse)
+library(car)
+library(emmeans)
+library(ggplot2)
+painl <- read.csv("../../Data/pain_long.csv")
+gratitude <- read.csv("../../Data/Exam_1_Practice_Gratitude.csv")
+```
+
+```{r}
+painl$treatment <- factor(painl$treatment)
+painlaov <- aov(pain ~ treatment, data = painl)
+summary(painlaov)
+painlmeans <- emmeans(painlaov, "treatment")
+summary(painlmeans)
+contrast(painlmeans, list(both_control = c(0.5, 0.5, -1)))
+```
+
+```{r}
+grataov <- aov(happiness ~ treatment, data = gratitude)
+summary(grataov)
+par(mfrow = c(1,3))
+qqPlot(grataov$residuals,main = "Residuals - Normality",
+       id = FALSE)
+plot(grataov$fitted.values,grataov$residuals,main = "Residuals - Constant Variance",xlab = "Fitted Values",ylab = "Residuals")
+abline(h = 0, col = "red", lwd = 2)
+plot(grataov$residuals,
+     main = "Residuals - Independence",xlab = "Index",ylab = "Residuals",type = "b")
+abline(h = 0, col = "red", lwd = 2)
+
+gratmeans <- emmeans(grataov, "treatment")
+summary(gratmeans)
+contrast(gratmeans, method = "pairwise", adjust = "bonferroni")
+```
+

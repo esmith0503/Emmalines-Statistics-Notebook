@@ -1,0 +1,156 @@
+---
+title: "The Hunt for a Good Model: House Selling Prices"
+format: 
+  html:
+    embed-resources: false
+    code-fold: true
+editor_options: 
+  chunk_output_type: inline
+---
+
+### The Model:
+
+```{r}
+#| label: Setup
+#| message: false
+#| warning: false
+library(mosaic)
+library(pander)
+library(ResourceSelection)
+library(alr4)
+library(Applr)
+library(DT)
+library(car)
+library(tidyverse)
+train <- read.csv("../../Data/train.csv", header = TRUE, 
+                  stringsAsFactors = TRUE)
+test <- read.csv("../../Data/test.csv", header = TRUE, 
+                 stringsAsFactors = TRUE) # for submitting to Kaggle
+sample <- read.csv("../../Data/sample_submission.csv", header = TRUE, 
+                   stringsAsFactors = TRUE) # for submitting to Kaggle
+```
+
+```{r}
+#| label: Filters & LM
+train <- train %>%
+  mutate(TotalSF = X1stFlrSF + X2ndFlrSF + TotalBsmtSF,
+         RichNbrhd = case_when(
+           Neighborhood %in% c("StoneBr", "NridgHt", "NoRidge") ~ 1, TRUE ~ 0),
+         GoodExterQual = case_when(
+           ExterQual %in% c("Gd", "Ex") ~ 1, TRUE ~ 0),
+         GoodKitchen = case_when(
+           KitchenQual %in% c("Gd", "Ex") ~ 1, TRUE ~ 0))
+
+
+lm.test <- lm(SalePrice ~ TotalSF + RichNbrhd + LotArea + OverallQual + 
+                OverallCond + GoodExterQual + GoodKitchen + LandContour + 
+                TotalSF:OverallQual + TotalSF:LotArea, data = train)
+pander(summary(lm.test))
+```
+
+My final model looks like so:
+
+$$ \begin{aligned}
+\underbrace{\hat{Y_i}}_{\text{Pred. SalePrice}} = 15600 - 14.1\underbrace{X_{1i}}_{\text{TotalSF}} + 30700\underbrace{X_{2i}}_{\text{RichNbrhd}} + 6.8\underbrace{X_{3i}}_{\text{LotArea}} - 9190\underbrace{X_{4i}}_{\text{OverallQual}} + \\
+4550\underbrace{X_{5i}}_{\text{OverallCond}} + 9500\underbrace{X_{6i}}_{\text{GoodExterQual}} + 12400\underbrace{X_{7i}}_{\text{GoodKitchen}} + 26200\underbrace{X_{8i}}_{\text{(LandContour="HLS")}} + \\
+13900\underbrace{X_{9i}}_{\text{(LandContour="Low")}} + 13900\underbrace{X_{10i}}_{\text{(LandContour="Lvl")}} + 11.3\underbrace{X_{11i}}_{\text{TotalSF:OverallQual}} - 0.002\underbrace{X_{12i}}_{\text{TotalSF:LotArea}}
+\end{aligned}$$
+
+The predictors I used were:
+
+1.  TotalSF (Total square footage of the house)
+2.  RichNbrhd (Grouping of neighborhoods, courtesy of Saunders)
+3.  LotArea (Total square footage of the lot)
+4.  OverallQual (Rating of the material and finish from 1-10)
+5.  OverallCond (Rating of the overall condition from 1-10)
+6.  GoodExterQual (Exterior rating of the material, with groupings of Good/Excellent and Average/Fair/Poor)
+7.  GoodKitchen (Quality of the kitchen, with groupings of Good/Excellent and Average/Fair/Poor)
+8.  LandContour (Sloping of the lot; HLS = sloped from side to side, Low = depression, Bnk = steep rise from the street to the house, Lvl = flat)
+
+I also used the interactions between TotalSF and OverallQual, as well as TotalSF and LotArea.
+
+### The Validation:
+
+```{r}
+#| label: Validation
+set.seed(122) 
+
+num_rows <- 1000
+keep <- sample(seq_len(nrow(train)), num_rows)
+
+mytrain <- train[keep, ]
+mytest <- train[-keep, ]
+
+yht <- predict(lm.test, newdata = mytest)
+y <- mytest$SalePrice
+
+ybar <- mean(y)
+SSTO <- sum((y - ybar)^2)
+SSEt <- sum((y - yht)^2)
+
+rst <- 1 - SSEt / SSTO
+
+n <- length(y)
+pt <- length(coef(lm.test))
+
+rsta <- 1 - ((n - 1) / (n - pt)) * SSEt / SSTO
+
+my_output_table <- data.frame(
+  `Original R2` = summary(lm.test)$r.squared,
+  `Original Adj R2` = summary(lm.test)$adj.r.squared,
+  `Validation R2` = rst,
+  `Validation Adj R2` = rsta
+)
+
+knitr::kable(my_output_table, escape = TRUE, digits = 4)
+```
+
+### The Visual:
+
+Find some way to **visually** **present** your final model, even if it is just one dimension at a time.
+
+Verify that the "final model" contained in the Analysis is properly graphed with meaningful "levels" of the regression function drawn in each graph.
+
+```{r}
+ggplot(train, aes(x = TotalSF, y = SalePrice)) +
+  geom_point(alpha = 0.35, color = "steelblue") +
+  geom_smooth(method = "lm", se = TRUE, color = "firebrick") +
+  labs(
+    title = "Relationship Between Total Square Footage and Sale Price",
+    x = "Total Square Feet",
+    y = "Sale Price"
+  ) +
+  theme_minimal()
+
+```
+
+### The Interpretation:
+
+**Interpret** the coefficients from your final model.
+
+Verify that the analysis contains a meaningful interpretation of the model. Not every part of the model needs to be interpreted, but some useful and correct interpretations need to be presented.
+
+TotalSF:OverallQual + TotalSF:LotArea when houses have a larger lot and more square footage, their predicted sale price is \~ xyz when houses have a larger lot and less square footage, their predicted sale price is \~ xyz
+
+### The Logic:
+
+When thinking about what makes a good predictor of a house's selling price, I started by thinking about what makes a house sell for a lot of money. Things like location, size, slope of the lot, and the condition of the house matter a great deal for trying to sell your home. After reviewing the variables in the dataset, I chose variables that matched my initial thoughts for selling a house and tinkered with them some. I created (and deleted) a lot of mutated variables and ran my lm multiple times to find one that did well enough. 
+
+### The Process:
+
+##### (A less organized and more in-depth rambling version of 'The Logic')
+
+I first started with Brother Saunders' lm.sqft.rich, which already has an adjust $R^2$ of 0.7137. Then, I opened up the text file with the x-variable descriptions, and picked out a handful of variables that I figured would be good predictors of a house's selling price. I chose LotArea, OverallQual, OverallCon, and LotFrontage, and then added them to the lm.sqft.rich model. I found that LotFrontage was the only variable that wasn't helpful for the model, so I removed it. This also worked in my favor more because LotFrontage alone had 259 observations omitted for missingness- this tracks, because LotFrontage is defined as "Linear feet of street connected to property", so removing it was all around necessary.
+
+This was my temporary model for the check in:
+
+$$\begin{aligned}
+\underbrace{\hat{Y_i}}_{\text{Pred. SalePrice}} = -78900 + 26.5\underbrace{X_{1i}}_{\text{TotalSF}} - 193000\underbrace{X_{2i}}_{\text{RichNbrhd}} + 0.84\underbrace{X_{3i}}_{\text{LotArea}} \\
++ 26400\underbrace{X_{4i}}_{\text{OverallQual}} + 2540\underbrace{X_{5i}}_{\text{OverallCond}} + 71.9\underbrace{X_{6i}}_{\text{TotalSF:RichNbrhd}}
+\end{aligned}$$
+
+I kept all the ideas of variables I wanted to use in this separate text file:
+
+![](images/Screenshot%202026-11-20%20100756.png){width="392"}
+
+As I went along, I mutated a few of the variables to go from having multiple levels to a simplified, "good" or "bad" switch. I did this for Neighborhood, ExteriorQual, and KitchenQual. This made their terms more significant, and aided the overall adjusted $R^2$. I tried this with other variables, like LandContour and ExteriorCond, but those proved to be insignificant and didn't help the $R^2$, sometimes even harming it, so I removed those.

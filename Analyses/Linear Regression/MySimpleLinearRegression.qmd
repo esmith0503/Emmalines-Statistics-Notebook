@@ -1,0 +1,96 @@
+---
+title: "Simple Linear Regression"
+---
+
+```{r, message=FALSE, warning=FALSE}
+# Load your libraries
+library(car)
+library(tidyverse)
+library(mosaic)
+library(pander)
+library(DT)
+STEPDATA <- read_csv("../../Data/STEPDATA.csv") 
+```
+
+## Background
+
+*The structure of this analysis is modeled after Brother Saunders' example, [Body Weight - Simple Linear Regression](Examples/BodyWeightSLR.html)*
+
+College students around the globe are often found doing two things: being on their phones and walking. I am no exception to this. While the two activities are not mutually exclusive, it still leaves us wondering what the relationship truly is between walking and phone usage.
+
+Thus, this analysis was born. I manually extracted my own data from my iPhone's Health app's step counter and the hours I spent on my phone for those days too. I took 15 days worth of data for this, with the step counts ranging from 1,866 to 6,766, and the hours spent on my phone from 2.9 hours to 6.2.
+
+My hypothesis for this simple linear regression is: as I walk more, I'm on my phone less.
+
+## Analysis
+
+Here is the model for a simple linear regression:
+
+$$
+\underbrace{Y_i}_\text{Steps} = \beta_0 + \beta_1 \underbrace{X_i}_\text{Screen Time} + \epsilon_i \quad \text{where} \ \epsilon_i \sim N(0, \sigma^2)
+$$
+
+### Hypotheses and Alpha Level
+
+
+$$
+H_0: \beta_1 = 0
+$$
+$$
+H_a: \beta_1 \neq 0
+$$
+$$
+\alpha=0.05
+$$
+
+Using the $\beta_1$\, we are looking at the slope, and will be checking the alpha level against the slope's calculated p-value.
+
+### Graphic
+
+```{r}
+steplm<-lm(steps~time,data=STEPDATA)
+plot(steps~time,data=STEPDATA,pch=19,col="darkorchid",xlab="Time I Spend on my Phone Daily (in hours)",ylab="Total Steps I Walked in a Day",main="Steps and Screen Time:\n No Strong Relationship")
+abline(steplm,col="darkslategray")
+```
+From this graph, we can see that there really is no strong linear relationship between my daily screen time and step count, thus effectively disproving my hypothesis. But, to be sure, we still need to look at the slope's p-value.
+
+For this graph, the new equation of the estimated regression is provided:
+
+$$
+\underbrace{\hat{Y}_i}_\text{Average Steps} = 5510 + -380.9 \underbrace{X_i}_\text{Average Screen Time}
+$$
+
+### Summary of the Data
+
+
+```{r}
+steplm<-lm(steps~time,data=STEPDATA)
+summary(steplm) %>% 
+  pander()
+```
+
+To understand this data, we look at the p-value relating to the slope and make interpretations from that. Thus, the p-value being 0.2435, we say that the slope is insignificant, and therefore the relationship is not meaningful. 
+
+### Diagnostic Plots and Checking Assumptions
+
+```{r}
+par(mfrow=c(1,3))
+plot(steplm,which=1:2)
+plot(steplm$residuals,main="Residuals vs Order",xlab=" ",ylab="Residuals")
+```
+
+The first diagnostic plot, Residuals vs Fitted, aims to measure the linearity of the relationship between the two variables, as well as the constant nature of the error terms. From looking at this plot, the assumptions are fulfilled. 
+
+The second plot, Q-Q Residuals, measures the normal distribution of the error terms. From this plot we see that it is heavy tailed and left-skewed, thus the assumptions are not fulfilled.
+
+Finally, the third plot, Residuals vs Order, measures the independence of the error terms. Because the plot points have some trend to them, namely that they are mostly at the bottom of the plot, shows that the assumption it is measuring is also not fulfilled.
+
+With three of the five assumptions not being fulfilled properly, this analysis can be thrown out the window without a second thought. Thankfully this isn't that serious of an analysis.
+
+## Conclusions
+
+From this analysis, it is safe to conclude that there is no meaningful relationship between my personal step count and screen time.
+
+Honestly, for the sake of this being an interesting analysis, I was hoping the relationship to be more meaningful between my screen time and daily step count. But, it's not entirely a bad thing for me that there is no solid relationship. That just means, in my case at least, I'm doing fine in my usage of my phone and my health with walking. 
+
+I would also note that I used to walk more, but now I have a fancy chauffeur (my boyfriend) and we drive to class instead of walking the 30 minute uphill battle in the heat. 

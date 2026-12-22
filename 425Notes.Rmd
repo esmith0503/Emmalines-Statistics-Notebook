@@ -1,0 +1,1750 @@
+---
+title: "425Notes"
+output: 
+  html_document:
+    theme: flatly
+    code_folding: hide
+editor_options: 
+  chunk_output_type: inline
+---
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE)
+library(mosaic)
+library(pander)
+library(ResourceSelection)
+library(alr4)
+library(DT)
+library(haven)
+library(ggplot2)
+library(car)
+library(tidyverse)
+library(Ecdat)
+library(readr)
+library(Applr)
+library(MASS)
+midtermdata <- read.csv("././Data/m425_PastGrades.csv", header = TRUE, stringsAsFactors = TRUE)
+train <- read.csv("././Data/train.csv", header = TRUE, stringsAsFactors = TRUE)
+test <- read.csv("././Data/test.csv", header = TRUE, stringsAsFactors = TRUE) # for submitting to Kaggle
+sample <- read.csv("././Data/sample_submission.csv", header = TRUE, stringsAsFactors = TRUE) # for submitting to Kaggle
+OrangeJuice <- Orange
+rm(Orange)
+data("Orange", package = "datasets")
+```
+
+# Lessons {.tabset}
+
+## Week 1
+
+### Class
+
+```{r}
+hist(airquality$Temp,col="skyblue",xlab="Temperature in degrees F", ylab="Number of Days in Temperature Range")
+```
+
+```{r}
+#now in GGplot like Saunders did in class!
+ggplot(airquality,aes(x=Temp))+geom_histogram(binwidth=5,fill="skyblue",color="black")+labs(x="Temperature in Degrees F",y="Number of Days in Temperature Range")
+```
+
+```{r}
+ggplot(airquality, aes(x=as.factor(Month), y=Temp))+geom_boxplot(fill="skyblue",color="skyblue3")+labs(title="Maximum daily temperature in degrees Fahrenheit at La Guardia Airport, NY, USA",x="Month of the Year",y="Temperature in degrees F")
+airquality %>%
+group_by(Month) %>%
+summarise(aveTemp=sd(Temp))
+airquality %>%
+group_by(Month) %>%
+summarise(aveTemp=sd(Temp))
+```
+
+```{r}
+ggplot(airquality,aes(x=Wind,y=Temp))+geom_point(color="skyblue")+geom_smooth(method="lm",formula=y~x,se=FALSE,size=2,color="skyblue3")+labs(title="Maximum daily temperature in degrees Fahrenheit at La Guardia Airport, NY, USA",x="Average wind speed in miles per hour between 7 AM to 10 AM at LaGuardia Airport",y="Temperature in degrees F")
+```
+
+```{r}
+lesson1reg<-lm(Temp~Wind,data=airquality)
+summary(lesson1reg)
+predict(lesson1reg,data.frame(Wind=19),interval="prediction")
+```
+
+```{r}
+# residual standard error - standard deviation
+# simulation = assuming the "true" laws
+# beta-one = "rise over run" it's a rise or fall per one unit increase in x
+# we talk about y-hat, not y-i. y-hat is the average observable line. so, "the average y rises/falls per one unit increases in x. individual results may vary by [std. error]"
+# b-zero is y when x is zero.
+# "when there is no wind, the average temperature is 90 degrees F, give or take roughly 8 degrees."
+# "the average temperature falls roughly 1 1/4 degrees F per 1 mph increase in wind speed, give or take roughly 8 1/2 degrees."
+# the line is the average, the slope is the change in the line
+# the slope is the change in the average with x.
+# AVERAGE CHANGE? No. The SLOPE measures the CHANGE in the LINE (AVERAGE) in accordance with X's per unit change.
+```
+
+### Mobius Homework
+
+```{r}
+# problem 1
+mobius1reg<-lm(Wind~Temp,data=airquality)
+summary(mobius1reg)
+predict(mobius1reg,data.frame(Temp=72),interval="prediction")
+ggplot(airquality,aes(x=Temp,y=Wind))+geom_point(color="skyblue")+geom_smooth(method="lm",formula=y~x,se=FALSE,size=2,color="skyblue3")
+```
+
+```{r}
+# problem 2
+mobius2reg<-lm(mpg~wt,data=mtcars)
+summary(mobius2reg)
+ggplot(mtcars,aes(x=wt,y=mpg))+geom_point(color="skyblue")+geom_smooth(method="lm",formula=y~x,se=FALSE,size=2,color="skyblue3")
+predict(mobius2reg,data.frame(wt=3),interval="prediction")
+```
+
+```{r}
+# problem 3
+par(mfrow=c(1,3))
+plot(mobius1reg,which=1:2)
+plot(mobius1reg$residuals)
+```
+
+```{r}
+# problem 4
+par(mfrow=c(1,3))
+plot(mobius2reg,which=1:2)
+plot(mobius2reg$residuals)
+```
+
+### Assessment
+
+```{r}
+davisthing<-filter(Davis,sex=="M")
+davislm<-lm(weight~height,data=davisthing)
+summary(davislm)
+predict(davislm,data.frame(height=180),interval="prediction")
+```
+
+```{r}
+assaultlm<-lm(Murder~Assault,data=USArrests)
+summary(assaultlm)
+```
+
+## Week 2
+
+### Class
+
+```{r}
+# Include in Graph Titles if they're significant or not as the graph has to defend itself alone. Keep the peer feedback clear and concise. Minimum 10 minutes per review, no more than 30. When you get to the give-up point, remember that it means you've worked extremely hard and exhausted your resources to get to that point. And usually post the give-up point you make a big and noticeable breakthrough. But if we give up, we can never succeed. So keep going. All knowledge gives way to the diligent student. 
+```
+
+```{r}
+wedlm<- lm(dist~speed,data=cars)
+summary(wedlm)
+ggplot(cars, aes(x=speed,y=dist))+
+  geom_point()+
+  geom_smooth(method = "lm", se=F, formula=y~x)+
+  geom_hline(yintercept= 42.98)
+```
+
+```{r}
+sum( (cars$dist - wedlm$fit)^2 )
+sum( (wedlm$fit - mean(cars$dist))^2 )
+sum( (cars$dist - mean(cars$dist))^2 )
+(1 - (11353.52/32538.98))
+sqrt(1 - (11353.52/32538.98))
+```
+
+### Mobius Homework
+
+```{r}
+# problem 1
+orangelm<- lm(circumference~age,data=Orange) # run the lm
+summary(orangelm) # show output for slope and intercept
+sum( (Orange$circumference - orangelm$fit)^2 ) # calculate SSE
+sum( (orangelm$fit - mean(Orange$circumference))^2 ) # calculate SSR
+sum( (Orange$circumference - mean(Orange$circumference))^2 ) # calculate SSTO
+(1 - (18594.74/112366.3)) # calculate r-squared (1 - SSE/SSTO) (or SSR/SSTO)
+sqrt(1 - (18594.74/112366.3)) # calculate correlation (sqrt(1- SSE/SSTO))
+ggplot(Orange, aes(x=age,y=circumference))+
+  geom_point()+
+  geom_smooth(method = "lm", se=F, formula=y~x)
+predict(orangelm,data.frame(age=1095)) # predict the circumference 
+# after 3 years of growth
+```
+
+```{r}
+# problem 2
+# run the regression models
+weightlm<-lm(mpg~wt,data=mtcars)
+cyllm<-lm(mpg~cyl,data=mtcars)
+horsepowerlm<-lm(mpg~hp,data=mtcars)
+# output the graphs per model
+# weight lm
+ggplot(mtcars, aes(x=wt,y=mpg))+
+  geom_point()+
+  geom_smooth(method = "lm", se=F, formula=y~x)
+# cylinder lm
+ggplot(mtcars, aes(x=cyl,y=mpg))+
+  geom_point()+
+  geom_smooth(method = "lm", se=F, formula=y~x)
+# horsepower lm
+ggplot(mtcars, aes(x=hp,y=mpg))+
+  geom_point()+
+  geom_smooth(method = "lm", se=F, formula=y~x)
+# output the summaries
+summary(weightlm)
+summary(cyllm)
+summary(horsepowerlm)
+# calculate the sums
+sum( (mtcars$mpg - weightlm$fit)^2 ) # calculate SSE
+sum( (weightlm$fit - mean(mtcars$mpg))^2 ) # calculate SSR
+sum( (mtcars$mpg - mean(mtcars$mpg))^2 ) # calculate SSTO
+(sum( (weightlm$fit - mean(mtcars$mpg))^2 )/sum( (mtcars$mpg - mean(mtcars$mpg))^2 ))
+
+sum( (mtcars$mpg - cyllm$fit)^2 ) # calculate SSE
+sum( (cyllm$fit - mean(mtcars$mpg))^2 ) # calculate SSR
+sum( (mtcars$mpg - mean(mtcars$mpg))^2 ) # calculate SSTO
+(sum( (cyllm$fit - mean(mtcars$mpg))^2 )/sum( (mtcars$mpg - mean(mtcars$mpg))^2 ))
+
+sum( (mtcars$mpg - horsepowerlm$fit)^2 ) # calculate SSE
+sum( (horsepowerlm$fit - mean(mtcars$mpg))^2 ) # calculate SSR
+sum( (mtcars$mpg - mean(mtcars$mpg))^2 ) # calculate SSTO
+(sum( (horsepowerlm$fit - mean(mtcars$mpg))^2 )/sum( (mtcars$mpg - mean(mtcars$mpg))^2 ))
+
+```
+
+```{r}
+# problem 3
+# make the diagnostic plots for each lm from #2
+par(mfrow=c(1,3))
+plot(weightlm,which=1:2)
+plot(weightlm$residuals)
+
+par(mfrow=c(1,3))
+plot(cyllm,which=1:2)
+plot(cyllm$residuals)
+
+par(mfrow=c(1,3))
+plot(horsepowerlm,which=1:2)
+plot(horsepowerlm$residuals)
+```
+
+### Assessment Quiz
+
+```{r}
+thisstupidlm<-lm(mpg~wt,dat=mtcars)
+summary(thisstupidlm)
+predict(thisstupidlm,data.frame(wt=2.7))
+22.85505 - 21
+```
+
+## Week 3
+
+### Class
+
+```{r}
+# log!!
+log(5000)
+exp(8.5171932)
+boxplot(islands)
+# using a ylim removes important data
+boxplot(log(islands))
+```
+
+```{r}
+log(10000)
+exp(4)
+par(mfrow=c(1,2))
+hist(log(islands), col = "forestgreen",ylab = "Number of Islands", xlab = "Log of Square Mileage of Land Mass", main = "Islands of the World \n(Over 10,000 square miles)")
+hist(islands, col = "forestgreen",ylab = "Number of Islands", xlab = "Square Mileage of Land Mass", main = "Islands of the World \n(Over 10,000 square miles)")
+```
+
+```{r}
+plot(gasbill ~ temp, data = Utilities)
+plot(log(gasbill) ~ temp, data = Utilities)
+lmt <- lm(log(gasbill) ~ temp, data = Utilities)
+abline(lmt)
+par(mfrow = c(1,2))
+plot(lmt, which = 1)
+plot(lmt, which = 2)
+plot(lmt$residuals)
+summary(lmt)
+exp(lmt$coef[1])
+exp(lmt$coef[2])
+```
+
+```{r}
+plot(gasbill ~ temp, data = Utilities)
+b <- coef(lmt) # easier than using the calculated numbers
+curve( exp(b[1] + b[2] * x), add = TRUE)
+
+
+curve( exp(b[1] + 0.3668 + b[2] * x), add = TRUE, lty = 2)
+curve( exp(b[1] - 0.3668 + b[2] * x), add = TRUE, lty = 2)
+
+
+```
+
+```{r}
+ggplot(Orange, aes(x = age, y = circumference))+
+  geom_point(color = "orangered") +
+  stat_function(fun = function(x) exp(b.log[1] + b.log[2]*x), 
+                aes(color = "log(Y)")) +
+  stat_function(fun = function(x) (b.sqrt[1] + b.sqrt[2]*x)^2,
+                aes(color = "sqrt(Y)")) +
+  stat_function(fun = function(x) b[1] + b[2]*x
+                , aes(color = "(Y)")) +
+  stat_function(fun = function(x) (b.sqrt2[1] + b.sqrt2[2]*x)^4
+                , aes(color = "sqrt(sqrt(Y))")) +
+  labs(title = "Growth of Orange Trees",
+       x = "Age of Tree in Days",
+       y = "Circumference of Tree (mm)") + 
+  theme_bw()
+```
+
+```{r}
+# testing out all the boxCox suggested transformations
+lm2 <- lm(log(circumference) ~ age, data = Orange)
+b.log <- coef(lm2)
+lmsqrt <- lm(sqrt(circumference) ~ age, data = Orange)
+b.sqrt <- coef(lmsqrt)
+lm1y <- lm(1/circumference ~ age, data = Orange)
+b.1y <- coef(lm1y)
+lm1 <- lm(circumference ~ age, data = Orange)
+b <- coef(lm1)
+lmsqrt2 <- lm(sqrt(sqrt(circumference)) ~ age, data = Orange)
+b.sqrt2 <- coef(lmsqrt2)
+lmsq <- lm(circumference^2 ~ age, data = Orange)
+b.sq <- coef(lmsq)
+boxCox(lm1)
+```
+
+```{r}
+youngOrange <- Orange |> 
+  filter(age < 1200)
+
+lm2 <- lm(log(circumference) ~ age, data = youngOrange)
+b.log <- coef(lm2)
+lmsqrt <- lm(sqrt(circumference) ~ age, data = youngOrange)
+b.sqrt <- coef(lmsqrt)
+lm1y <- lm(1/circumference ~ age, data = youngOrange)
+b.1y <- coef(lm1y)
+lm1 <- lm(circumference ~ age, data = youngOrange)
+b <- coef(lm1)
+lmsqrt2 <- lm(sqrt(sqrt(circumference)) ~ age, data = youngOrange)
+b.sqrt2 <- coef(lmsqrt2)
+lmsq <- lm(circumference^2 ~ age, data = youngOrange)
+b.sq <- coef(lmsq)
+boxCox(lm1)
+```
+
+
+```{r}
+ggplot(youngOrange, aes(x = age, y = circumference))+
+  geom_point(color = "orangered") +
+  stat_function(fun = function(x) exp(b.log[1] + b.log[2]*x), 
+                aes(color = "log(Y)")) +
+  stat_function(fun = function(x) (b.sqrt[1] + b.sqrt[2]*x)^2,
+                aes(color = "sqrt(Y)")) +
+  stat_function(fun = function(x) b[1] + b[2]*x
+                , aes(color = "(Y)")) +
+  stat_function(fun = function(x) (b.sqrt2[1] + b.sqrt2[2]*x)^4
+                , aes(color = "sqrt(sqrt(Y))")) +
+  labs(title = "Growth of Orange Trees",
+       x = "Age of Tree in Days",
+       y = "Circumference of Tree (mm)") + 
+  theme_bw()
+```
+
+
+### Mobius Homework
+
+```{r}
+# Question 1:
+mylm<- lm(height~weight, data = Davis)
+plot(height ~ weight, data = Davis)
+abline(mylm)
+
+plot(mylm, which = 1)
+summary(mylm)
+
+davis12 <-filter(Davis, weight < 130)
+mylm12<- lm(height ~ weight, data = davis12)
+b <- coef(mylm12)
+ggplot(Davis,aes(x = weight, y = height))+
+  theme_minimal()+
+  geom_point(color = "grey20")+
+  geom_smooth(method = "lm", formula = y~x, se = FALSE, color = "grey20", linewidth = 0.25)+
+  stat_function(fun = function(x) b[1] + b[2]*x, color="skyblue")+
+  theme(plot.title=element_text(hjust=0.5))+
+  labs(x = "Measured Weight of the Individual in kg (weight)", y = "Measured Height of the Individual in cm (height)",title = "Exercising Individuals (Davis data set)")
+
+summary(mylm12)
+plot(mylm12, which = 1)
+```
+
+```{r}
+# Question 2:
+prestigelm <- lm(income ~ prestige, data = Prestige)
+plot(income ~ prestige, data = Prestige, col = "green")
+abline(prestigelm)
+
+summary(prestigelm)
+
+par(mfrow = c(1,3))
+plot(prestigelm, which = 1)
+plot(prestigelm, which = 2)
+qqPlot(prestigelm$residuals)
+```
+
+```{r}
+# Question 3:
+burtlm <- lm(IQbio ~ IQfoster, data = Burt)
+plot(IQbio ~ IQfoster, data = Burt)
+abline(burtlm)
+summary(burtlm)
+
+par(mfrow = c(1,3))
+plot(burtlm, which = 1)
+plot(burtlm, which = 2)
+qqPlot(burtlm$residuals)
+```
+
+```{r}
+# Question 4:
+carslm <- lm(mpg ~ disp, data = mtcars)
+plot(mpg ~ disp, data = mtcars)
+abline(carslm)
+summary(carslm)
+
+par(mfrow = c(1,3))
+plot(carslm, which = 1)
+plot(carslm, which = 2)
+qqPlot(carslm$residuals)
+```
+
+```{r}
+# Question 5:
+orangelm <- lm(circumference ~ age, data = Orange)
+plot(circumference ~ age, data = Orange)
+abline(orangelm)
+
+summary(orangelm)
+
+par(mfrow = c(1,3))
+plot(orangelm, which = 1)
+plot(orangelm, which = 2)
+qqPlot(orangelm$residuals)
+
+boxCox(orangelm)
+
+orangelmT <- lm(sqrt(circumference) ~ age, data = Orange)
+summary(orangelmT)
+b <- coef(orangelmT)
+plot(circumference ~ age, data = Orange)
+curve( ((b[1] + b[2] * x)^2), add = TRUE)
+abline(orangelm, col = "orange")
+```
+
+### Assessment Quiz
+
+```{r}
+# Problems:
+oglm  <- lm(dist ~ speed, data = cars)
+b <- coef(oglm)
+boxCox(oglm)
+
+sqrtlm <- lm(sqrt(dist)  ~ speed, data = cars)
+b.sqrt <- coef(sqrtlm)
+
+loglm <- lm(log(dist) ~ speed, data = cars)
+b.lm <- coef(loglm)
+
+ddlm <- lm(sqrt(sqrt(dist)) ~ speed, data = cars)
+b.ss <- coef(ddlm)
+
+squarelm <- lm(dist^2 ~ speed, data = cars)
+b.square <- coef(squarelm)
+
+ggplot(cars, aes(x = speed, y = dist))+
+  geom_point(color = "orangered") +
+  stat_function(fun = function(x) exp(b.lm[1] + b.lm[2]*x), 
+                aes(color = "log(Y)")) +
+  stat_function(fun = function(x) (b.sqrt[1] + b.sqrt[2]*x)^2,
+                aes(color = "sqrt(Y)")) +
+  stat_function(fun = function(x) b[1] + b[2]*x
+                , aes(color = "(Y)")) +
+  stat_function(fun = function(x) (b.ss[1] + b.ss[2]*x)^4
+                , aes(color = "sqrt(sqrt(Y))"))
+```
+
+## Week 4
+
+### Class
+
+```{r}
+N <- 512  
+storage <- rep(NA, N)
+storage
+
+for (i in 1:N){
+  storage[i] <- 2*i
+  # cat("i =", i, " and 2*i =", 2*i, " was saved in storage[", i, "]\n")
+}
+
+storage
+```
+
+
+```{r}
+samplm <- lm(dist ~ speed, data = cars)
+summary(samplm)
+```
+
+### Mobius
+
+```{r}
+# Problem 1
+schoollm <- lm(testscr ~ mealpct, data = Caschool)
+summary(schoollm)
+plot(testscr ~ mealpct, data = Caschool)
+abline(schoollm)
+confint(schoollm, level = 0.95)
+
+# Slope estimate
+coef(schoollm)[2]
+
+# Slope 95% confidence interval
+confint(schoollm)[2, ]
+
+# Intercept estimate
+coef(schoollm)[1]
+
+# Intercept 95% confidence interval
+confint(schoollm)[1, ]
+
+par(mfrow = c(1,3))
+plot(schoollm, which = 1)
+plot(schoollm, which = 2)
+qqPlot(schoollm$residuals)
+```
+
+```{r}
+# Problem 2
+clotheslm <- lm(tsales ~ hourspw, data = Clothing)
+ summary(clotheslm)
+# plot(tsales ~ hourspw, data = Clothing)
+# abline(clotheslm)
+
+# Coefficient estimates
+b0 <- coef(clotheslm)[1]
+b1 <- coef(clotheslm)[2]
+
+# Standard errors
+SE_b0 <- summary(clotheslm)$coefficients[1, 2]
+SE_b1 <- summary(clotheslm)$coefficients[2, 2]
+
+# Test statistics
+t_intercept <- (b0 - 1500) / SE_b0
+t_slope <- (b1 - 35000) / SE_b1
+
+
+t_intercept
+t_slope
+
+# Slope estimate
+coef(clotheslm)[2]
+# Slope 95% confidence interval
+confint(clotheslm)[2, ]
+# Intercept estimate
+coef(clotheslm)[1]
+# Intercept 95% confidence interval
+confint(clotheslm)[1, ]
+
+par(mfrow = c(1,3))
+plot(clotheslm, which = 1)
+plot(clotheslm, which = 2)
+qqPlot(clotheslm$residuals)
+```
+
+```{r}
+# Problem 2, Continued
+options(digits = 10)
+Clothingadj <- Clothing |> 
+  filter(tsales < 4500000)
+
+clotheslm1 <- lm(tsales ~ hourspw, data = Clothingadj)
+summary(clotheslm1)
+
+plot(tsales ~ hourspw, data = Clothingadj)
+abline(clotheslm1)
+
+clotheslm2 <- lm(log(tsales) ~ hourspw, data = Clothing)
+plot(log(tsales) ~ hourspw, data = Clothing)
+abline(clotheslm2)
+
+par(mfrow = c(1,3))
+plot(clotheslm1, which = 1)
+plot(clotheslm1, which = 2)
+qqPlot(clotheslm1$residuals)
+boxCox(clotheslm1)
+
+```
+
+### Class
+
+```{r}
+pt(-abs(1.285),13)*2
+pt(-abs(2.991),48)*2
+
+qt(1-0.05/2,48)
+
+#confint(cars.lm)
+```
+### Assessment Quiz
+
+```{r}
+4.4133 / 1.2679
+8.5621 - 1.966
+8.5621 + 1.966
+```
+## Week 5
+
+```{r}
+faithlm <- lm(waiting ~ eruptions, data = faithful)
+plot(waiting ~ eruptions, data = faithful,
+     main = "Predicting Waiting times Until Next Eruption",
+     col = "skyblue3")
+grid()
+abline(faithlm)
+lines(c(2,2), c(43.2, 66.6), lwd = 3, col = "green")
+lines(c(2,2), c(53.8, 56.1), lwd = 4, col = "red")
+predict(faithlm, data.frame(eruptions = 2))
+# the predict function just runs the y = mx + b formula for you
+faithlm$coef[1] + faithlm$coef[2]*2
+# which we could do with the summary output estimates
+summary(faithlm)
+# to have a more exact wait time, you would double the residual error and say 
+# give or take ~ 12 minutes
+
+predict(faithlm, data.frame(eruptions = 2), interval = "prediction")
+predict(faithlm, data.frame(eruptions = 2), interval = "confidence")
+```
+
+```{r}
+# predictions care about the individual data points
+# confidence cares about the trend of the data
+
+# se = T shows the fixed confidence interval 
+ggplot(faithful, aes(x = eruptions, y = waiting))+
+  geom_smooth(method = "lm", se=T, formula = y ~ x) +
+  geom_point() +
+  geom_segment(aes(x = 2, xend = 2, y = 43, yend = 66.6), color = "red")
+```
+
+```{r}
+# adding prediction intervals!!
+utilm <- lm(gasbill ~ temp, data = Utilities)
+boxCox(utilm)
+utilog <- lm(log(gasbill) ~ temp, data = Utilities)
+b <- coef(utilm)
+predict(utilm, data.frame(temp = 64), interval = "prediction")
+
+ggplot(Utilities, aes(x = temp, y = gasbill))+
+  geom_point()+
+  geom_smooth(fun = function(x) exp(b[1] + b[2]*x))+
+  geom_segment(aes(x = 64, xend = 64, y = exp(2.648), yend = exp(4.111)),
+               color = "red", lwd = 2)
+```
+
+## Midterm Review
+
+### Question 1
+
+$$
+\underbrace{Y_i}_\text{Height 18} = \beta_0 + \beta_1 \underbrace{X_i}_\text{Height 2} + \epsilon_i \sim N(0,\sigma^2)
+$$
+
+```{r}
+heightlm <- lm(HT18 ~ HT2, data = BGSall)
+plot(HT18 ~ HT2, data = BGSall)
+abline(heightlm)
+summary(heightlm)
+(1.4441 - 2)/0.1901
+pt(-abs(-2.92425), 134)*2
+confint(heightlm)
+
+par(mfrow = c(1,3))
+plot(heightlm, which = 1)
+plot(heightlm, which = 2)
+qqPlot(heightlm$residuals)
+predict(heightlm, data.frame(HT2 = 83.82), interval = "prediction")
+```
+
+### Question 2
+
+```{r}
+# Scale ~ Length
+fishlm <- lm(Scale ~ Length, data = wblake)
+plot(Scale ~ Length, data = wblake)
+abline(fishlm)
+summary(fishlm)
+
+par(mfrow = c(1,3))
+plot(fishlm, which = 1)
+plot(fishlm, which = 2)
+qqPlot(fishlm$residuals)
+# boxCox(fishlm)
+
+fishsqrt <- lm(sqrt(Scale) ~ Length, data = wblake)
+# plot(sqrt(Scale) ~ Length, data = wblake)
+# abline(fishsqrt)
+summary(fishsqrt)
+plot(fishsqrt, which = 1)
+plot(fishsqrt, which = 2)
+qqPlot(fishsqrt$residuals)
+
+predict(fishlm, data.frame(Length = 250), interval = "prediction")
+predict(fishsqrt, data.frame(Length = 250), interval = "prediction")
+(2.460408)^2 
+(3.171672)^2
+```
+## Week 6
+
+### Mobius Quiz
+
+Question 1:
+```{r}
+# Question 1:
+# Part A and E
+gaslm <- lm(gasbill ~ month + I(month^2), data = Utilities)
+summary(gaslm)
+
+ggplot(Utilities, aes(x = month, y = gasbill))+
+  geom_point() +
+  geom_smooth(method = "lm", se = F,
+              formula = y ~ poly(x, 2), linewidth = 0.5)
+30.48^2
+
+# Part B
+par(mfrow = c(1,3))
+plot(gaslm, which = 1)
+plot(gaslm, which = 2)
+qqPlot(gaslm$residuals)
+
+# Part C
+predict(gaslm, data.frame(month = 9), interval = "prediction")
+
+# Part D
+septutility <- filter(Utilities, month == 9)
+mean(septutility$gasbill)
+predict(gaslm, data.frame(month = 9)) - mean(septutility$gasbill)
+```
+
+Question 2:
+```{r}
+# Question 2:
+# Part A
+ggplot(mtcars, aes(y = mpg, x = qsec, color = as.factor(am)))+ 
+  geom_point()+
+  geom_smooth(method = "lm", se = F, formula = y ~ x)
+
+# Part B, C, and E
+mpgqseclm <- lm(mpg ~ qsec + am + qsec:am, data = mtcars)
+summary(mpgqseclm)
+
+# Part D
+par(mfrow = c(1,3))
+plot(mpgqseclm, which = 1)
+plot(mpgqseclm, which = 2)
+qqPlot(mpgqseclm$residuals)
+
+# Part F
+mpgqseclm2 <- lm(mpg ~ qsec + am, data = mtcars)
+summary(mpgqseclm2)
+```
+
+Question 3:
+```{r}
+# Question 3:
+# Part A
+ggplot(mtcars, aes(y = qsec, x = disp, color = as.factor(am))) +
+  geom_point() +
+  geom_smooth(method = "lm", se = F, formula = y ~ poly(x, 2))
+
+# Part B and C
+qsecamlm <- lm(qsec ~ (disp + I(disp^2))*am, data = mtcars)
+summary(qsecamlm)
+
+# Part D
+par(mfrow = c(1,3))
+plot(qsecamlm, which = 1)
+plot(qsecamlm, which = 2)
+qqPlot(qsecamlm$residuals)
+
+# Part E
+qseclm <- lm(qsec ~ disp + I(disp^2) + am + I(disp^2):am, data = mtcars)
+summary(qseclm)
+```
+
+Question 4:
+```{r message=FALSE, warning=FALSE}
+# Question 4:
+set.seed(101)
+n <- 100
+X_i <- runif(n, -2, 3)
+X_2i <- sample(c(0,1), n, replace = TRUE)
+beta0 <- -2
+beta1 <- 3
+beta2 <- 4
+beta3 <- 4
+beta4 <- 2
+beta5 <- -7
+sigma <- 2
+epsilon_i <- rnorm(n, 0, sigma)
+Y_i <- beta0 + beta1*X_i + beta2*X_i^2 + beta3*X_2i + beta4*X_i*X_2i + 
+  beta5*X_i^2*X_2i + epsilon_i
+fabData <- data.frame(y = Y_i, x = X_i, x2 = X_2i)
+fab.lm <- lm(y ~ x + I(x^2) + x2 + x:x2 + I(x^2):x2, data = fabData)
+fabData$x2 <- factor(fabData$x2)
+trueLines <- rbind(
+  data.frame(x = seq(-2, 3, length.out = 200),
+             y = -2 + 3*seq(-2, 3, length.out = 200) + 4*(seq(-2, 3, length.out 
+                                                              = 200)^2), x2 = "0"),
+  data.frame(x = seq(-2, 3, length.out = 200), y = 2 + 5*seq
+             (-2, 3, length.out = 200) - 3*(seq(-2, 3, length.out = 200)^2),
+             x2 = "1")
+)
+fabData$x2 <- factor(fabData$x2)
+ggplot(fabData, aes(x = x, y = y, color = x2))+
+  geom_point()+
+  geom_smooth(aes(linetype = "Estimated Model"), method = "lm",
+              formula = y ~ x + I(x^2), se = FALSE, linewidth = 1)+
+  stat_function(aes(color = "0", linetype = "True Law"),
+                fun = function(x) beta0 + beta1*x + beta2*x^2,
+                inherit.aes = FALSE, linewidth = 1)+
+  stat_function(aes(color = "1", linetype = "True Law"),
+                fun = function(x) beta0 + beta3 + (beta1 + beta4)*x +
+                  (beta2 + beta5)*x^2,
+                inherit.aes = FALSE, linewidth = 1)+
+  scale_color_manual(values = c("0" = "blue", "1" = "red"),
+                     labels = c("0" = "x2 = 0", "1" = "x2 = 1"))+
+  scale_linetype_manual(values = c("Estimated Model" = "solid",
+                                   "True Law" = "dashed"))+
+  labs(title = "Quadratic Regression Relation Diagram",
+       x = "x", y = "y", color = "Dataset", linetype = "Line")+
+  theme_minimal()+
+  theme(legend.position = "bottom")
+```
+
+### Assessment Quiz
+
+```{r}
+wageslm <- lm(wage ~ school + I(school^2), data = Wages1)
+summary(wageslm)
+
+ggplot(Wages1, aes(x = school, y = wage))+
+  geom_point() +
+  geom_smooth(method = "lm", se = F,
+              formula = y ~ poly(x, 2), linewidth = 0.5)
+
+
+loblollylm <- lm(height ~ age + I(age^2) + I(age^3) + I(age^4),
+                 data = Loblolly)
+loblollylm2 <- lm(height ~ age + I(age^2), data = Loblolly)
+loblollylm3 <- lm(height ~ age + I(age^2) + I(age^3), data = Loblolly)
+loblollylm4 <- lm(height ~ age + I(age^2) + I(age^3) + I(age^4)
+                  + I(age^5), data = Loblolly)
+
+par(mfrow = c(1,3))
+plot(loblollylm, which = 1)
+plot(loblollylm, which = 2)
+qqPlot(loblollylm$residuals)
+
+par(mfrow = c(1,3))
+plot(loblollylm2, which = 1)
+plot(loblollylm2, which = 2)
+qqPlot(loblollylm2$residuals)
+
+par(mfrow = c(1,3))
+plot(loblollylm3, which = 1)
+plot(loblollylm3, which = 2)
+qqPlot(loblollylm3$residuals)
+
+par(mfrow = c(1,3))
+plot(loblollylm4, which = 1)
+plot(loblollylm4, which = 2)
+qqPlot(loblollylm4$residuals)
+```
+
+
+## Week 7
+
+```{r}
+X <- c(1, 4,  7,   8,  10, 20)
+
+Y <- c(3, 5, 18, 13, 12,   1)
+
+ 
+
+w <- c(1, .5, .2, 1, 1, .1)
+
+mylm <- lm(Y ~ X, weights=w)
+
+plot(Y ~ X, pch=21, bg=rgb(1-w,1-w,1-w), col="orange")
+
+abline(mylm)
+```
+
+basic first check for a pattern
+ ggplot(births2, aes(x = day_of_year, y = births, color = as.factor(weekend)))+
+          geom_smooth()+
+          geom_point()
+ check to see if months are more clear than day of year
+ ggplot(births2, aes(x = month, y = births, color = as.factor(weekend)))+
+          geom_smooth()+
+          geom_point()
+
+ further checking the weekday and seeing if there are more differences
+ overlapping error bands means there is no significant difference between the items
+ you can see that there is a significant difference between saturday and sunday
+ ggplot(births2, aes(x = day_of_year, y = births, color = as.factor(wday)))+
+          geom_smooth()+
+          geom_point()
+ span brings the quintic model back
+```{r}
+# pairs(Births78, panel = panel.smooth)
+births2 <- Births78
+#pairs(births2, panel = panel.smooth)
+levels(births2$wday)
+births2 <- births2 |> 
+  mutate(weekend = ifelse(wday %in% c("Sat", "Sun"), 1, 0))
+pairs(births2, panel = panel.smooth, col = as.factor(births2$weekend))
+
+## basic first check for a pattern
+# ggplot(births2, aes(x = day_of_year, y = births, color = as.factor(weekend)))+
+#          geom_smooth()+
+#          geom_point()
+# check to see if months are more clear than day of year
+# ggplot(births2, aes(x = month, y = births, color = as.factor(weekend)))+
+#          geom_smooth()+
+#          geom_point()
+
+## further checking the weekday and seeing if there are more differences
+## overlapping error bands means there is no significant difference between the items
+## you can see that there is a significant difference between saturday and sunday
+# ggplot(births2, aes(x = day_of_year, y = births, color = as.factor(wday)))+
+#          geom_smooth()+
+#          geom_point()
+## span brings the quintic model back
+ggplot(births2, aes(x = day_of_year, y = births, color = as.factor(weekend)))+
+         geom_smooth(span = 0.4)+
+         geom_point()
+
+lm1 <- lm(births ~ day_of_year + I(day_of_year^2) + I(day_of_year^3) + I(day_of_year^4) + I(day_of_year^5) + weekend, data = births2)
+summary(lm1)
+```
+
+Usually the data doesn't come in a nice way to interpret,
+like making a weekend variable in births to understand it better,
+or attendance being Y/N instead of a number
+
+
+```{r}
+Births2 <- Births78 |>
+  mutate(weekend = ifelse(wday %in% c("Sat","Sun"), 1, 0))
+lm_births <- lm(births ~ (day_of_year + I(day_of_year^2) + I(day_of_year^3) + I(day_of_year^4) + I(day_of_year^5) + weekend)*weekend, data=Births2)
+
+
+autoplot(lm_births, interval = "prediction")
+
+ggplot(Births2, aes(x=day_of_year, y=births, color=as.factor(weekend))) + 
+  geom_point() + 
+  geom_smooth(span=0.4)
+
+lm_births1 <- lm(births ~ day_of_year + I(day_of_year^2) + I(day_of_year^3) + I(day_of_year^4) + I(day_of_year^5) + weekend, data=Births2)
+summary(lm_births1)
+
+ggplot(Births2, aes(x=day_of_year, y=births, color=as.factor(weekend))) + 
+  geom_slice(lm_births)+
+  geom_slice(lm_births1)+
+    geom_point() 
+
+```
+
+```{r}
+lm1 <- lm(mpg ~ hp + as.factor(cyl) + hp:as.factor(cyl), data=mtcars) # 3 line model,
+# also a dynamic graph - it treats the cylinders as groups, as on/off. if you have a 6 cyl vehicle, you physically cannot have a 4 or 8 cyl, 
+
+lm2 <- lm(mpg ~ hp + cyl + hp:cyl, data=mtcars) # 3d model
+
+ 
+
+autoplot(lm1)
+
+autoplot(lm2)
+
+# by taking slices of a 3d image and putting it into a 2d space
+autoplot(lm2, type="3d")
+
+ggplot(mtcars, aes(x = hp, y = mpg, color = as.factor(cyl)))+
+  geom_point()+
+  geom_slice(lm2)
+```
+
+
+### Mobius Quiz
+
+```{r}
+# Question 1:
+# Model 1
+kidslm <- lm(length ~ width + I(width^2), data = KidsFeet)
+summary(kidslm)
+b <- coef(kidslm)
+plot(length ~ width, data = KidsFeet, col = "black", pch = 20)
+curve(b[1] + b[2]*x + b[3]*x^2, col="black", lwd=2, add=TRUE)
+
+# Model 2
+kidslm2 <- lm(length ~ width + sex, data = KidsFeet)
+summary(kidslm2)
+b <- coef(kidslm2)
+plot(length ~ width, data = KidsFeet, col =c("skyblue", "pink")[as.factor(sex)], pch = 20)
+curve(b[1] + b[2]*x, col = "skyblue", lwd = 2, add = TRUE)
+curve(b[1] + b[3] + b[2]*x, col = "pink", lwd = 2, add = TRUE)
+
+# Model 3
+kidslm3 <- lm(length ~ width + I(width^2) + sex + I(width^2):sex, data = KidsFeet)
+summary(kidslm3)
+b <- coef(kidslm3)
+ggplot(KidsFeet, aes(y = length, x = width, color = as.factor(sex))) +
+  geom_point() +
+    stat_function(fun = function(x) b[1] + b[2]*x + b[3]*x^2,
+                aes(color = "B"), linewidth = 1)+
+  stat_function(fun = function(x) b[1] + b[4] + b[2]*x + (b[3] + b[5])*x^2,
+                aes(color = "G"), linewidth = 1)
+
+# Model 4
+kidslm4 <- lm(length ~ width, data = KidsFeet)
+summary(kidslm4)
+plot(length ~ width, data = KidsFeet, pch = 20)
+abline(kidslm4, add = TRUE)
+```
+
+```{r}
+# Question 2:
+# Part A
+loblm <- lm(height ~ age, data = Loblolly)
+plot(height ~ age, data = Loblolly)
+lines(lowess(Loblolly$age, Loblolly$height))
+abline(loblm, add = TRUE)
+
+# Part B
+loblm2 <- lm(height ~ age + I(age^2), data= Loblolly)
+b <- coef(loblm2)
+plot(height ~ age, data = Loblolly)
+lines(lowess(Loblolly$age, Loblolly$height))
+curve(b[1] + b[2]*x + b[3]*x^2, col="black", lwd=2, add=TRUE)
+```
+
+```{r}
+# Question 3:
+# Part B
+utilm <- lm(elecbill ~ kwh, data = Utilities)
+pander(summary(utilm))
+plot(utilm, which = 1)
+
+# Part C
+pairs(cbind(R = utilm$res, Fit = utilm$fit, Utilities), panel = panel.smooth)
+
+# Part D
+utilm2 <- lm(elecbill ~ kwh + month + year, data = Utilities)
+pander(summary(utilm2))
+plot(utilm2, which = 1)
+
+# Part E
+utilm3 <- lm(elecbill ~ kwh + month + year + I(month^2), data = Utilities)
+pander(summary(utilm3))
+plot(utilm3, which = 1)
+
+# Part F
+pairs(cbind(R = utilm2$res, Fit = utilm2$fit, Utilities), panel = panel.smooth)
+
+# Part G
+utilm4 <- lm(elecbill ~ kwh + month + year + I(month^2) + temp + I(temp^2), data = Utilities)
+pander(summary(utilm4))
+
+# Part H
+utilm5 <- lm(elecbill ~ kwh + year + temp + I(temp^2), data = Utilities)
+pander(summary(utilm5))
+plot(utilm5, which = 1)
+
+# Part I
+Utilities1 <- Utilities[-95,]
+utilm6 <- lm(elecbill ~ kwh + year + temp + I(temp^2), data = Utilities1)
+boxCox(utilm6)
+
+# Part J
+pander(summary(utilm6))
+utilm7 <- lm(elecbill ~ year + I(month^2), data = Utilities)
+pander(summary(utilm7))
+```
+
+
+## Week 10
+
+### Class 
+
+Most data will not contain a true model, and most data will not have all the information needed in the data set to create a good model. But, real life does bring context and the ability to get more data if needed. 
+Variable colinearity - variables that directly relate to one another. Determine if you want to only use one variable, all variables, or a mix of them
+
+
+```{r}
+# View(Births78)
+pairs(Births78, panel = panel.smooth)
+ggplot(Births78, aes(x = day_of_year, y = births, color = wday))+
+  geom_point()
+```
+
+
+Let's look at the House Selling Prices datasets (data read into the file at the top of the document)
+```{r}
+# plot(SalePrice ~ ., data=train)
+lm.1stflr <- lm(SalePrice ~ X1stFlrSF, data=train)
+#summary(lm.1stflr)
+lm.2ndflr <- lm(SalePrice ~ X2ndFlrSF, data=train)
+#summary(lm.2ndflr)
+lm.basement <- lm(SalePrice ~ TotalBsmtSF, data=train)
+#summary(lm.basement)
+#Put them all together into a high dimensional multiple regression model
+lm.sqft.all <- lm(SalePrice ~ X1stFlrSF + X2ndFlrSF + TotalBsmtSF, data=train)
+#summary(lm.sqft.all)
+#Or use mutate and create a new "TotalSF" variable that allows for a simple linear regression model that is just as powerful, but far easier to graph and interpret.
+train <- train %>%
+  mutate(TotalSF = X1stFlrSF + X2ndFlrSF + TotalBsmtSF)
+lm.sqft <- lm(SalePrice ~ TotalSF, data=train)
+summary(lm.sqft)
+#Notice as well how mutate can be used to change complicated variables into simple on-off switches.
+train <- train %>%
+  mutate(TotalSF = X1stFlrSF + X2ndFlrSF + TotalBsmtSF,
+                RichNbrhd = case_when(Neighborhood %in% c("StoneBr", "NridgHt", "NoRidge") ~ 1,
+                                                          TRUE ~ 0))
+lm.sqft.rich <- lm(SalePrice ~ TotalSF + RichNbrhd + TotalSF:RichNbrhd, data=train)
+summary(lm.sqft.rich)
+```
+
+Use the total sqft variable!
+
+We have to choose between quantitative groups (like keeping cyl as numeric) and qualitative groups (like transforming cyl to be a factor)
+When we treat a variable as a factor, we filter the data via the separate groups of the factors and look at the information within each group (like information when cyl is only 4, then when its 6, then 8). This only works when the data falls into one of the factor groups.
+We get a continuous fit when we keep it as numeric, where it takes all the data all at once.
+The way we fit all the groups has to be continuously shared via all groups as numeric. Factors though are completely independent.
+
+```{r}
+plot(hp ~ qsec, data=mtcars, col=as.factor(cyl))
+library(dplyr)
+lm1 <- lm(hp ~ qsec * cyl, data = mtcars)
+autoplot(lm1)
+# how does the model change when we swap cyl to be as.factor?
+lm2 <- lm(hp ~ qsec * as.factor(cyl), data = mtcars)
+autoplot(lm2)
+```
+
+
+Let's observe the dangers of keeping data as a numeric rather than a factor.
+So many of these species have only one datapoint, so they're mooching off the slope from the humans, since they have quite a lot of data.
+If we try to do height:species, most of the species come up with NA because they only have only one datapoint and thus don't have a slope.
+LOOK FOR MISSINGNESS IN SUMMARY OUTPUT!
+As soon as you include things as factors, sample size matters a ton because of the NAs. 
+The p-values created are best thought of as "conditional" p-values. So the p-values produced are only that value when everything is present; if you remove a lot of insignificant terms, your significant terms can lose significance due to the lack of comparison. Like when some brand gets terrible PR, suddenly other brands in the same space look much better. But, remove the terrible brands, and the other brands look back to normal.
+"All models are wrong, but some are useful"
+
+```{r}
+#View(starwars)
+star.lm <- lm(mass ~ height + species, data=starwars)
+summary(star.lm)
+autoplot(star.lm, fullrange = TRUE, interval= "none") +
+  labs(subtitle = "") + 
+  guides(color = FALSE) + 
+  facet_wrap(~species)
+lm_latex(star.lm)
+```
+
+
+
+rlm = robust lm, aka runs the lm without the outliers
+rlms don't include the p-value or r-squared because its considered to be weighting the data, so they avoid offering data that's technically skewed.
+run the rlm and compare to the lm and compare the RSE and the coefficients. if the rlm produces similar results to the lm, then you know the outliers aren't affecting the data in a significant way.
+If they are, then we have to find a way to work around the outliers- we cannot remove the data points (for the house selling price analysis), but we can transform the variables or adjust our model to accomodate. 
+```{r}
+library(MASS)
+plot(weight ~ repwt, data = Davis)
+
+d.lm <- lm(weight ~ repwt, data = Davis)
+summary(d.lm)
+dr.lm <- rlm(weight ~ repwt, data = Davis)
+summary(dr.lm)
+```
+
+Cooks' distance= we understand outliers affect the data more than any regular dot, so how much does the line change when we remove the dots one by one?
+So we're looking at the SSR from the y-bar - y-hat with everything compared to y-bar -y-hat without some random dot.
+Cooks' lets us know how much every dot matters
+Leverage = the farther you are to the right of the graph, the more you've distinguished yourself from the data and therefor the more leverage you have on affecting the line. 
+Where 12 is on residuals vs leverage, it's within the 2nd "danger zone" according to Cook. If you're under the bands, then you're ok
+The rlm smushes the effect of outliers within the cooks' danger zone and gives the data a weight of 0. 
+```{r}
+par(mfrow=c(2,3), mai=c(.5,.5,.5,.1))
+
+plot(d.lm, which=c(1,4,5))
+
+plot(dr.lm, which=c(1,5))
+```
+The best guess when you don't know what model to use is y-bar, the mean.
+Reset outliers to average- i.e., with totalSF, take outlier houses and push them into the x-bar (mean)
+p-hacking/data mining can be dangerous, but it can also lead to the truth
+
+## Week 11
+
+### Class
+
+LOGISTIC REGRESSIONS 
+
+It uses quantitative information to predict if something will happen or not
+Binomial Y with a Quantitative X
+Y = Y/N, 0/1, A/B...
+X = various numerical values that should correspond with the Y being TRUE or FALSE
+e is a "vortex" number-
+e = 2.718282
+$\pi$ (P) = a probability between 0 and 1, not 3.141593
+$P(Y_i = 1|x_i)$ or $\frac{e{^\beta_0 + \beta_1 x_i}} {1 + {e^\beta_0 + \beta_1 + x_i}}$ or $\pi_i$
+
+Residuals now become null for logistic regressions. $\epsilon$ was the author and finisher of linear regression, but there are no $\epsilon$ 
+
+The curve in a log regression graph is the "probability curve" or the "response curve"
+We're not modelling the dots, we're modelling the mean of the dots. the mean of the dots is a probability.
+
+
+
+
+## Week 12
+
+### Class
+
+Simulating data for logistic regressions
+
+We have to decide how many coin flips we want to run in the collective,
+and the value each coin flip should have.
+
+"I'm still the same bald nerd I was yesterday" - Bro Saunders
+
+We're not modeling the dots, we're modeling the prediction of success based off the dot's position
+
+```{r}
+set.seed(711)
+beta0 <- -7.5
+beta1 <- 1.5
+
+n <- 100
+
+# there's no sigma in a logistic model
+
+x <- runif(n, 0, 10)
+
+# before we create a y value, we have to establish probabilities of a 0 or 1
+# hence we need our e^stuff / 1 + e^stuff
+prob <- exp(beta0 + beta1 * x) / (1 + exp(beta0 + beta1 * x))
+
+# random values of 0s or 1s
+y <- rbinom(n, 1, prob = prob)
+
+mydat <- data.frame(y, x)
+
+ggplot(mydat, aes(x = x, y = y))+
+  geom_point(color = "forestgreen", alpha = 0.1, size = 4) + 
+  geom_smooth(method = "glm", formula = y ~ x,
+              method.args = list(family = "binomial"), color = "forestgreen") +
+  stat_function(fun = function(x) exp(beta0 + beta1 * x)
+/ (1 + exp(beta0 + beta1 * x)), color = "forestgreen", linetype = "longdash") +
+  theme_minimal()
+```
+
+```{r}
+set.seed(122)
+beta0 <- 14
+beta1 <- -7
+beta2 <- 0.73
+
+n <- 100
+
+# there's no sigma in a logistic model
+
+x <- runif(n, 0, 10)
+
+# before we create a y value, we have to establish probabilities of a 0 or 1
+# hence we need our e^stuff / 1 + e^stuff
+prob <- exp(beta0 + beta1 * x + beta2 * x^2) /
+              (1 + exp(beta0 + beta1 * x + beta2 * x^2))
+
+# random values of 0s or 1s
+y <- rbinom(n, 1, prob = prob)
+
+mydat1 <- data.frame(y, x)
+
+ggplot(mydat1, aes(x = x, y = y))+
+  geom_point(color = "forestgreen", alpha = 0.1, size = 4) + 
+  geom_smooth(method = "glm", formula = y ~ x + I(x^2),
+              method.args = list(family = "binomial"), color = "forestgreen") +
+  stat_function(fun = function(x)exp(beta0 + beta1 * x + beta2 * x^2) /
+              (1 + exp(beta0 + beta1 * x + beta2 * x^2))
+              , color = "forestgreen", linetype = "longdash") +
+  theme_minimal()
+```
+
+```{r}
+set.seed(711)
+
+beta0 <- 10
+beta1 <- -9
+beta2 <- -3.6
+beta3 <- 7.8
+
+n <- 250
+
+x2 <- sample(c(0, 1), n, replace = TRUE)
+
+x <- runif(n, 0, 10)
+
+prob <- exp(beta0 + beta1 * x + beta2 * x2 + beta3 * x * x2) /
+              (1 + exp(beta0 + beta1 * x + beta2 * x2 + beta3 * x * x2))
+
+y <- rbinom(n, 1, prob = prob)
+
+mydat2 <- data.frame(y, x, x2 = factor(x2))
+
+ggplot(mydat2, aes(x = x, y = y, color = x2))+
+  geom_point(aes(group = x2), alpha = 0.5, size = 4) + 
+  geom_smooth(method = "glm", formula = y ~ x,
+              method.args = list(family = "binomial"), se = F) +
+  stat_function(fun = function(x)exp(beta0 + beta1 * x + beta2 * 0 + beta3 * x * 0) /
+              (1 + exp(beta0 + beta1 * x + beta2 * 0 + beta3 * x * 0)),
+              color = "coral", linetype = "longdash") + 
+  stat_function(fun = function(x)exp(beta0 + beta1 * x + beta2 * 1 + beta3 * x * 1) /
+              (1 + exp(beta0 + beta1 * x + beta2 * 1 + beta3 * x * 1)),              
+               color = "aquamarine4", linetype = "longdash") +
+  theme_minimal()
+```
+What is the probability that you will get above a 68 on the final? Since I got a 68 on the midterm.
+Bro. Saunders will make the executive decision on what's best for my grade if I get a 15/15 on the midterm analysis
+
+"Perfect split" = exactly being 0 or 1; if you're here, you're here. if you're there, you're there- it's stupid to even ask the probability. fitted probabilities numerically 0 or 1 occurred is the error message corresponding to this.
+
+To use AIC, you need two models from the same data. The lower the AIC, the better model.
+
+"Accounting for gender, race, and socioeconomic status, the model shows that midterm has X effect on the probability that a student scores higher than a 68 on their final."
+
+When you account for something, you disregard their p-value and coefficients.
+
+The honest approach to statistics is using the one model you hypothesize that will explain the data. P-hacking is the opposite to this.
+
+The analysis this week is to offer the math325 students a syllabus statement regarding how they can get an A in the class
+```{r}
+m425 <- midtermdata
+
+m425 <- m425 |> 
+  mutate(final68 = ifelse(FinalExam > 68, 1, 0))
+#pairs(m425, panel = panel.smooth)
+
+sillyglm <- glm(final68 ~ FinalExam, data = m425, family = "binomial")
+summary(sillyglm)
+
+goodglm <- glm(final68 ~ Gender, data = m425, family = binomial)
+
+biggerglm <- glm(final68 ~ Midterm * SkillsQuizzes * Gender,
+                 data = m425, family = binomial)
+
+AIC(goodglm)
+AIC(biggerglm)
+
+mychoiceglm <- glm(final68 ~ Midterm + Gender, data = m425, family = binomial)
+summary(mychoiceglm)
+
+
+## Prediction:
+# default predict is the log of the odds is linear "I believe"
+# You can get an odds or probability prediction
+# probability = "response"
+# odds = "link"
+predict(mychoiceglm, data.frame(Midterm = 68, Gender = "F"),
+        type = "response")
+
+
+## Goodness of fit:
+# g = how many groups you're looking at when checking the fit of the data
+# the null is that the model is a good fit, so you want to fail to reject the null hypothesis
+
+library(ResourceSelection)
+hoslem.test(mychoiceglm$y, mychoiceglm$fitted, g = 10)
+
+## Validation:
+set.seed(121)
+n <- nrow(m425)
+# take ~ 55-75% of the sample to validate with
+keep <- sample(1:n, 175)
+
+train <- m425[keep,]
+test <- m425[-keep,]
+
+valglm <- glm(final68 ~ Midterm + Gender, data = train, family = binomial)
+
+myprobs <- predict(valglm, newdata = test, type = "response")
+
+decision <- ifelse(myprobs > 0.5, 1, 0)
+
+# final68 is the rows, decision is the columns
+# the confusion matrix
+confusionmatrix <- table(test$final68, decision)
+(20 + 25) / (20 + 11 + 8 + 25)
+PCC <- (confusionmatrix[1] + confusionmatrix[4])/sum(confusionmatrix)
+PCC
+
+## Interpretation
+exp(mychoiceglm$coef)
+
+```
+            Pred. Fail | Pred. Pass
+Actual Fail|    20     |    11
+Actual Pass|     8     |    25
+20 and 25 are the correct predictions
+the PCC - percent correctly classified (70.31%)
+
+intercept = baseline odds (0.004)
+midterm = odds ratio for each point scored on the midterm (1.076) or 7.6% more likely to succeed
+genderM = odds ratio for being male (1.850) or 1-1.850 = 0.85 = 85% more likely
+odds ratio = multiplier odds, or how many times you are likely to experience a success per each one unit change in x.
+
+```{r}
+# more complicated model:
+myglm2 <- glm(final68 ~ Midterm * Gender, data = m425, family = binomial)
+summary(myglm2)
+exp(myglm2$coef)
+exp(myglm2$coef[2]+myglm2$coef[4])
+```
+
+0.015 baseline odds
+1.056 for each point a female scores on the midterm they are 5.6% more likely to succeed
+0.223 for those with a 0 on the midterm, males are 77.7% less likely to succeed
+1.029 for each point a male scores on the midterm, they are 2.9% more likely than females to succeed
+OR, 1.087 for each point a male scores on the midterm, they are 8.7% more likely to succeed
+
+
+### Mobius Quiz
+
+```{r}
+# Question 1:
+# Part a:
+KidsFeet1 <- KidsFeet
+KidsFeet1$born88 <- as.integer(KidsFeet1$birthyear == 88)
+bornglm <- glm(born88 ~ birthmonth, data = KidsFeet1, family = binomial)
+summary(bornglm)
+
+# Part b:
+footglm <- glm(born88 ~ width, data = KidsFeet1, family = binomial)
+summary(footglm)
+AIC(bornglm)
+AIC(footglm)
+
+# Part c:
+predict(bornglm, data.frame(birthmonth = 5), type = "response")
+
+# Part d:
+#exp(slope) * 100
+```
+
+```{r}
+# # Question 2:
+# boxplot(volume ~ precip>0, data=RailTrail, col="skyblue", xlab="90 Days of Records from April to November", ylab="Total Number of Users on the Trail that Day", main="Rain Seems to Reduce the Number of Users", names = c("Days with No Rain", "Rainy Days"))
+# RT <- RailTrail %>% 
+#   mutate(precipOccurred = (precip > 0)) %>%
+#     select(precipOccurred, lowtemp, spring, summer, fall, cloudcover, weekday)
+# # Part a:
+# pairs(RT, panel = panel.smooth)
+# 
+# # Part b:
+# lowglm <- glm(precipOccurred ~ lowtemp, data = RT, family = binomial)
+# cloudglm <- glm(precipOccurred ~ cloudcover, data = RT, family = binomial)
+# fallglm <- glm(precipOccurred ~ fall, data = RT, family = binomial)
+# summary(lowglm)
+# summary(cloudglm)
+# summary(fallglm)
+# AIC(lowglm)
+# AIC(cloudglm)
+# AIC(fallglm)
+# 
+# # Part c:
+# testglm <- glm(precipOccurred ~ cloudcover + weekday, data = RT, family = binomial)
+# AIC(testglm)
+# summary(testglm)
+```
+
+
+### Practice Final Exam
+
+```{r}
+# Q2
+Yhat <- -17 + 4.2*cars$speed
+Ybar <- mean(cars$dist)
+SSE <- sum( (Yhat - cars$dist)^2 )
+SSTO <- sum( (cars$dist - Ybar)^2 )
+1 - SSE/SSTO
+
+# Q3
+praclm <- lm(dist ~ speed, data = cars)
+plot(dist ~ speed, data = cars)
+lines(lowess(cars$speed, cars$dist, f = 1/5))
+
+# Q7
+praclm1 <- lm(hp ~ wt, data = mtcars)
+pracrlm <- rlm(hp ~ wt, data = mtcars)
+plot(hp ~ wt, data = mtcars)
+abline(praclm1, col = "firebrick")
+abline(pracrlm, col = "forestgreen")
+
+# Q8
+pracglm <- glm(survived == "yes" ~ age * sex, data = TitanicSurvival, family = binomial)
+b <- coef(pracglm)
+plot((survived == "yes") ~ age, data = TitanicSurvival)
+
+# Q9
+ccCars <- read.csv("././Data/CivicCorolla.csv", header = TRUE)
+cars_lm <- lm(Price ~ Mileage + Model + Mileage:Model, data=ccCars)
+predict(cars_lm, newdata = data.frame(Mileage = 40000, Model = "Corolla"))
+
+# Q12
+summary(praclm)
+b0 <- coef(praclm)[1]
+b1 <- coef(praclm)[2]
+seb0 <- summary(praclm)$coefficients[1, 2]
+seb1 <- summary(praclm)$coefficients[2, 2]
+
+t_slope <- (b1 - 4.2) / seb1
+
+t_slope
+2*pt(-abs(t_slope), 48)
+
+# Q13
+praclm2 <- lm(Temp ~ Month + I(Month^2), data = airquality)
+summary(praclm2)
+
+# Q15
+praclm3 <- lm(width ~ length, data = KidsFeet)
+predict(praclm3, data.frame(length = 25), interval = "prediction")
+
+# Q16
+# dot = (14, 80)
+predict(praclm, data.frame(speed = 14))
+80 - 37.47463
+
+# Q18
+praclm4 <- lm(data = RailTrail, volume ~ cloudcover)
+plot(volume ~ cloudcover, data = RailTrail)
+abline(praclm4)
+abline(v = 8)
+
+# Q19
+sum(c(-7.1,13,-7.4,4.1,-2.7)^2) # 0.01 1176.49
+(8.7 + 11.6 + 8.6 + 3 +3.6)^2 # 39.69 1260.25
+(19.6 + 6.8 + 7.3 + 10.4 + 9.9)^2 # 0.04 2916
+(2.6 + 15.8 + 6.3 + 3.4 + 5.1)^2 # 27.04 1102.24
+
+# Q20
+pracglm2 <- glm(prevcount > 0 ~ age, data=Marriage, family=binomial)
+predict(pracglm2, data.frame(age=27), type="response")
+
+# Q21
+plot(time ~ age, data = TenMileRace, col = sex)
+praclm8 <- lm(data = TenMileRace, time ~ age + sex + age:sex)
+plot(time ~ age, data=TenMileRace, col=c("skyblue","orange")[as.factor(sex)], pch=21, bg="gray83")
+b <- coef(praclm8)
+curve(b[1] + b[2]*x, col="skyblue", lwd=2, add=TRUE)  #baseline (in blue)
+curve((b[1] + b[3]) + (b[2] + b[4])*x, col="orange", lwd=2, add=TRUE) #changed line (in orange)
+summary(praclm8)
+
+# Q22
+praclm6 <- lm(Ozone ~ Wind + Temp + Wind:Temp, data=airquality)
+
+b <- coef(praclm6)
+
+plot(Ozone ~ Wind, data=airquality, cex=(Temp/max(Temp))^3+.2, xlim=c(0,22))
+curve(b[1] + b[2]*x + b[3]*90 + b[4]*x*90, add=TRUE)
+curve(b[1] + b[2]*x + b[3]*80 + b[4]*x*80, add=TRUE)
+curve(b[1] + b[2]*x + b[3]*70 + b[4]*x*70, add=TRUE, col="blue")
+curve(b[1] + b[2]*x + b[3]*100 + b[4]*x*100, add=TRUE)
+text(1,29,"A")
+text(1,65,"B")
+text(1,105,"C")
+text(1,140,"D")
+points(c(18,18),c(140,160), cex=c((56/97)^3+.2,1.2))
+text(x=c(18,18),y=c(140,160), pos=4, c("56 deg","97 deg"))
+
+
+
+
+# Q25
+praclm10 <- lm(data = mtcars, mpg ~ hp)
+boxCox(praclm10)
+praclm11 <- lm(data = mtcars, log(mpg) ~ hp)
+predict(praclm11, data.frame(hp = 350))
+exp(2.26041)
+```
+
+```{r}
+examlm <- lm(Hwt ~ Bwt, data = cats)
+summary(examlm)
+#
+exp(3.86370 - 0.02532 * 50) / (1 + exp(3.86370 - 0.02532 * 50))
+#
+plot(ccf ~ thermsPerDay, data=Utilities)
+#
+examlm1 <- lm(ccf ~ thermsPerDay, data = Utilities)
+summary(examlm1)
+diagnose(examlm1)
+
+examlm2 <- lm(kwh ~ year + temp + year:temp, data = Utilities)
+summary(examlm2)
+#predict(examlm2, data.frame(temp = 60))
+
+examlm3 <- lm(temp ~ ccf, data = Utilities)
+#boxCox(examlm3)
+plot(temp ~ ccf, data = Utilities)
+abline(examlm3)
+curve(((8.5233887 - 0.0207713*x)^2), add = TRUE)
+plot(sqrt(temp) ~ ccf, data = Utilities)
+examlm4 <- lm(sqrt(temp) ~ ccf, data = Utilities)
+summary(examlm4)
+
+plot(totalbill ~ month, data = Utilities)
+#lines(loess(totalbill ~ month, data = Utilities, degree = 2, span = 0.3))
+mylo <- loess(totalbill ~ month, data = Utilities, degree = 2, span = 0.3)
+lines(mylo$fit ~ month, data = Utilities)
+
+plot(Temp ~ Ozone, data = airquality)
+```
+
+```{r}
+thislm <- lm(totalbill ~ gasbill, data = Utilities)
+plot(totalbill ~ gasbill, data = Utilities)
+abline(thislm)
+predict(thislm, data.frame(gasbill = 150), interval = "prediction")
+```
+
+```{r}
+thislm1 <- lm(gasbill ~ ccf, data = Utilities)
+summary(thislm1)
+```
+
+```{r}
+pairs(airquality, panel = panel.smooth)
+anlm <- lm(Wind ~ Temp, data = airquality)
+anlm1 <- lm(Ozone ~ Wind, data = airquality)
+anlm2 <- lm(Solar.R ~ Wind, data = airquality)
+anlm3 <- lm(Ozone ~ Temp, data = airquality)
+summary(anlm)
+summary(anlm1)
+summary(anlm2)
+summary(anlm3)
+```
+
+```{r}
+pairs(Utilities, panel = panel.smooth)
+mylm1 <- lm(totalbill ~ gasbill, data = Utilities)
+summary(mylm1)
+```
+
+```{r}
+alm <- lm(elecbill ~ kwh, data = Utilities)
+summary(alm)
+b1 <- coef(alm)[2]
+seb1 <- summary(alm)$coefficients[2, 2]
+t_slope <- (b1 - 0.11) / seb1
+t_slope
+2*pt(-abs(t_slope), 115)
+```
+
+```{r}
+# 0.2339
+qt(0.95, 115) # 1.658212
+0.2339 + 1.658212 * 0.2524 # 0.6524327
+0.2339 - 1.658212 * 0.2524 # -0.1846327
+
+```
+```{r}
+minelm <- lm(totalbill ~ kwh + ccf + year, data = Utilities)
+summary(minelm)
+thisslm <- lm(gasbill ~ thermsPerDay, data = Utilities)
+boxCox(thisslm)
+thissslm <- lm(sqrt(gasbill) ~ thermsPerDay, data = Utilities)
+summary(thissslm)
+plot(gasbill ~ thermsPerDay, data = Utilities)
+curve(((4.39181 + 1.40476 * x)^2), add = TRUE)
+```
+
+```{r}
+quadlm <- lm(data = Utilities, temp ~ month + I(month^2))
+summary(quadlm)
+plot(data = Utilities, temp ~ month)
+b <- coef(quadlm)
+curve(b[1] + b[2]*x + b[3]*x^2, add = TRUE)
+```
+
+```{r}
+cubiclm <- lm(data = Utilities, temp ~ month + I(month^2) + I(month^3))
+plot(data = Utilities, temp ~ month)
+b <- coef(cubiclm)
+curve(b[1] + b[2]*x + b[3]*x^2 + b[4]*x^3, add = TRUE)
+```
+
+```{r}
+Prestige2 <- mutate(Prestige, type = as.factor(ifelse(type == "prof", "prof","other")))
+
+twolines <- lm(data = Prestige2, income ~ prestige + type + income:type)
+pander(summary(twolines))
+
+```
+
+```{r}
+thelm <- lm(income ~ population, data = Chile)
+summary(thelm)
+plot(income ~ population, data = Chile)
+abline(thelm)
+diagnose(thelm)
+```
+
+```{r}
+tlm <- lm(dist ~ speed, data = cars)
+summary(tlm)
+trlm <- rlm(dist ~ speed, data = cars)
+summary(trlm)
+
+```
+
+```{r}
+air1 <- airquality |> 
+  mutate()
+
+thisglm <- glm(Temp > 80 ~ Wind, data = airquality, family= binomial)
+summary(thisglm)
+
+```
+
+```{r}
+85.7380 - 0.1187 - 29.8786 + 0.2950 
+
+```
+```{r}
+loglm <- lm(log(mpg) ~ wt, data = mtcars)
+plot(mpg ~ wt, data = mtcars)
+lmlm <- lm(mpg ~ wt, data = mtcars)
+predict(loglm, data.frame(wt = 2050), interval = "prediction")
+predict(lmlm, data.frame(wt = 2050), interval = "prediction")
+
+b <- coef(loglm)
+ggplot(mtcars, aes(x = wt, y = mpg))+
+  geom_point() +
+  stat_function(fun=function(x) exp(b[1] + b[2]*x) )
+```
+

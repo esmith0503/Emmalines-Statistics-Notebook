@@ -1,0 +1,140 @@
+---
+title: "Stephanie's Housing Request"
+output: 
+  html_document:
+    theme: flatly
+    code_folding: hide
+    toc: true
+    toc_float: true
+---
+
+**Week 2 Analysis**
+
+```{r, message=FALSE, warning=FALSE}
+library(mosaic)
+library(tidyverse)
+library(pander)
+library(DT)
+library(plotly)
+library(pander)
+  # If you get an error stating: 
+            # Error in library(DT): there is no package called 'DT'
+            # You will need to run: install.packages("DT") 
+            # in your Console, then try "Knit HTML" again.
+Rent <- read_csv("../Data/Rent.csv")
+Rent3<-Rent %>% 
+  mutate(
+    MaxFloorPlanCostPerMonth=MaxFloorPlanCost/4)
+Rent3<-Rent3 %>% 
+  mutate(
+    MinutesToMC=round(CrowFlyMetersToMC*0.000621371*30,2))
+Rent3<-Rent3 %>% 
+  filter(Gender=="F")
+Rent2<-Rent %>% 
+  mutate(
+    MaxFloorPlanCostPerMonth=MaxFloorPlanCost/4)
+Rent2<-Rent2 %>% 
+  mutate(
+    MinutesToMC=round(CrowFlyMetersToMC*0.000621371*3,2))
+Rent2 <- Rent2 %>% 
+  filter(Gender=="F") %>% 
+  filter(MaxFloorPlanCostPerMonth<=300) %>% 
+  filter(Residents>100) %>% 
+  select(c(Name, Gender, Address, Phone, Residents, MaxFloorPlanCostPerMonth, WebAddress,MinutesToMC))
+```
+
+<br />
+
+## Background
+
+Stephanie[^1] is a student that will be starting school at BYU-Idaho next semester. Suppose she sent you the following email.
+
+----
+
+"Hi. My name is Stephanie. I would like to learn about what housing options I have for living at BYU-Idaho next semester. It will be my first semester there, so I would like to find something that is close to campus and around $300 a month in rent. I'm not too picky on roommates, but I would like somewhere that has a lot of people around so I can get to know as many people as possible. Thanks in advance!"
+
+----
+
+Write your response to Stephanie below. Use the "Rent" dataset, good statistical analysis, and clear writing to make some well supported suggestions to her about apartments that meet her stated criterions. You are free to use other criterion that you think she might find more meaningful as well.
+
+## Response {.tabset .tabset-pills}
+
+Dear Stephanie,
+
+Great question! There are a lot of housing options here, for women there are 54 complexes you can live at! However, to narrow down your search, I’ll only look at places that are 300 a month or less and have 100 or more residents!
+
+So typically, housing complexes charge *per semester* as opposed to *per month*, so 300 a month is 1,200 per semester.
+
+<!-- Hint, you should probably subset the Rent dataset to only show the "Approved Women's Housing" since Stephanie won't be interested in Male Housing options. Notice how this text in green doesn't show up in the HTML output because we used the HTML comment tags around this text. --> 
+
+### Recommended Housing Complexes
+
+```{r message=FALSE, warning=FALSE}
+# Code to get you started, be sure to use a subset of Rent instead of Rent in this code though.
+datatable(Rent2, options=list(lengthMenu = c(5,10)), extensions="Responsive")
+```
+
+### All Housing Complexes 
+
+```{r message=FALSE, warning=FALSE}
+# Code to get you started, be sure to use a subset of Rent instead of Rent in this code though.
+datatable(Rent3, options=list(lengthMenu = c(5,10,30)), extensions="Responsive")
+```
+
+
+## Helpful Visual {.tabset .tabset-pills}
+
+Here’s a scatterplot I created for you! To find the actual prices and distance, hover your mouse over the circles! The *larger and lighter* the circle, the *more residents* at that complex! Hover over the dots on the graph to get the exact price and distance per complex. These are my selected housing options based off your criteria, but I also included their distance in walking minutes! Something lots of new students don’t think about is how far their walk to classes will be, so I got you covered! This is their distances to the Manwaring Center, or the MC.
+
+### Recommended Housing Complexes Visual
+
+```{r message=FALSE, warning=FALSE}
+plot_ly(Rent2) %>% 
+     add_markers(y=~MinutesToMC,x=~MaxFloorPlanCostPerMonth,text=~Name,size=~Residents,color=~Residents) %>% 
+     layout(title="Stephanie's Options Based On Distance, Price, and Total Residents",xaxis=list(title="Average Floor Plan Cost (Monthly)"),yaxis=list(title="Distance to MC (In Minutes)"))
+
+```
+
+### All Housing Complexes Visual
+
+```{r message=FALSE, warning=FALSE}
+plot_ly(Rent3) %>% 
+     add_markers(y=~MinutesToMC,x=~MaxFloorPlanCostPerMonth,text=~Name,size=~Residents,color=~Residents) %>% 
+     layout(title="All Options Based On Distance, Price, and Total Residents",xaxis=list(title="Average Floor Plan Cost (Monthly)"),yaxis=list(title="Distance to MC (In Minutes)"))
+```
+
+
+The data shows that the cheapest option is The Pines, at 224.75 a month, or 900 a semester, and the complex with the most residents is Royal Crest, with a maximum of 342 residents. The closest option to the MC is Royal Crest.
+
+## Tables
+
+Ok, I know it’s kind of a lot of information. To break it down a bit, here’s a table summarizing some of the information for you.
+
+```{r message=FALSE, warning=FALSE}
+Rent2 %>% 
+    group_by(Gender) %>% 
+    summarise(maxResidents=max(Residents),
+              minResidents=min(Residents),
+              maxCostPerMonth=max(MaxFloorPlanCostPerMonth),
+              minCostPerMonth=min(MaxFloorPlanCostPerMonth),
+              minDistanceInMinutes=min(MinutesToMC),
+              maxDistanceInMinutes=max(MinutesToMC)) %>% 
+    pander(caption="Here are some of the minimum and maximum numbers!",split.table=Inf)
+Rent3 %>% 
+    group_by(Gender) %>% 
+    summarise(maxResidents=max(Residents),
+              minResidents=min(Residents),
+              maxCostPerMonth=max(MaxFloorPlanCostPerMonth),
+              minCostPerMonth=min(MaxFloorPlanCostPerMonth),
+              minDistanceInMinutes=min(MinutesToMC),
+              maxDistanceInMinutes=max(MinutesToMC)) %>% 
+    pander(caption="Here are some of the minimum and maximum numbers out of all the complexes!",split.table=Inf)
+```
+
+## Conclusion 
+
+Ok Stephanie, my final notes are that based off of price alone, go with [The Pines](https://pineshousing.com/). For the most amount of residents, [Royal Crest](https://royalcrestapartments.com/new/property/3). For price, distance, and resident amount, *Royal Crest* I think is your best bet. 
+
+
+
+[^1]: Note that Stephanie is a fictional character who is based on real experiences of many faculty and staff here at BYU-Idaho.

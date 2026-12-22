@@ -1,0 +1,36 @@
+---
+title: "CA - Contrasts"
+format: 
+  html:
+    embed-resources: true
+    code-fold: true
+---
+```{r}
+library(readr)
+library(mosaic)
+library(tidyverse)
+library(car)
+library(emmeans)
+Nicotine <- read_csv("../../Data/Nicotine.csv")
+WalkingBabies <- read_csv("../../Data/WalkingBabies.csv")
+```
+
+```{r}
+Nicotine$Groups <- factor(Nicotine$Groups)
+nicaov <- aov(Meconium ~ Groups, data = Nicotine)
+summary(nicaov)
+nicotinemeans <- emmeans(nicaov, "Groups")
+summary(nicotinemeans)
+contrast(nicotinemeans, list(a_p_coef = c(0.5,0.5,-1),
+                              act_pass = c(1,-1,0)))
+```
+
+```{r}
+babiesaov <- aov(Age ~ Group, data = WalkingBabies)
+summary(babiesaov)
+babiesmeans <- emmeans(babiesaov, "Group")
+summary(babiesmeans)
+contrast(babiesmeans, list(spec_exe_sing = c(0.5,0.5,-1,0),
+                           week_sing = c(1,-1,0,0)))
+```
+

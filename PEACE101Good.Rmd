@@ -1,0 +1,540 @@
+---
+title: "PEACE101"
+author: "Emmaline E. Smith"
+output:
+  html_document:
+    theme: flatly
+    code_folding: hide
+  pdf_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(mosaic)
+library(pander)
+library(ResourceSelection)
+library(alr4)
+library(DT)
+library(haven)
+library(ggplot2)
+library(car)
+library(tidyverse)
+peace<-read.csv("./Data/PEACE101.csv")
+```
+
+```{r}
+missing<-cbind(`Entire Course`=
+                 c("0 Missing"=58,"1 Missing"=11,"2 Missing"=2,"3 Missing"=4,"4 Missing"=2,"5 or More Missing"=5),
+               `First Half`=
+                 c("0 Missing"=73,"1 Missing"=4,"2 Missing"=0,"3 Missing"=0,"4 Missing"=0,"5 or More Missing"=5),
+               `Second Half`=
+                 c("0 Missing"=61,"1 Missing"=8,"2 Missing"=2,"3 Missing"=5,"4 Missing"=1,"5 or More Missing"=5)
+               )
+missingwa<-cbind(`Entire Course`=
+                 c("0 Missing"=53,"1 Missing"=8,"2 Missing"=0),
+               `First Half`=
+                 c("0 Missing"=60,"1 Missing"=2,"2 Missing"=0),
+               `Second Half`=
+                 c("0 Missing"=55,"1 Missing"=6,"2 Missing"=1)
+               )
+finalgrade<-cbind(`Final Grade`=
+                    c("A"=62,"B"=14,"C"=1,"D"=0,"F"=5)
+)
+stuodds<-cbind(`Quizzes`=
+                    c("Entire Course"=17.91,"First Half"=15.73),
+               `Learning Journals`=
+                    c("Entire Course"=28.04,"First Half"=16.67),
+               `Midterm`=
+                    c("Entire Course"=6.81,"First Half"=6.81),
+               `Final Exam`=
+                    c("Entire Course"=11.71,"First Half"=NA)
+               )
+missingodds<-cbind(`Entire Course`=
+                     c("Odds"=-19.73,"Likelihood"=11.5),
+                   `First Half`=
+                     c("Odds"=-21.29,"Likelihood"=4.6),
+                   `Second Half`=
+                     c("Odds"=-20.89,"Likelihood"=10.1)
+)
+interprettotalsAT<-cbind(`Quizzes`=
+                        c("Intercept"=-13.45,"Slope"=0.1648),
+                      `Learning Journals`=
+                        c("Intercept"=-20.83,"Slope"=0.2472),
+                      `Midterm`=
+                        c("Intercept"=-4.939,"Slope"=0.06595),
+                      `Final Exam`=
+                        c("Intercept"=-9.157,"Slope"=0.1108)
+                      )
+interpretfirstAT<-cbind(`Quizzes`=
+                        c("Intercept"=-12.15,"Slope"=0.1461),
+                      `Learning Journals`=
+                        c("Intercept"=-13.02,"Slope"=0.1542),
+                      `Midterm`=
+                        c("Intercept"=-4.939,"Slope"=0.06595)
+                      )
+interpretMA<-cbind(`Total Missing`=
+                        c("Intercept"=2.446,"Slope"=-1.623),
+                      `First Half`=
+                        c("Intercept"=1.531,"Slope"=-1.547),
+                      `Second Half`=
+                        c("Intercept"=2.315,"Slope"=-1.566)
+                      )
+```
+
+```{r}
+peace<-peace[-c(83,84,85),]
+peaceRN<-peace %>% 
+  rename(
+    second_half_missing_assignments = SHM,
+first_half_missing_assignments = FHM,
+total_missing_assignments = TM,
+final_grade_numeric = FS,
+final_letter_grade=FG,
+final_final_exam_score=E.FS,
+final_midterm_score = M.FS,
+final_quiz_score=Q.FS,
+final_learning_journal_score=LJ.FS,
+week7_learning_journal = W07.LJ,
+week5_learning_journal1 =W05.LJ.1,
+week5_learning_journal2=W05.LJ.2,
+week4_learning_journal1 =W04.LJ.1,
+week4_learning_journal2=W04.LJ.2,
+week3_learning_journal =W03.LJ,
+week2_learning_journal1 =W02.LJ.1,
+week2_learning_journal2 =W02.LJ.2,
+week1_learning_journal1 =W01.LJ.2,
+week1_learning_journal2 =W01.LJ.1,
+week1_quiz=W01.Q,
+week2_quiz1=W02.Q1,
+week2_quiz2=W02.Q.2,
+week3_midterm=W03.M,
+week4_quiz=W04.Q,
+week5_quiz=W05.Q,
+week6_final_part1=W06.F.1,
+week6_final_part2=W06.F.2,
+student=STU
+  )
+peace1 <- peace %>% # peace1 has the total scores for students
+  rename(
+    quiz = Q.FS,
+    learning = LJ.FS,
+    final_exam = E.FS,
+    midterm = W03.M,
+    letter_grade = FG
+  )
+peace3<-peace %>% # peace3 is the 54.66% first half
+   mutate(
+    quiz_1half = rowSums(select(.,"W01.Q","W02.Q1","W02.Q.2"),na.rm = TRUE),
+    learning_1half = rowSums(select(.,"W01.LJ.1","W01.LJ.2","W02.LJ.1","W02.LJ.2","W03.LJ"),na.rm= TRUE),
+    quiz = (quiz_1half/3),
+    learning = (learning_1half/5),
+    midterm = W03.M
+  )
+```
+
+```{r}
+peaceq.glm<-glm(FS>=90~quiz,data=peace1,family=binomial)
+peacelj.glm<-glm(FS>=90~learning,data=peace1,family=binomial)
+peacefe.glm<-glm(FS>=90~final_exam,data=peace1,family=binomial)
+peacem.glm<-glm(FS>=90~midterm,data=peace1,family=binomial)
+peaceq2.glm<-glm(FS>=90~quiz,data=peace3,family=binomial)
+peacelj2.glm<-glm(FS>=90~learning,data=peace3,family=binomial)
+peacem.glm<-glm(FS>=90~midterm,data=peace3,family=binomial)
+peace1m.glm<-glm(FS>=90~FHM,data=peace3,family=binomial)
+peace2m.glm<-glm(FS>=90~SHM,data=peace3,family=binomial)
+peacetm.glm<-glm(FS>=90~TM,data=peace3,family=binomial)
+```
+
+
+## Introduction {.tabset}
+
+PEACE101: Conflict and Peace is the introductory course to the Conflict and Peace Transformation minor and clusters. In previous semesters, this course has only been offered as an on-campus and in-person class, but has recently been adapted for online Pathways and BYU-Idaho students. 
+
+A problem with creating this as an online course is the lack of student to student interaction and teamwork, which are arguably two of the most important aspects of the in-person course. With the online course for Pathways students, standard weekly Zoom meetings aren't possible like they are for regular BYU-Idaho online classes, as Pathways students span across the globe. 
+
+The beauty of PEACE101 is that it's constantly being changed and adapted for the best student experience possible, and thus brings me to the task at hand. What are the most useful assignments in the current online course? What predicts student success the best? Are there assignments that need to be dropped or adapted? This analysis hopes to answer even just one of these questions.
+
+### Current Course Structure
+
+The current online course is structured as a 7 week, or 1 block, class. The assignment schedule for the particular class of SPRING 2025 opened on April 21, 2025 and had assignments due from April 23, 2025, to June 7, 2025. There were 18 overall assignments, with 10 Learning Journals, 5 Quizzes, 1 Midterm, and a 2-part Final Exam. 
+
+**Learning Journals** were writing assignments worth 50 points each, typically asking a minimum of 300 words each, and usually required the student to apply the concepts and principles from the class to their own lives. These were worth 30% of a student's overall grade.
+
+**Quizzes** ranged from being worth 16 to 20 points each, and were questions pertained to the required reading from that week. These were worth 30% of a student's overall grade.
+
+The **Midterm** was a large writing assignment worth 100 points with a minimum requirement of 1600 words. It asked that the student write in-depth about a conflict from their own life as objectively as possible and using the concepts and terms taught so far. The Midterm was worth 20% of a student's overall grade.
+
+The **Final Exam** came in 2 different assignments worth a total of 200 points. Part 1 was an in-depth analysis of a hypothetical conflict using the concepts taught in the course. Part 2 was a follow-up, and was a proposal of how the student could help those in the hypothetical conflict. The entire Final Exam was worth 20% of the student's overall grade.
+
+### First Half of the Course
+
+The exact midpoint in the course via the start and end of the course is May 14, 2025. At that point in the semester, there were 4 Quizzes, 6 Learning Journals, and the Midterm due. At this point in the semester, 79.17% of the total Quiz grade, 60% of the total Learning Journal grade, and 100% of the Midterm grade have been completed. Or, in terms of the final grade, 61.75%.
+
+The midpoint in terms of assignment completion isn't exactly 50/50, but is close at 54.66%, or May 11, 2025. At this point, there have only been 3 Quizzes, 5 Learning Journals, and the Midterm. (Their respective percentages are 65.52%, 50%, and 100%)
+
+Because the assignment completion percentage is closer to 50% from May 11 than May 14, I will use assignments due up to May 11 for comparison.
+
+### Spring 2025 PEACE101-A1
+
+There were 83 students enrolled in this course. From their final grades and how many assignments they were missing before and after May 11, we have some numbers of how many students fall into the categories below.
+
+```{r}
+pander(finalgrade,caption="Number of Students and their Achieved Grade")
+missing %>% pander(caption="Number of Students and How Many Assignments They Missed")
+missingwa %>% pander(caption="Number of Students with an A and How Many Assignments They Missed")
+```
+
+### Data
+
+```{r}
+datatable(peaceRN,options=list(lengthMenu=c(5,10,50)),extensions="Responsive")
+```
+
+## Analysis
+
+### Hypotheses
+
+For this analysis, I will be using what's known as a *Logistic Regression*. Logistic Regressions are best used when you are attempting to predict a result based off of a variable. In this case, we are attempting to predict getting an A in the class based off of a few different variables. The variables I will be testing for are: Assignment Types (Quizzes, Learning Journals, the Midterm, and the Final Exam) and Missing Assignments.
+
+The hypotheses look something like this:
+
+$$
+H_0: \beta_1 = 0 \\
+  H_a: \beta_1 \neq 0
+$$
+$H_0$ is our *Null Hypothesis*, or the hypothesis that our test has no data to back our claim. In this case, it means that neither Assignment Types or Missing Assignments can predict getting an A.
+
+$H_a$ is our *Alternative Hypothesis*, or the hypothesis that our test is accurate and has meaning. In this analysis, it means that we are accurately predicting what gets an A.
+
+If $\beta_1$ is 0, then our predictor variable (Assignment Types and Missing Assignments) has no effect on getting an A.
+
+If $\beta_1$ is *greater than 0*, our predictor variable *increases the odds of getting an A*. And, conversely, if $\beta_1$ is *less than 0*, our predictor variable *decreases the odds of getting an A*.
+
+### The Logistic Regression Model(s)
+
+For any given Logistic Regression, this is the model we use:
+
+$$
+P(Y_i = 1|x_i) = \frac{e^{\beta_0+\beta_1 x_i}}{1+e^{\beta_0 + \beta_1 x_i}} = \pi_i
+$$
+$Y_i=1$ denotes having an A for a particular student,
+
+$Y_i=0$ denotes not having an A for a particular student, and
+
+$x_i$ denotes the overall grade for an Assignment Type (or how many Missing Assignments) for a particular student.
+
+Normally, we would fit this model with our calculated numbers to this formula. However, since I am attempting to test multiple types of assignments, as well as any missing assignments, against having an A, I will forego placing each fitted model here. 
+
+### The Logistic Regression Graphs {.tabset}
+
+As stated above, there are multiple types of variables being tested, so there are a few graphs to look at. I have condensed the graphs as tightly and as appropriately as possible. Since I am looking at both the entire course and the first half, please note that the tabs below are labeled accordingly. 
+
+For each graph, the tighter the vertical line, the stronger it predicts the probability of getting an A.
+
+#### The First Half
+
+For the Assignment Types, here is the graph of how student's overall grades affect their odds of getting an A in the first half of the course.
+
+```{r}
+plot(FS>=90~quiz,data=peace3, xlab="First Half of Scores Out of 100", ylab='Probability of Getting an A', pch=16,col="lightgreen", main="First Half of Scores from PEACE101")
+curve(exp(-12.15+0.1461*x)/(1+exp(-12.15+0.1461*x)), add=TRUE,col="lightgreen", lwd = 2)
+curve(exp(-13.02+0.1542*x)/(1+exp(-13.02+0.1542*x)), add=TRUE,col="royalblue", lwd = 2)
+curve(exp(-4.939 + 0.06595 * x) / (1 + exp(-4.939 + 0.06595 * x)), add = TRUE, col = "orange", lwd = 2)
+
+points(peace3$learning, as.numeric(peace3$FS > 90), col = "royalblue", pch = 16)
+points(peace1$midterm, as.numeric(peace1$FS > 90), col = "orange", pch = 16)
+legend("right", bty="n", legend=c("Quizzes","Learning Journals","Midterm"), pch=16, col=c("lightgreen","royalblue","orange"), cex=0.7)
+```
+
+From the interpretation above, we can see that both Quizzes and Learning Journals are very strong predictors of getting an A. The Midterm lags behind noticeably.
+
+For Missing Assignments, I have the first half of the course's graph as well.
+
+```{r}
+plot(FS>=90~FHM,data=peace3, xlab="Number of Missing Assignments in the First Half", ylab='Probability of Getting an A', pch=16,col="purple", main="Number of Missing\n Assignments and Getting an A, First Half")
+curve(exp(1.531-1.547*x)/(1+exp(1.531-1.547*x)), add=TRUE,col="purple", lwd = 2)
+legend("right", bty="n", legend=c("Missing Assignments"), pch=16, col="purple", cex=0.7)
+```
+
+
+#### The Entire Course
+
+For the Assignment Types, here is the graph of how student's overall grades affect their odds of getting an A.
+
+```{r}
+plot(FS > 90 ~ final_exam, data = peace1,
+     xlab = "Final Scores out of 100", ylab = 'Probability of Getting an A',
+     pch = 16, col = "hotpink",
+     main = "Total Scores from PEACE101")
+
+curve(exp(-9.157 + 0.1108 * x) / (1 + exp(-9.157 + 0.1108 * x)), add = TRUE, col = "hotpink", lwd = 2)
+curve(exp(-4.939 + 0.06595 * x) / (1 + exp(-4.939 + 0.06595 * x)), add = TRUE, col = "orange", lwd = 2)
+curve(exp(-13.45 + 0.1648 * x) / (1 + exp(-13.45 + 0.1648 * x)), add = TRUE, col = "lightgreen", lwd = 2)
+curve(exp(-20.83 + 0.2472 * x) / (1 + exp(-20.83 + 0.2472 * x)), add = TRUE, col = "royalblue", lwd = 2)
+
+points(peace1$final_exam, as.numeric(peace1$FS > 90), col ="hotpink", pch = 16)
+points(peace1$midterm, as.numeric(peace1$FS > 90), col = "orange", pch = 16)
+points(peace1$quiz,as.numeric(peace$FS>=90),col = "lightgreen", pch= 16)
+points(peace1$learning, as.numeric(peace1$FS > 90), col = "royalblue", pch = 16) 
+
+legend("right", bty = "n",
+       legend = c("Final Exam", "Midterm","Quizzes","Learning Journals"),
+       pch = 16, col = c("hotpink", "orange","lightgreen","royalblue"), cex = 0.7)
+```
+
+From the interpretation above, we see that Learning Journals are the strongest predictor of getting an A by far. The Midterm, however, is the weakest predictor.
+
+As far as Missing Assignments go, here is that graph:
+
+```{r}
+plot(FS>=90~TM,data=peace3, xlab="Number of Missing Assignments in Total", ylab='Probability of Getting an A', pch=16,col="coral", main="Number of Missing\n Assignments and Getting an A, Total")
+curve(exp(2.446-1.623*x)/(1+exp(2.446-1.623*x)), add=TRUE,col="coral", lwd = 2)
+legend("right", bty="n", legend=c("Missing Assignments"), pch=16, col="coral", cex=0.7)
+```
+
+The graph's Regression Line is inverse from the Assignment Types, as this graph shows that the more assignments you have missing, the less likely you are to get an A.
+
+If we wanted to break this down by the first and second halves of the course together, I have that graph too!
+
+```{r}
+plot(FS>=90~FHM,data=peace3, xlab="Number of Missing Assignments", ylab='Probability of Getting an A', pch=16,col="purple", main="Number of Missing Assignments\n and Getting an A, Both Halves")
+curve(exp(1.531-1.547*x)/(1+exp(1.531-1.547*x)), add=TRUE,col="purple", lwd = 2)
+curve(exp(2.315-1.566*x)/(1+exp(2.315-1.566*x)), add=TRUE,col="cadetblue1", lwd = 2)
+
+points(peace3$SHM, as.numeric(peace3$FS > 90), col ="cadetblue1", pch = 16)
+
+legend("right", bty="n", legend=c("First Half","Second Half"), pch=16, col=c("purple","cadetblue1"), cex=0.7)
+```
+
+The first half and second half Regression Lines hug each other closely, indicating that either way, missing assignments is stochastically extremely harmful to a student's grade.
+
+### The Logistic Regression Tables {.tabset}
+
+Due to the fact that I have used so many variables, I have created several bulky tables. For sake of length, I have condensed them here. I have condensed them further into tabs, the Slopes and Intercepts and the Odds and Likelihoods, for better interpretation.
+
+#### Slopes and Intercepts
+
+```{r}
+pander(interprettotalsAT,caption="Types of Assignments, Entire Course")
+interpretfirstAT %>% pander(caption="Types of Assignments, First Half of the Course")
+interpretMA %>% pander(caption="Missing Assignments via the Entire, First, and Second Half of the Course")
+```
+
+The slopes and intercepts tell us little about the usefulness of an assignment or having no missing assignments. Thankfully, there is a way to look at how increasing your grades by Assignment Type even 1 point increases your odds of getting an A. These tables are in the next tab over.
+
+#### Odds and Likelihoods
+
+```{r}
+stuodds %>% pander(caption="Odds of Getting an A per 1 additional Point in Percentages")
+```
+
+In English, this table shows that if you were to, for example, in the first half of the class, increase your overall Quiz score by 1 point, your odds of getting an A increase by 17.91%.
+
+I have created the same table but in terms of Missing Assignments. 
+
+```{r}
+missingodds %>% pander(caption="Odds and Likelihood of Getting an A (Odds in Percentages)")
+```
+
+In this table, the odds are negative, meaning that for every added missing assignment, the less likely you are to get an A. Additionally, there is a second row titled "Likelihood". This is to be interpreted as the likelihood of getting an A with no missing assignments. So, in the entire course, you are 11.5 times more likely to get an A with no missing assignments. The reason the Assignment Types table doesn't have a Likelihood row is because the calculated likelihoods were minuscule, and thus not important enough to add.
+
+## Diagnosing the Models {.tabset}
+
+### Summary
+
+In order for any of this data to be useful, I must determine the goodness of fit for the logistic regression. As all other aspects of this analysis, this part is long and lengthy, so I have hidden the data behind tabs and have only included the important determinations here.
+
+All of our tests check out according to both Hosmer-Lemeshow Goodness-of-Fit Tests and Brier Scores. 
+
+For Hosmer-Lemeshow test, our $p$-value must be above 0.05. Thankfully, all of our $p$-values are. For Brier Scores, they must not exceed 0.25. Again, all of our scores checked out.
+
+### Model Diagnoses
+
+```{r message=TRUE, warning=TRUE}
+hoslem.test(peaceq.glm$y,peaceq.glm$fitted,g=3) %>% pander()
+hoslem.test(peacelj.glm$y,peacelj.glm$fitted,g=3) %>% pander()
+hoslem.test(peaceq2.glm$y,peaceq2.glm$fitted,g=3) %>% pander()
+hoslem.test(peacelj2.glm$y,peacelj2.glm$fitted,g=3) %>% pander()
+```
+
+A few of my Logistic Regression models were left off on purpose due to their smaller data sizes. Those with smaller data sizes are run differently to calculate their Brier Scores. 
+
+```{r}
+mean((peacefe.glm$fitted.values - peacefe.glm$y)^2) %>% pander()
+mean((peacefe.glm$fitted.values - peacefe.glm$y)^2) %>% pander()
+mean((peacem.glm$fitted.values - peacem.glm$y)^2) %>% pander()
+mean((peace1m.glm$fitted.values - peace1m.glm$y)^2) %>% pander()
+mean((peace2m.glm$fitted.values - peace2m.glm$y)^2) %>% pander()
+mean((peacetm.glm$fitted.values - peacetm.glm$y)^2) %>% pander()
+```
+
+For these, we want scores as close to 0. 0.25 and greater scores will result in tossing them out.
+
+## Conclusion
+
+There was a *lot* of data to get through. This analysis alone has taken me about 30 hours to complete. A lot of it was trial and error, and as grueling as it was, I'm glad I did it.
+
+The data shows that using the Final Exam scores for a Logistic Regression gives us *insufficient evidence* to say that it is a predictor of getting an A. The same can be said for missing assignments during the first half of the semester. While they both might have attractive numbers, those numbers could be due to random chance. We simply don't have enough evidence to say for sure. 
+
+For every other predictor, though, we have *sufficient evidence* to say that they are predictors for getting an A in the course. In order of strongest to weakest, here is our final tier list of Assignment Types:
+
+1. **Learning Journals**
+  a. Over the entire course, these are by far the strongest predictor of student success.
+  b. These had an overall slope of 0.2472
+  c. The Learning Journals had a slope for the first half of 0.1542
+2. **Quizzes**
+  a. While Quizzes are weaker than Learning Journals, they are still a very good predictor for student success.
+  b. The Quizzes had an overall slope of 0.1648
+  c. The Quizzes' slope for the first half is 0.1461
+3. **Midterm**
+  a. The Midterm is a relatively weak predictor of student success, far behind both Quizzes and Learning Journals. The Midterm barely squeaked by in terms of being a good predictor!
+  b. The Midterm's slope is a meager 0.06595
+  
+The larger the slope, the better!
+
+For Missing Assignments, remember that we only threw out the first half of the course as a predictor. Thus, it's best to look at the second half of the course for more accurate predictions. The slope for that is coming in at -1.566.
+
+## Recommendations
+
+Since the Final Exam and First Half of Missing Assignments aren't  confirmed strong predictors of student success, more data is required to determine their true effectiveness.
+
+Since the Midterm is so weak, I might lower it's worth for the overall final grade to let the Learning Journals and Quizzes shine through as the real stars of the class.
+
+### Necessary Concerns to Address
+
+I only have access to the one specific class, Spring PEACE101-A1, and thus my data reflects only one class and one set of student's scores. For further analysis and stronger conviction, access to prior class scores is necessary. 
+
+## Extra Data {.tabset}
+
+### Summary
+
+If you're really interested in seeing all the numbers produced, along with individual graphs and tables, this is the spot to check.
+
+Within each tab, they contain:
+
+1. Each applicable fitted model
+
+2. Complete Logistic Regression tables
+
+3. Separated, individual graphs
+
+### Overall Scores
+
+Quizzes: 
+
+$$P(Y_i = 1|x_i) = \frac{e^{-13.45+0.1648 x_i}}{1+e^{-13.45 + 0.1648 x_i}} = \pi_i$$
+Learning Journals: 
+
+$$P(Y_i = 1|x_i) = \frac{e^{-20.83+0.2472 x_i}}{1+e^{-20.83 + 0.2472 x_i}} = \pi_i$$
+
+Final Exam: 
+
+$$P(Y_i = 1|x_i) = \frac{e^{-9.157+0.1108 x_i}}{1+e^{-9.157 + 0.1108 x_i}} = \pi_i$$
+
+Midterm: 
+
+$$P(Y_i = 1|x_i) = \frac{e^{-4.939+0.06595 x_i}}{1+e^{-4.939 + 0.06595 x_i}} = \pi_i$$
+
+
+```{r}
+peaceq.glm<-glm(FS>=90~quiz,data=peace1,family=binomial)
+summary(peaceq.glm) %>% pander()
+peacelj.glm<-glm(FS>=90~learning,data=peace1,family=binomial)
+summary(peacelj.glm) %>% pander()
+peacefe.glm<-glm(FS>=90~final_exam,data=peace1,family=binomial)
+summary(peacefe.glm) %>% pander()
+peacem.glm<-glm(FS>=90~midterm,data=peace1,family=binomial)
+summary(peacem.glm) %>% pander()
+```
+
+```{r}
+plot(FS>=90~quiz,data=peace1, xlab="Total Quizzes Out of 100", ylab='Probability of Getting an A', pch=16,col="lightgreen", main="Total Quizzes from PEACE101")
+curve(exp(-13.45+0.1648*x)/(1+exp(-13.45+0.1648*x)), add=TRUE,col="lightgreen", lwd = 2)
+legend("right", bty="n", legend=c("Total Scores"), pch=16, col="lightgreen", cex=0.7)
+
+plot(FS>=90~learning,data=peace1, xlab="Total Learning Journal Scores Out of 100", ylab='Probability of Getting an A', pch=16,col="royalblue", main="Total Learning Journal Scores from PEACE101")
+curve(exp(-20.83+0.2472*x)/(1+exp(-20.83+0.2472*x)), add=TRUE,col="royalblue", lwd = 2)
+legend("right", bty="n", legend=c("Total Scores"), pch=16, col="royalblue", cex=0.7)
+
+plot(FS>=90~final_exam,data=peace1, xlab="Total Final Exam Scores Out of 100", ylab='Probability of Getting an A', pch=16,col="hotpink", main="Total Final Exam Scores from PEACE101")
+curve(exp(-9.157+0.1108*x)/(1+exp(-9.157+0.1108*x)), add=TRUE,col="hotpink", lwd = 2)
+legend("right", bty="n", legend=c("Total Scores"), pch=16, col="hotpink", cex=0.7)
+
+plot(FS>=90~midterm,data=peace1, xlab="Midterm Scores", ylab='Probability of Getting an A', pch=16,col="orange", main="Midterm Scores from PEACE101")
+curve(exp(-4.939+0.06595*x)/(1+exp(-4.939+0.06595*x)), add=TRUE,col="orange", lwd = 2)
+legend("right", bty="n", legend=c("Total Scores"), pch=16, col="orange", cex=0.7)
+```
+
+### First Half of Scores
+
+Quizzes: 
+
+$$P(Y_i = 1|x_i) = \frac{e^{-12.15+0.1461 x_i}}{1+e^{-12.15 + 0.1461 x_i}} = \pi_i$$
+Learning Journals: 
+
+$$P(Y_i = 1|x_i) = \frac{e^{-13.02+0.1542 x_i}}{1+e^{-13.02 + 0.1542 x_i}} = \pi_i$$
+
+Midterm: 
+
+$$P(Y_i = 1|x_i) = \frac{e^{-4.939+0.06595 x_i}}{1+e^{-4.939 + 0.06595 x_i}} = \pi_i$$
+
+```{r}
+peaceq2.glm<-glm(FS>=90~quiz,data=peace3,family=binomial)
+summary(peaceq2.glm) %>% pander()
+peacelj2.glm<-glm(FS>=90~learning,data=peace3,family=binomial)
+summary(peacelj2.glm) %>% pander()
+peacem.glm<-glm(FS>=90~midterm,data=peace3,family=binomial)
+summary(peacem.glm) %>% pander()
+```
+
+```{r}
+plot(FS>=90~quiz,data=peace3, xlab="First Half of Quizzes Out of 100", ylab='Probability of Getting an A', pch=16,col="lightgreen", main="First Half of Quizzes from PEACE101")
+curve(exp(-12.15+0.1461*x)/(1+exp(-12.15+0.1461*x)), add=TRUE,col="lightgreen", lwd = 2)
+legend("right", bty="n", legend=c("First Half of Scores"), pch=16, col="lightgreen", cex=0.7)
+
+plot(FS>=90~learning,data=peace3, xlab="First Half of Learning Journal Scores Out of 100", ylab='Probability of Getting an A', pch=16,col="royalblue", main="First Half of Learning Journal Scores from PEACE101")
+curve(exp(-13.02+0.1542*x)/(1+exp(-13.02+0.1542*x)), add=TRUE,col="royalblue", lwd = 2)
+legend("right", bty="n", legend=c("First Half of Scores"), pch=16, col="royalblue", cex=0.7)
+
+plot(FS>=90~midterm,data=peace3, xlab="Midterm Scores", ylab='Probability of Getting an A', pch=16,col="orange", main="Midterm Scores from PEACE101")
+curve(exp(-4.939+0.06595*x)/(1+exp(-4.939+0.06595*x)), add=TRUE,col="orange", lwd = 2)
+legend("right", bty="n", legend=c("Total Scores"), pch=16, col="orange", cex=0.7)
+```
+
+### Missing Assignments
+
+Total Missing: 
+
+$$P(Y_i = 1|x_i) = \frac{e^{2.446-1.623 x_i}}{1+e^{2.446 -1.623 x_i}} = \pi_i$$
+First Half: 
+
+$$P(Y_i = 1|x_i) = \frac{e^{1.531-1.547 x_i}}{1+e^{1.531 -1.547 x_i}} = \pi_i$$
+
+Second Half: 
+
+$$P(Y_i = 1|x_i) = \frac{e^{2.315-1.566 x_i}}{1+e^{2.315 -1.566 x_i}} = \pi_i$$
+
+```{r}
+peace1m.glm<-glm(FS>=90~FHM,data=peace3,family=binomial)
+summary(peace1m.glm) %>% pander()
+peace2m.glm<-glm(FS>=90~SHM,data=peace3,family=binomial)
+summary(peace2m.glm) %>% pander()
+peacetm.glm<-glm(FS>=90~TM,data=peace3,family=binomial)
+summary(peacetm.glm) %>% pander()
+```
+
+```{r}
+plot(FS>=90~FHM,data=peace3, xlab="Number of Missing Assignments in the First Half", ylab='Probability of Getting an A', pch=16,col="purple", main="Number of Missing\n Assignments and Getting an A, First Half")
+curve(exp(1.531-1.547*x)/(1+exp(1.531-1.547*x)), add=TRUE,col="purple", lwd = 2)
+legend("right", bty="n", legend=c("Missing Assignments"), pch=16, col="purple", cex=0.7)
+
+plot(FS>=90~FHM,data=peace3, xlab="Number of Missing Assignments in the Second Half", ylab='Probability of Getting an A', pch=16,col="cadetblue1", main="Number of Missing\n Assignments and Getting an A, Second Half")
+curve(exp(2.315-1.566*x)/(1+exp(2.315-1.566*x)), add=TRUE,col="cadetblue1", lwd = 2)
+legend("right", bty="n", legend=c("Missing Assignments"), pch=16, col="cadetblue1", cex=0.7)
+
+plot(FS>=90~TM,data=peace3, xlab="Number of Missing Assignments in Total", ylab='Probability of Getting an A', pch=16,col="coral", main="Number of Missing\n Assignments and Getting an A, Total")
+curve(exp(2.446-1.623*x)/(1+exp(2.446-1.623*x)), add=TRUE,col="coral", lwd = 2)
+legend("right", bty="n", legend=c("Missing Assignments"), pch=16, col="coral", cex=0.7)
+```
+
+

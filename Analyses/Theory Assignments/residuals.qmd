@@ -1,0 +1,410 @@
+---
+title: "Theory Assignment One"
+format: 
+  html:
+    embed-resources: false
+    code-fold: true
+---
+
+```{r setup, include=FALSE}
+library(mosaic)
+library(pander)
+library(ResourceSelection)
+library(alr4)
+library(DT)
+library(haven)
+library(ggplot2)
+library(car)
+library(tidyverse)
+library(readxl)
+library(dplyr)
+library(readxl)
+library(scales)
+rexweather <- read_excel("C:/Users/smith/OneDrive - BYU-Idaho/NOTEBOOKS/325+425 Notebook/Statistics-Notebook-master/Data/predictingweather.xlsx")
+rexweather<-rexweather |> 
+  rename(InitialDate=DATEI,
+         PostDate=DATEP)
+rexlm<-lm(Temp~Pressure,data=rexweather)
+rexweather$InitialDate<-as.Date(substr(rexweather$InitialDate,1,10))
+rexweather$PostDate<-as.Date(substr(rexweather$PostDate,1,10))
+rexweather$PredTemp<-predict(
+  lm(Temp~Pressure,data=rexweather),
+  newdata=rexweather)
+```
+
+## Residuals, Sums of Squares, and R-Squared
+
+:::::::::::: panel-tabset
+### The Data Set
+
+The data and information referenced are from the *Predicting the Weather* analysis.
+
+```{r}
+#| echo: false
+DT::datatable(rexweather)
+```
+
+### Residual
+
+###### *What is a residual?*
+
+Simply put, a residual is the *distance between what is predicted and what actually happened*. We can observe the residuals on a graph; every data point has its own residual, as each data point is some distance away from the slope. Positives and negatives have a different meaning regarding residuals- positive residuals show the *over performance* of a data point; negative residuals show the *under performance* of a data point. In the Predicting the Weather analysis, our example, a residual tells us how far off the temperature that day was in respect to our predicted temperature. Residuals are measured in the same manner as your Y value- so in the example model, the residuals are the distance away in degrees Fahrenheit.
+
+###### *How do you calculate for a residual?*
+
+A residual is calculated simply as:
+
+$$
+r_i = Y_i - \hat{Y}_i
+$$
+
+Broken down, the equation is this:
+
+::: {style="text-align:center;"}
+The **residual**
+:::
+
+$$r_i$$
+
+::: {style="text-align:center;"}
+is the **difference between** the **individual data point**
+:::
+
+$$Y_i$$
+
+::: {style="text-align:center;"}
+and the **predicted regression line**
+:::
+
+$$\hat{Y}_i$$
+
+###### *What do residuals look like on a graph?*
+
+On the graph below, we can observe the different residuals produced from the Predicting the Weather analysis: the dashed lines represent each data points' residual.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+ggplot(rexweather,aes(x=Pressure,y=Temp))+
+  geom_smooth(method="lm",formula=y~x,se=FALSE,linewidth=1,color="darkslateblue")+
+  theme(plot.title=element_text(hjust=0.5))+
+  geom_segment(aes(xend=Pressure,yend=PredTemp),color="gray15",linetype="dashed",alpha=0.8)+
+  geom_point(color="slateblue",shape=19,size=2)+
+  labs(title="Maximum Temperature Trend for Monday,\n September 21st, in Rexburg, Idaho",
+       x="Barometric Pressure (Hg) Collected 2 Days Prior",
+       y="Maximum Daily Temperature (F)")
+```
+
+###### *How do you run the code?*
+
+To see the residuals for your linear regression, run "**residuals(yourlm)**". You can see the amount each data point has deviated from the prediction. For example, the first data point, which was observed to be 73 degrees, under performed the prediction assuming it would be 74.927 degrees. Because we measure the difference, 73 - 74.927 results in a residual of -1.927
+
+```{r}
+# I use pander to make the output prettier
+# residuals(yourlm) works just as well
+pander(residuals(rexlm))
+```
+
+### Sum of Squared Errors (SSE)
+
+```{r}
+#| include: false
+#| echo: false
+rexweather$Residual<-rexweather$Temp-rexweather$PredTemp
+x_range <- diff(range(rexweather$Pressure))
+y_range <- diff(range(rexweather$Temp))
+box_width <- abs(rexweather$Residual) *
+  (x_range / y_range) * 0.7
+rexweather$xmin<-rexweather$Pressure
+rexweather$xmax<-rexweather$Pressure+box_width
+rexweather$ymin<-pmin(rexweather$Temp,rexweather$PredTemp)
+rexweather$ymax<-pmax(rexweather$Temp,rexweather$PredTemp)
+rexweather$predicted <- predict(rexlm)
+rexweather$mean_temp <- mean(rexweather$Temp)
+rexweather$xmin <- rexweather$Pressure - 0.005
+
+```
+
+###### *What is the sum of squared errors?*
+
+The sum of squared errors is *the total of each squared residual*- or each squared residual added together. The SSE measures how much the residuals deviate from the prediction. The SSE can get quite large depending on how well the data crowds the line, so the value has a lot of range. The larger the SSE, the further away the data points are from the prediction, and likewise the smaller the SSE, the closer the data points hug the prediction.
+
+###### *How do you calculate the SSE?*
+
+The formula for finding the SSE of a regression is simple- it truly is just the addition of all the squared residuals, which looks like this:
+
+$$
+SSE = \sum_{i=1}^{n}(Y_i-\hat{Y}_i)^2
+$$
+
+Broken down:
+
+::: {style="text-align:center;"}
+SSE is the **sum**
+:::
+
+$$
+\sum_{i=1}^{n}
+$$
+
+::: {style="text-align:center;"}
+of the **residuals** **squared**
+:::
+
+$$
+(Y_i-\hat{Y}_i)^2
+$$
+
+###### *What does SSE look like on a graph?*
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+ggplot(rexweather,aes(x=Pressure,y=Temp))+
+  geom_smooth(method="lm",formula=y~x,se=FALSE,linewidth=1,color="darkslateblue")+
+  theme(plot.title=element_text(hjust=0.5))+
+  geom_rect(data = rexweather,aes(xmin=xmin,xmax=xmax,ymin=ymin,ymax=ymax),fill="firebrick1",color="firebrick",alpha = 0.1,inherit.aes = FALSE)+
+  geom_point(color="slateblue",shape=19,size=2)+
+  labs(title="Maximum Temperature Trend for Monday,\n September 21st, in Rexburg, Idaho",
+       x="Barometric Pressure (Hg) Collected 2 Days Prior",
+       y="Maximum Daily Temperature (F)")
+
+
+```
+
+Each box shows the squared residual, or error. This chaotic visual shows how large our SSE can get, which in the case of our example analysis, the SSE is quite large.
+
+###### *How do I run the code?*
+
+To find the SSE of a linear regression in R, you run this:
+
+"**sum( (dataset\$Y - mylm\$fit)\^2 )**"
+
+```{r}
+sum( (rexweather$Temp - rexlm$fit)^2 )
+```
+
+### Sum of Squares Regression (SSR)
+
+###### *What is the sum of squares regression?*
+
+The sum of squares regression is the squared distances from the predicted line and the average Y value, or mean. The larger the SSR, the better. The reason for this is because the larger the SSR, the more the regression explains the deviation from the predicted line.
+
+###### *How do you calculate the SSR?*
+
+The formula for the SSR is very similar to the formula for SSE, but with a key difference: It's the difference between the regression line and the average Y value. It looks like this:
+
+$$
+SSR = \sum_{i=1}^{n}(\hat{Y}_i-\bar{Y})^2
+$$
+
+Broken down:
+
+::: {style="text-align:center;"}
+SSR is the **sum**
+:::
+
+$$
+\sum_{i=1}^{n}
+$$
+
+::: {style="text-align:center;"}
+of the **slope's deviation** from the **mean Y value**
+:::
+
+$$
+(\hat{Y}_i-\bar{Y})^2
+$$
+
+###### *What does the SSR look like on a graph?*
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+rexweather$ymin <- pmin(rexweather$predicted,71.2)
+rexweather$ymax <- pmax(rexweather$predicted,71.2)
+rexweather$xmin <- rexweather$Pressure
+rexweather$xmax <- rexweather$Pressure+abs(rexweather$predicted-71.2)*0.0125
+ggplot(rexweather,aes(x=Pressure,y=Temp))+
+  geom_rect(data=rexweather,aes(xmin=xmin,xmax=xmax,ymin=ymin,ymax=ymax),fill="firebrick1",color="firebrick",alpha=0.1,inherit.aes=FALSE)+
+  geom_smooth(method="lm",formula=y~x,se=FALSE,linewidth=1,color="darkslateblue",alpha=0.25)+
+  theme(plot.title=element_text(hjust=0.5))+
+  geom_segment(aes(x=Pressure,xend=Pressure,y=predicted,yend=71.2),color="gray15",linetype="dashed")+
+  geom_point(color="slateblue",shape=19,size=2)+
+  geom_hline(yintercept=71.2,linetype="longdash",color="gray15")+
+  labs(title="Maximum Temperature Trend for Monday,\n September 21st, in Rexburg, Idaho",
+       x="Barometric Pressure (Hg) Collected 2 Days Prior",
+       y="Maximum Daily Temperature (F)")
+```
+
+###### *How do you run the code?*
+
+To find the SSR in R, run "**sum( (mylm\$fit - mean(dataset\$Y))\^2 )**"
+
+```{r}
+# Using the example analysis:
+sum( (rexlm$fit - mean(rexweather$Temp))^2 )
+```
+
+### Total Sum of Squares (SSTO)
+
+###### *What is the total sum of squares?*
+
+The total sum of squares is *how much the individual data points deviate from the average Y value*. It is the sum of both SSE and SSR. Because it's the sum of both SSE and SSR, the outcome of this number isn't relevant in terms of size determining goodness.
+
+###### *How do you calculate for SSTO?*
+
+You calculate for SSTO by simply adding SSE and SSR together. This is also visualized with the data points and the average Y value. It looks like this:
+
+$$
+\text{SSTO} = \sum_{i=1}^{n}({Y}_i-\bar{Y})^2
+$$
+
+Broken down:
+
+::: {style="text-align:center;"}
+SSTO is the **sum**
+:::
+
+$$
+\sum_{i=1}^{n}
+$$
+
+::: {style="text-align:center;"}
+of the **data point's deviation** from the **average Y value**
+:::
+
+###### 
+
+$$
+({Y}_i-\bar{Y})^2
+$$
+
+###### *What does SSTO look like on a graph?*
+
+```{r}
+#| echo: false
+ggplot(rexweather,aes(x=Pressure,y=Temp))+
+  theme(plot.title=element_text(hjust=0.5))+
+  geom_segment(aes(xend=Pressure,yend=71.2),color="gray15",linetype="dashed")+
+  geom_point(color="slateblue",shape=19,size=2)+
+  geom_hline(yintercept=71.2,linetype="longdash",color="gray15")+
+  labs(title="Maximum Temperature Trend for Monday,\n September 21st, in Rexburg, Idaho",
+       x="Barometric Pressure (Hg) Collected 2 Days Prior",
+       y="Maximum Daily Temperature (F)")
+```
+
+###### *How do you run the code?*
+
+To find the SSTO, run "**sum( (dataset\$Y - mean(dataset\$Y))\^2 )**"
+
+```{r}
+# Using the example analysis:
+sum( (rexweather$Temp - mean(rexweather$Temp))^2 )
+```
+
+If you have already calculated the SSE and the SSR, you can add those together and you will get the same output, like so:
+
+$$
+\text{SSTO} = \overbrace{1883.458}^\text{SSE} + \overbrace{197.742}^\text{SSR} = 2081.2
+$$
+
+### R-Squared
+
+###### *What is R-squared?*
+
+R-squared is *the proportion of variation that can be explained by the model*. R-squared is equal to SSR/SSTO. Because SSR calculates the difference between the regression line and the average Y value, and SSTO calculates the how much the individual data points deviate from the average Y value, R-squared then looks at how much of the variance is explained by the model. R-squared can only be between 0 and 1, and is used to assess the fit of a model. Similar to why you want the SSR value to be high, you want your R-squared to be high too; the closer to 1 you are, the more your model explains the variance, and thus the better your model is. R-squared is also the square of the correlation.
+
+It can be confusing to understand R-squared. A common misunderstanding is that it's the proportion of Y values that can be explained by the model- this is incorrect because the model does not explain the Y values- it explains the *variation* in the Y values.
+
+###### *How do you calculate R-squared?*
+
+As said earlier, R-squared is SSR divided by SSTO. It can also be written like so:
+
+$$
+R^2 = 1 - \frac{SSE}{SSTO}
+$$
+
+###### *What does R-squared look like on a graph?*
+
+I used a stacked bar chart to show the proportions of variance for the example analysis. R-squared should be more than the unexplained variance for the model to be properly fitted.
+
+```{r}
+#| echo: false
+rsquared <- data.frame(Proportion = c("R-Squared", "Unexplained"),count = c(0.09501339, 0.90498661))
+ggplot(rsquared, aes(x = "Total Variation", y = count, fill = Proportion)) +
+  geom_col(width = 0.5) +
+  theme_minimal()+
+  theme(plot.title = element_text(hjust = 0.5))+
+  geom_text(aes(label = sprintf("%.3f", count)),position = position_stack(vjust = 0.5),color = "white")+
+  scale_fill_manual(values = c("R-Squared" = "slateblue","Unexplained" = "gray25"))+
+  scale_y_continuous(labels = percent,limits = c(0, 1)) +
+  labs(title = "R-Squared's Proportion in the Maximum Temperature \nTrend for Monday, September 21st",x = NULL,y = "Proportion",fill = NULL)
+```
+
+###### *How do you run the code?*
+
+The easiest way to run the code for R-squared is this "**summary(mylm)\$r.squared**"
+
+```{r}
+summary(rexlm)$r.squared
+```
+
+Because the R-squared is so low, we can say that the fit of the model is very poor, and that poor fit can be backed up via our p-value and diagnostic plots.
+
+### MSE & "Residual Standard Error"
+
+###### *What is MSE and residual standard error?*
+
+MSE stands for the mean squared error. MSE is the average squared distance between the individual data points and the regression line. It measures the unexplained prediction error, and is SSE divided by the degrees of freedom. You want the MSE to be small, to show that the observed values are closer to the predicted values on the regression line. Because MSE is squared, the result is in the Y value's measurement, squared. In the example analysis, that would be Fahrenheit squared.
+
+The residual standard error, or RSE, is the square root of the MSE. The RSE estimates the average vertical distance between the independent data points and the regression line- like the average residual amount, but adjusted with the degrees of freedom. RSE can be found in the summary output next to observations.
+
+###### *How do you calculate MSE and RSE?*
+
+You calculate MSE by dividing the SSE by the degrees of freedom. It looks like this:
+
+$$
+MSE = SSE/df
+$$
+
+You calculate RSE by square rooting MSE:
+
+$$
+RSE = \sqrt{SSE/df}
+$$
+
+###### *What do MSE and RSE look like on a graph?*
+
+On a graph, RSE looks like this:
+
+```{r}
+rse <- summary(rexlm)$sigma
+ggplot(rexweather, aes(x = Pressure, y = Temp)) +
+  theme_minimal()+
+  theme(plot.title=element_text(hjust=0.5))+
+  geom_smooth(method = "lm",formula = y ~ x,se = FALSE,linewidth = 1,color = "darkslateblue")+
+  geom_abline(intercept = coef(rexlm)[1] + rse,slope = coef(rexlm)[2],linetype = "dashed",color = "gray20") +
+  geom_abline(intercept = coef(rexlm)[1] - rse,slope = coef(rexlm)[2],linetype = "dashed",color = "gray20") +
+  geom_point(color = "slateblue",size = 2) +
+  labs(title = "Maximum Temperature Trend for Monday,\n September 21st, in Rexburg, Idaho",x = "Barometric Pressure (Hg) Collected 2 Days Prior",y = "Maximum Daily Temperature (F)")
+```
+
+And with MSE being RSE squared, the bounds are much, much larger for MSE visually. This is showing the typical amount of error found vertically.
+
+###### *How do you run the code?*
+
+To find the MSE in R, use "**summary(mylm)\$sigma\^2**"
+
+To do the same for RSE, use "**summary(mylm)\$sigma**".
+
+For the example analysis, that looks like this:
+
+```{r}
+summary(rexlm)$sigma^2
+summary(rexlm)$sigma
+```
+::::::::::::

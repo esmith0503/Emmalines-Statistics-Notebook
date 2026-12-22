@@ -1,0 +1,149 @@
+---
+title: "Weather"
+output: 
+  html_document:
+    theme: flatly
+    code_folding: hide
+---
+
+```{r, warning=FALSE, message=FALSE, ev}
+library(GSODR)
+library(mosaic)
+library(car)
+library(DT)
+library(pander)
+library(readr)
+library(ggplot2)
+load(system.file("extdata", "isd_history.rda", package = "GSODR"))
+```
+
+```{r, eval=FALSE}
+View(isd_history)
+```
+
+```{r}
+#https://cran.r-project.org/web/packages/GSODR/vignettes/GSODR.html#appendices
+Monroe <- get_GSOD(years = 2020, station = "720897-99999")
+Rexburg <- get_GSOD(years = 2020, station = "726818-94194")
+weather <- rbind(Monroe, Rexburg)
+```
+
+```{r}
+weather2<-weather %>% 
+  filter(!is.na(RH),
+         !is.na(PRCP),
+         !is.na(I_THUNDER),
+         PRCP>0)
+Monroe2<-Monroe %>% 
+  filter(!is.na(RH),
+         !is.na(PRCP),
+         !is.na(I_THUNDER),
+         PRCP>0)
+Rexburg2<-Rexburg %>% 
+  filter(!is.na(RH),
+         !is.na(PRCP),
+         !is.na(I_THUNDER),
+         PRCP>0)
+```
+
+## Background
+
+The GSOD, or Global Surface Summary of the Day, is data provided about weather data around the globe. The data package, aptly named [GSODR](https://cran.r-project.org/web/packages/GSODR/vignettes/GSODR.html#appendices), takes information from specific weather stations. This analysis is measuring two stations, one from Monroe, Georgia, and the other from Rexburg, Idaho. 
+
+The analysis that will be completed is a Multiple Linear Regression, more specifically, I will be using the Two-Lines model. The variables I will be using are these:
+
+RH - Relative Humidity, or the daily mean of humidity.
+
+PRCP - Precipitation, or the total precipitation (rain or melted snow) during the day.
+
+I_THUNDER - Indicator of Thunder, or if thunder was reported during the day.
+
+## Analysis
+
+### Regression Model
+
+This is the model I will be using for this analysis:
+
+$$
+\underbrace{Y_i}_{\text{Humidity (RH)}} =\beta_0 +\beta_1 \underbrace{X_{i1}}_{\text{Precipitation (PRCP)}} +\beta_2 \underbrace{X_{i2}}_{\text{Thunder (I\_THUNDER)}} +\beta_3 \underbrace{X_{i1} X_{i2}}_{\text{Interaction}} +\epsilon_i
+$$
+
+### Hypotheses
+
+Here are my hypotheses for $\beta_1$, $\beta_2$, and $\beta_3$:
+
+$$
+\begin{aligned}
+H_0\!:~\beta_1 &= \text{There is no difference in humidity as precipitation increases on non-thunder days} \\
+H_A\!:~\beta_1 &\ne \text{There is a difference in humidity as precipitation increases on non-thunder days} \\
+\\
+H_0\!:~\beta_2 &= \text{There is no difference in humidity on thunder days compared to non-thunder days when precipitation = 0} \\
+H_A\!:~\beta_2 &\ne \text{There is a difference in humidity on thunder days compared to non-thunder days when precipitation = 0} \\
+\\
+H_0\!:~\beta_3 &= \text{The effect of precipitation on humidity is the same on thunder and non-thunder days} \\
+H_A\!:~\beta_3 &\ne \text{The effect of precipitation on humidity differs between thunder and non-thunder days}
+\end{aligned}
+$$
+The phrase "no difference" means the value is 0. If there is a difference, it will either be above or below 0. 
+
+### Graph
+
+```{r}
+lm.wthr<-lm(RH~PRCP+I_THUNDER+PRCP:I_THUNDER,data=weather2)
+plot(RH~PRCP,data=weather2,col=c("royalblue","orange")[as.factor(I_THUNDER)],main="Humidity vs. Precipitation by Thunder Presence",ylab="Humidity (%)",xlab="Precipitation (mm)")
+b<-coef(lm.wthr)
+curve(b[1] + b[2]*x, col="royalblue", lwd=2, add=TRUE)
+curve((b[1] + b[3]) + (b[2] + b[4])*x, col="orange", lwd=2, add=TRUE)
+
+legend("topright", legend = c("No Thunder", "Thunder"),
+       col = c("royalblue", "orange"), lwd = 2, bty = "n")
+```
+
+Here is the table relating to this graph, providing the actual numerics behind it.
+
+```{r}
+lm.wthr<-lm(RH~PRCP+I_THUNDER+PRCP:I_THUNDER,data=weather2)
+summary(lm.wthr) %>% pander()
+```
+
+Unfortunately for this analysis, the calculated $p$-value (0.2927) is far above our $\alpha$ of 0.05, and thus any implications from this analysis must be thrown out.
+
+#### Diagnostic Plots
+
+```{r}
+par(mfrow=c(1,3))
+plot(lm.wthr,which=1:2)
+plot(lm.wthr$residuals,main="Residuals vs. Order")
+```
+
+Unfortunately for us, these diagnostic plots are not looking good for the reliability of this analysis. From left to right, the Residuals vs. Fitted plot shows a clear trend, thus disqualifying this analysis from proper accuracy. The Q-Q Residuals plot is also fairly rough, with a clear left-skew visible. Finally, the Residuals vs. Order plot is ambiguous; it could be determined to have a trend, but it also is fairly random.
+
+## Conclusions
+
+From our graph, summary, and diagnostic plots, we can determine a few things. Our outlook here is grim for determining a relationship between any of the chosen factors. From the graph, so many data points hug the left-hand side of the graph, clearly showing that any relationship between the variables is a weak one at best. With all $p$-values far exceeding the set $\alpha$ of 0.05, that is our second indication of a real problem. And, finally, with such skewed and abnormal diagnostic plots, it's the nail in the coffin for throwing the analysis out. Even running a simple linear regression on humidity and precipitation, the relationship is weak.
+
+However.
+
+As someone native to the South, I understand intimately that humidity is a near constant, 24 hours, 7 days a week, 365 days a year. Since this dataset is merging Monroe, Georgia with Rexburg Idaho, I'd hypothesis that Georgia has a weak relationship, but Idaho has a strong one due to the perpetual dryness.
+
+```{r}
+lm.wthr2<-lm(RH~PRCP,data=Monroe2)
+summary(lm.wthr2) %>% pander()
+```
+
+As predicted, Georgia is pretty constantly humid, and it isn't a direct indicator of precipitation.
+
+```{r}
+lm.wthr4<-lm(RH~PRCP,data=Rexburg2)
+summary(lm.wthr4) %>% pander()
+```
+
+The graph for Idaho looks like this :
+
+```{r}
+plot(RH~PRCP,data=weather2,col="royalblue",main="Humidity vs. Precipitation in Rexburg, Idaho",ylab="Humidity (%)",xlab="Precipitation (mm)")
+b<-coef(lm.wthr4)
+curve(b[1] + b[2]*x, col="royalblue", lwd=2, add=TRUE)
+```
+
+So, with this new look on the data, we can say that there is a relationship between, at the very least, humidity and precipitation in Idaho. I'm grateful I separated the weather stations to look at this data better, as it is interesting for those not from the South that humidity is the constant.

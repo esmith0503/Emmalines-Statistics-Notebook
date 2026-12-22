@@ -1,0 +1,62 @@
+---
+title: "HW - ANOVA Assumptions"
+format: 
+  html:
+    embed-resources: true
+    code-fold: true
+---
+
+```{r}
+library(readr)
+library(mosaic)
+library(tidyverse)
+library(car)
+Bonemineral <- read_csv("../../Data/Bonemineral.csv")
+Cancer <- read_csv("../../Data/Cancer.csv")
+```
+
+```{r}
+myaov <- aov(BMD ~ Treatment, data = Bonemineral)
+summary(myaov)
+
+par(mfrow = c(1,3))
+plot(myaov, which = 1)
+plot(myaov, which = 2)
+qqPlot(myaov$residuals)
+```
+
+```{r}
+myaov1 <- aov(days ~ type, data = Cancer)
+summary(myaov1)
+
+par(mfrow = c(1,3))
+plot(myaov1, which = 1)
+plot(myaov1, which = 2)
+qqPlot(myaov1$residuals)
+leveneTest(myaov1)
+favstats(Cancer$days ~ Cancer$type)
+```
+
+```{r}
+myaov2 <- aov(log(days) ~ type, data = Cancer)
+summary(myaov2)
+
+par(mfrow = c(1,3))
+plot(myaov2, which = 1)
+plot(myaov2, which = 2)
+qqPlot(myaov2$residuals)
+
+summary(myaov2)$r.squared
+```
+
+```{r}
+model <- lm(log(days) ~ type, data = Cancer)
+
+colon_coefficient <- coef(model)["typecolon"]
+residual_sd <- summary(model)$sigma
+
+effect_size <- colon_coefficient / residual_sd
+
+round(effect_size, 3)
+```
+

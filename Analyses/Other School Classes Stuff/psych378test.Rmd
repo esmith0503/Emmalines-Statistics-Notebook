@@ -1,0 +1,86 @@
+---
+title: "PSYCH378 Test Assessment"
+author: "Emmaline E. Smith"
+output: 
+  html_document:
+    theme: flatly
+    code_folding: hide
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(mosaic)
+library(pander)
+library(ResourceSelection)
+library(alr4)
+library(DT)
+library(haven)
+library(ggplot2)
+library(car)
+library(tidyverse)
+library(psych)
+library(plotly)
+utahn <- read_csv("../../Data/PSYCH378CSV.csv",show_col_types=FALSE)
+```
+
+```{r}
+utahn<-utahn %>% 
+  mutate(
+    utahn_now=case_when(
+      current_state%in%c("ID")~"Y",
+      current_state%in%c("CA","CO","FL","GA","IN","OOC","TN","WY")~"N"
+    ),
+    utahn_prior=case_when(
+      raised_state%in%c("UT","AZ","ID")~"Y",
+      raised_state%in%c("CA","CO","FL","GA","IN","MO","NE","NM","OK","OOC","OR","TX","WA","WY")~"N"
+      ),
+    total_scores=a_scores+b_scores
+    )
+```
+
+## Hypothesis
+
+$$
+H_0:\mu_\text{Scores as a non-Utah Resident}-\mu_\text{Scores as a Utah Resident}=0
+$$
+$$
+H_a:\mu_\text{Scores as a non-Utah Resident}-\mu_\text{Scores as a Utah Resident}>0
+$$
+
+## Test Results
+
+
+```{r}
+t.test(total_scores~utahn_now,data=utahn,mu=0,alternative="greater",conf.level=0.95) %>% pander()
+```
+
+```{r}
+t.test(total_scores~utahn_prior,data=utahn,mu=0,alternative="greater",conf.level=0.95) %>% pander()
+```
+
+```{r}
+results <- utahn %>%
+  group_by(utahn_now) %>%
+  summarise(min=min(total_scores), median=median(total_scores), mean=mean(total_scores), max=max(total_scores), sd=sd(total_scores), n=n())
+
+results2 <- utahn %>%
+  group_by(utahn_prior) %>%
+  summarise(min=min(total_scores), median=median(total_scores), mean=mean(total_scores), max=max(total_scores), sd=sd(total_scores), n=n())
+```
+
+```{r}
+pander(results,caption="Summary Statistics for Total Scores by Current State Resident")
+pander(results2,caption="Summary Statistics for Total Scores by Previous State Resident")
+```
+## Assumptions
+
+```{r}
+qqPlot(total_scores~utahn_now,data=utahn)
+```
+
+```{r}
+qqPlot(total_scores~utahn_prior,data=utahn)
+```
+
+
+

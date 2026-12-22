@@ -1,0 +1,80 @@
+---
+title: "Food at College"
+output: 
+  html_document:
+    theme: flatly
+    code_folding: hide
+---
+
+```{r, warning=FALSE, message=FALSE}
+library(mosaic)
+library(car)
+library(DT)
+library(pander)
+library(readr)
+food <- read_csv("../../Data/food.csv") 
+```
+
+
+## Background
+
+In 2020, a survey was administered to students at Mercyhurst University regarding food choices. Items about prior eating habits, upbringing around food, and current eating habits were used to assess each individual's food choices in college. 
+
+The data set can be found [here](https://www.kaggle.com/datasets/borapajo/food-choices/data).
+
+
+The question I pose today is this: *Is there a relationship between life satisfaction and eating out weekly habits?*
+
+From the data set, life satisfaction is rated on a scale of 1 to 10, 1 being low satisfaction and 10 being the highest satisfaction. Eating out is measured within the span of a week.
+
+## Analysis
+
+For this analysis, I will use a Kruskal-Wallis Test.
+
+#### Hypotheses
+
+$$
+  H_0: \text{All samples are from the same distribution.}
+$$
+$$ 
+  H_a: \text{At least one sample's distribution is stochastically different.}
+$$
+
+#### Test Results
+
+```{r}
+pander(kruskal.test(life_rewarding~eating_out, data=food))
+```
+
+#### Summary
+
+```{r}
+favstats(life_rewarding~eating_out, data=food) %>% 
+     pander("Summaries of Life Satisfaction and Eating Out Weekly Habits")
+```
+
+There is *insufficient* evidence to reject the null hypothesis, so we must continue our assumption that life satisfaction is the same, or not dependent on how often a student eats out.
+
+#### Boxplot
+
+```{r}
+boxplot(life_rewarding~eating_out, data=food,col="darkseagreen1",ylab="Life Satisfaction (1-10)",main="College Students and the Non-Relationship\n Between Life Satisfaction and Eating Out",xlab="Eating Out Habits, Weekly")
+```
+
+
+## Interpretation
+
+The apparent relationship between life satisfaction and eating out habits is null, meaning that one has no effect on the other. 
+
+From the boxplot, however, we notice that general life satisfaction is below 6, which begs the question of what do most college students consider their life satisfaction to be?
+
+```{r}
+hist(food$life_rewarding,col="darkseagreen1",xlab="Life Satisfaction (1-10)",main="More College Students Report Low Life Satisfaction")
+```
+
+```{r}
+favstats(food$life_rewarding) %>% 
+  pander("Summary of Life Satisfaction among College Students")
+```
+
+With this new interpretation of the data, we can then begin to ask other questions, like the relationship between GPA and life satisfaction.

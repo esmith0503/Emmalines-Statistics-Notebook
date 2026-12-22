@@ -1,0 +1,47 @@
+---
+title: "CA - BF[1]"
+format: 
+  html:
+    embed-resources: true
+    code-fold: true
+---
+
+```{r}
+#| message: false
+#| warning: false
+#| include: false
+library(readr)
+library(mosaic)
+library(tidyverse)
+headinjury <- read_csv("../../Data/headinjury.csv")
+Bonemineral <- read_csv("../../Data/Bonemineral.csv")
+```
+
+```{r}
+#| include: false
+set.seed(4782055)
+Store <- paste("Store",seq(1:96)) # paste = combine two strings / concatenate
+AvgFootTraffic <-c(floor(rnorm(48,mean=120,sd=7)),floor(rnorm(48,mean=160,sd=9)))
+WindowTreatment <- rep(c("Current","New"),each=48,times=1)
+WindowDataBF1 <- tibble(Store,AvgFootTraffic,WindowTreatment)
+```
+
+```{r}
+favstats(WindowDataBF1$AvgFootTraffic)
+favstats(WindowDataBF1$AvgFootTraffic~WindowDataBF1$WindowTreatment)
+favstats(AvgFootTraffic~WindowTreatment,data=WindowDataBF1)
+boxplot(AvgFootTraffic~WindowTreatment,data=WindowDataBF1)
+```
+
+```{r}
+# headinjury example
+View(headinjury)
+boxplot(HeadInjury~Type,data=headinjury)
+favstats(HeadInjury~Type,data=headinjury)
+```
+
+```{r}
+# Bonemineral example
+boxplot(BMD~Treatment,data=Bonemineral)
+favstats(BMD~Treatment,data=Bonemineral)
+```

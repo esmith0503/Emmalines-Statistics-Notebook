@@ -1,0 +1,324 @@
+---
+title: "Sampling Distributions Unveiled"
+format: 
+  html:
+    embed-resources: false
+    code-fold: true
+editor: 
+  markdown: 
+    wrap: sentence
+---
+
+```{r}
+#| message: false
+#| warning: false
+#| include: false
+library(mosaic)
+library(pander)
+library(ResourceSelection)
+library(alr4)
+library(DT)
+library(haven)
+library(ggplot2)
+library(car)
+library(dplyr)
+library(tidyverse)
+library(readxl)
+```
+
+## Sampling Distributions of the Slope and Intercept of a Regression Line
+
+#### What are Sampling Distributions?
+
+A sampling distribution is the probability distribution of a statistic, like the mean, from all possible samples of a certain size taken from a population.
+Because in most cases it is physically impossible to gather all possible samples from a population, a sampling distribution will always be wrong, and no sampling distribution will match or agree with another from the same population.
+It's adjacent to the idea that with any data, a law is established, data is observed, and the law is estimated.
+Because we cannot observe the true law and instead just estimate it, we also cannot have true sampling distributions of any statistic.
+So, we acknowledge that we are always estimating, and then calculate for what variance may causes discrepancies.
+
+#### Using Fictitious Data to Demonstrate:
+
+For my fictitious data, I have a regression for how few friends a person has due to how often they engage in excessive PDA with their partner.
+The "law" for this is that without any PDA, you have 20 friends.
+But, the amount of friends decreases as you engage in PDA more.
+For every one act of PDA, the average number of friends you have decreases by 0.25 friends.
+
+The equation is as shown:
+
+$$
+\overbrace{Y_i}^\text{Amount of Friends} = \overbrace{\beta_0}^\text{20} +\overbrace{\beta_1}^\text{-0.25} \underbrace{X_i}_\text{Frequency of PDA} + \epsilon_i \quad \text{where} \ \epsilon_i \sim N(0,\overbrace{\sigma^2}^{\sigma=1.2})
+$$
+
+###### Individual Sampling May Vary (The Results):
+
+Below, I have set 3 different seeds with sample sizes of 15 using my regression equation.
+
+```{r}
+set.seed(20)
+n <- 15
+beta0 <- 20
+beta1 <- -0.25
+sigma <- 1.2
+x1 <- rnorm(n, 10, 2)
+y1 <- beta0 + beta1*x1 + rnorm(n, 0, sigma)
+mydat1 <- data.frame(x1,y1)
+ggplot(mydat1, aes(x = x1, y = y1))+
+  theme_minimal()+
+  geom_point(color = "slateblue", fill = "#009ADA", shape=21, size=2, alpha=.8)+
+  geom_smooth(method = "lm", formula = y ~ x, se = TRUE,
+              linewidth = 0.5, color = "slateblue")+
+  labs(title = "Relationship Between PDA and Amount of Friends, Sample #1",
+       x = "Amount of Friends",
+       y = "Number of Acts of PDA")+
+  theme(plot.title = element_text(hjust = 0.5))
+```
+
+```{r}
+samplm1 <- lm(y1 ~ x1, data = mydat1)
+pander(summary(samplm1))
+```
+
+```{r}
+set.seed(75)
+n <- 15
+beta0 <- 20
+beta1 <- -0.25
+sigma <- 1.2
+x2 <- rnorm(n, 10, 2)
+y2 <- beta0 + beta1*x2 + rnorm(n, 0, sigma)
+mydat2 <- data.frame(x2,y2)
+ggplot(mydat2, aes(x = x2, y = y2))+
+  theme_minimal()+
+  geom_point(color = "slateblue", fill = "#009ADA", shape=21, size=2, alpha=.8)+
+  geom_smooth(method = "lm", formula = y ~ x, se = TRUE,
+              linewidth = 0.5, color = "slateblue")+
+  labs(title = "Relationship Between PDA and Amount of Friends, Sample #2",
+       x = "Amount of Friends",
+       y = "Number of Acts of PDA")+
+  theme(plot.title = element_text(hjust = 0.5))
+```
+
+```{r}
+samplm2 <- lm(y2 ~ x2, data = mydat2)
+pander(summary(samplm2))
+```
+
+```{r}
+set.seed(50)
+n <- 15
+beta0 <- 20
+beta1 <- -0.25
+sigma <- 1.2
+x3 <- rnorm(n, 10, 2)
+y3 <- beta0 + beta1*x2 + rnorm(n, 0, sigma)
+mydat3 <- data.frame(x3,y3)
+ggplot(mydat3, aes(x = x3, y = y3))+
+  theme_minimal()+
+  geom_point(color = "slateblue", fill = "#009ADA", shape=21, size=2, alpha=.8)+
+  geom_smooth(method = "lm", formula = y ~ x, se = TRUE,
+              linewidth = 0.5, color = "slateblue")+
+  labs(title = "Relationship Between PDA and Amount of Friends, Sample #3",
+       x = "Amount of Friends",
+       y = "Number of Acts of PDA")+
+  theme(plot.title = element_text(hjust = 0.5))
+```
+
+```{r}
+samplm3 <- lm(y3 ~ x3, data = mydat3)
+pander(summary(samplm3))
+```
+
+###### Approaching Normality and Estimating the Law:
+
+To better observe a sampling distribution, I've repeated a variation of my data 5,000 times and displayed the intercept and slope below.
+This is done easily with simulated data and a simulated law- by setting the seed and inputting the coefficients and other key data, the program can run that thousands of times to show us the sampling distribution.
+Within each graph, the vertical red line shows the true law's parameters.
+Due to the fact that the sample data is being repeated 5,000 times, our sampling distributions are showing high normality; with more repetitions, we are closer at estimating the true distribution.
+
+```{r}
+set.seed(75)
+n <- 15
+reps <- 5000  
+beta0 <- 20
+beta1 <- -0.25
+estimates <- replicate(reps, {x2 <- runif(n, 0, 10)
+y2 <- beta0 + beta1*x2 + rnorm(n, mean = 0, sd = 1.2)
+samplm2 <- lm(y2 ~ x2)
+coef(samplm2)})
+estimates <- data.frame(intercept = estimates[1, ], slope = estimates[2, ])
+```
+
+```{r}
+par(mfrow = c(1,2))
+hist(estimates$intercept, main = "Sampling Distribution\n of the Intercept",
+     xlab = "Estimated Intercept",
+     col = "slateblue")
+abline(v = beta0, col = "firebrick", lwd = 2)
+hist(estimates$slope, main = "Sampling Distribution\n of the Slope",
+     xlab = "Estimated Slope",
+     col = "slateblue")
+abline(v = beta1, col = "firebrick", lwd = 2)
+```
+
+###### The Mean, the Standard Error, the Samples, and how They're Related:
+
+For the distributions in the above section, the mean produced is the average of all the intercept or slope estimates across the 5,000 samples.
+As I said earlier, with more samples the sample distribution becomes more normal and more like the true law.
+The same applies to its produced mean estimates; these should estimate the law's intercept and slope quite closely.
+The mean intercept produced is 19.954 and the mean slope is -0.247.
+As we can see, these are near exact estimates of the true law, with the coefficients being 20 and -0.25, respectively.
+
+The standard error, or standard deviation, estimates how much the produced slopes and intercepts vary across the 5,000 samples from the mean slope and intercept.
+This is called often called the standard error in this context because it is specifically measuring how much the produced estimates err from their means.
+The standard error for the intercept is 2.767 and for the slope, it is 0.48.
+Meaning, the estimated intercepts err from the mean estimated intercept, on average, about 2.767.
+The same is said for the slopes, by 0.48.
+
+Now, we can look back at the standard errors produced from the 3 examples prior.
+They each produced standard errors for their intercepts and slopes, and each are within the standard errors produced when repeating the regression 5,000 times.
+I'll use the first sample's output to explain further.
+When a linear regression produces its standard errors, it is estimating about how much the intercepts across studies of the same nature will vary.
+So with the standard errors for the intercept being 1.154, we expect that repeated studies will have their results around ours, 20.8, give or take 1.154 friends.
+And for our slope of -0.373, we expect repeated studies will have similar slopes, give or take 0.119 friends/PDA.
+
+It is important to note now that sometimes, our samples can produce very inaccurate results.
+The third sample is a great example of this; it found its slope to be positive.
+We know that this is very wrong because we've both replicated the regression and because we've set the law.
+But, outside of a simulated environment, it's less obvious or clear.
+Thus, it's important to remember that replicating a study is important, so is finding grounding data points (data from both extremes), and remembering that we are only estimating the law.
+
+###### Manipulating the Standard Error
+
+The standard error is affected by three key things: the sample size, the value of sigma, and the range of the x-values.
+We want to minimize standard error because a smaller standard error means our data is more reliable and consistent when estimating and understanding the law.
+The first and last factors for determining the standard error go hand in hand.
+Having a larger sample size is often beneficial, but even more so is data that extends to both extremes on the x-axis.
+Data that is clustered in the center of a plot is only accurate for the center, not anything else.
+Therefore, having a decent amount of data points- at least 8, according to Brother Saunders- and having them on all sides of the spectrum on the x-axis produces reliable results, and thus, a smaller standard error.
+Our sigma is directly proportional to the standard error; thus, choosing a smaller sigma equates to a smaller standard error.
+
+We can visualize these effects like so in terms of the intercept.
+
+```{r}
+simulate_se <- function(n, x_sd, reps = 1000) {
+  results <- replicate(reps, {
+    beta0 <- 20
+    beta1 <- -0.25
+    sigma <- 1.2
+    x <- rnorm(n, mean = 5, sd = x_sd)
+    y <- beta0 + beta1 * x + rnorm(n, 0, sigma)
+    simlm <- lm(y ~ x)
+    summary(simlm)$coefficients[, "Std. Error"]
+  })
+  data.frame(intercept_se = results[1, ], slope_se = results[2, ])
+}
+small <- simulate_se(n = 20, x_sd = 1.2)
+large <- simulate_se(n = 100, x_sd = 1.2)
+simulations <- bind_rows(
+  small |> mutate(samplesize = "n = 20"),
+  large |> mutate(samplesize = "n = 100"))
+narrow <- simulate_se(n = 50, x_sd = 1)
+wide <- simulate_se(n = 50, x_sd = 10)
+spreadsim <- bind_rows(
+  narrow |> mutate(x_spread = "Narrow x-values"),
+  wide |>  mutate(x_spread = "Wide x-values"))
+
+```
+
+```{r}
+ggplot(simulations, aes(x = samplesize, y = intercept_se, fill = factor(samplesize)))+
+  geom_boxplot()+ 
+    scale_fill_manual(values = c("slateblue", "cadetblue1"))+
+  labs(title = "Sample Size's Effect on\nthe Intercept's Standard Error",
+       x = "Sample Size",
+       y = "Intercept Standard Errror")+
+  guides(fill = "none")+
+  theme_minimal()+
+  theme(plot.title = element_text(hjust = 0.5))
+
+ggplot(spreadsim, aes(x = x_spread, y = intercept_se, fill = factor(x_spread)))+
+  geom_boxplot()+
+  scale_fill_manual(values = c("slateblue", "cadetblue1"))+
+  labs(title = "Range of x-values's Effect on\nthe Intercept's Standard Error",
+       x = "Range of x-values",
+       y = "Intercept Standard Error")+
+  guides(fill = "none")+
+  theme_minimal()+
+  theme(plot.title = element_text(hjust = 0.5))
+
+```
+
+As we can see, having a much wider net of x-values, and a larger sample size, have great effects for reducing the standard error.
+
+## P-values
+
+The way a p-value is calculated is with the standard errors of the slope and intercept.
+Continuing to use the intercept as our example, let's look at the summary output for the first sample run.
+We use t-values to obtain p-values, and t-values are calculated by the estimate subtracted by the null, divided by the standard error.
+Or:
+
+$$
+ t = \frac{b_0 - \text{null hypothesis}}{s_{b_0}}
+$$
+
+```{r}
+pander(summary(samplm1))
+```
+
+So, the t-value is:
+
+$$
+t = \frac{20.8 - 0}{1.154} = 18.2
+$$
+
+With that t-value, and our degrees of freedom (observations - 2), we can run a formula in R like so:
+
+```{r}
+pt(-abs(18.02),13)*2
+```
+
+And we've now produced our p-value.
+A p-value is a probability about getting a result at least as extreme as the one observed, according to the null hypothesis.
+So with a null hypothesis of 0, the p-value is showing the probability of a sample intercept at least as far from 0 as the intercept we found in our sample, with the belief that the true law's intercept is 0.
+We determine how far "at least" is with our alpha significance level.
+
+To visualize this, we can look at Student's t Probabilities via the applet.
+While it's not clearly visible, I have shaded both tails because this is a two-tailed test.
+You can note that the t-values match the one from our summary output table, and the degrees of freedom match too.
+And, in the area, is our p-value.
+Or, the area of probability from the sample.
+
+![](images/Screenshot 2026-10-11 161513.png)
+
+## Confidence Intervals
+
+The standard errors produced are also used in determining the confidence intervals for the true law's coefficients.
+They're produced via the produced estimate +/- the margin of error.
+The margin of error is calculated with our standard error and the critical value.
+A critical value, or t-star (t\*), corresponds to the amount of standard errors you extend to for the bounds in the confidence level.
+The formula then looks like so:
+
+$$
+\text{confidence interval} = \text{estimate}\pm\text{t*}*\text{Std. Error}
+$$
+
+In R, the t\* value and confidence interval bounds are made like this, using the confidence interval of 95%:
+
+```{r}
+# Finding the critical value:
+qt(1-0.05/2,13) 
+# 0.05 / 2 is the confidence interval notation for 95%
+# 13 is our degrees of freedom
+# this all corresponds in the Student's t Probabilities applet!
+
+# Finding the confidence interval bounds:
+confint(samplm1)
+# This produces the bounds for both our intercept and slope
+
+# To do this by hand:
+20.8-(2.160369 * 1.154)
+20.8+(2.160369 * 1.154)
+# Using the Intercept as our example, we add/subtract the estimate
+# by the critical value multiplied by the standard error.
+# Magic, right??
+```

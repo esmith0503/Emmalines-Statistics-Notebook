@@ -1,0 +1,94 @@
+---
+title: "My Simple Logistic Regression"
+output: 
+  html_document:
+    theme: flatly
+    code_folding: hide
+---
+
+```{r, include=FALSE}
+library(mosaic)
+library(pander)
+library(ResourceSelection)
+library(alr4)
+library(DT)
+library(tidyverse)
+sleepGPT <- read_csv("../../Data/sleepGPT.csv") 
+```
+
+## Background
+
+For this logistic regression, I chose to turn to ChatGPT, an OpenAI model, and ask for *made up data* regarding sleep and gym attendance. This was the prompt I gave it: "please give me made up data for a simple logistic regression regarding sleep and going to the gym the next day, whereas hours of sleep is $x$ and attending the gym is $y$." The data it produced is the data used in this analysis.
+
+```{r}
+datatable(sleepGPT, options=list(lengthMenu = c(5,10)), extensions="Responsive")
+```
+
+## Logistic Model
+
+$$
+P(Y_i = 1|x_i) = \frac{e^{\beta_0+\beta_1 x_i}}{1+e^{\beta_0 + \beta_1 x_i}} = \pi_i
+$$
+For this analysis, here is the interpretation of this model:
+
+$Y_i=1$ is understood as attending the gym
+
+$Y_i=0$ is understood as not attending the gym
+
+$x_i$ is understood as the hours of sleep from the evening; this is recorded the morning after.
+
+In this model, if $\beta_1$ is zero, then hours of sleep ($x_i$) gives no insight on the probability of whether a person will go to the gym or not. Using a significance level of $\alpha=0.05$ we can test our hypotheses regarding $\beta_1$:
+
+$$
+H_0: \beta_1 = 0 \\
+  H_a: \beta_1 \neq 0
+$$
+
+### Fitting the Logistic Model
+
+From our logistic regression's data, here are the estimates produced:
+
+```{r}
+sleep.glm<-glm(Attend>0~Sleep,data=sleepGPT,family=binomial)
+summary(sleep.glm) %>% pander()
+```
+
+From the output, we can create an estimated model:
+
+$$
+P(Y_i = 1|x_i) \approx \frac{e^{-2.066+0.3941x_i}}{1+e^{-2.066+0.3941x_i}} = \hat{\pi}_i
+$$
+
+-2.066 is our $\beta_0$, or our intercept, and estimates it, and 0.3941 is our $\beta_1$, or the value of Sleep, and estimates that.
+
+Our $p$-value for this test shows a moderate insignificance, with a value of 0.1107, and thus means that we fail to reject the null hypothesis. By failing to reject the null hypothesis we conclude that hours of sleep the night before does not affect the probability of attending the gym.
+
+## The Model, Visually
+
+To better understand our data and conclusion, the following plot has been made. The plot below shows that usually, more sleep equals attending the gym. The data points are in <span style="color:royalblue;">royal blue</span> and the logistic curve is in <span style="color:#e14169;">bright magenta</span>, showing the probability as sleep increases.
+
+```{r}
+plot(Attend>0 ~ Sleep, data=sleepGPT, xlab="Hours of Sleep", ylab='Probability of Attending the Gym', pch=16, main="Gym Attendance and the Hours\n of Sleep the Night Before",col="royalblue")
+curve(exp(-2.066+0.3941*x)/(1+exp(-2.066+0.3941*x)), add=TRUE,col="#e14169")
+legend("right", bty="n", legend=c("Prior Attendence"), pch=16, col="royalblue", cex=0.7)
+```
+
+### Diagnosing the Model
+
+To determine the goodness of fit for this logistic regression, I will use the Hosmer-Lemeshow Goodness-of-Fit Test. I will be using this test because of the lack of highly repeated $x$-values. 
+
+```{r}
+hoslem.test(sleep.glm$y,sleep.glm$fitted,g=6) %>% pander()
+```
+
+Due to the $p$-value being 0.1107, we can determine that yes, a logistic regression is good for our data.
+
+## Conclusion
+
+From our $p$-value, we determined that we fail to reject the null hypothesis, with the null hypothesis being that there is no significant relationship between hours of sleep and the odds of going to the gym. 
+
+
+From this model, we know that if you had no sleep, or 0 hours, then the odds of attending the gym is a mere 0.127 ($e^{\beta_0}$), and for every hour of sleep achieved, the odds of attending the gym increases by about 48% ($e^{\beta_1}$). 
+
+For example, the consistent average amount of sleep for a healthy adult is around 8 hours. Using what we know, we can predict that the probability of attending the gym the next day is 74%. 
+

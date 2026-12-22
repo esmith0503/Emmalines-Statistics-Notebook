@@ -1,0 +1,46 @@
+---
+title: "HW - CB[1]"
+format: html
+---
+
+```{r}
+library(readr)
+library(mosaic)
+library(tidyverse)
+library(car)
+library(emmeans)
+library(readxl)
+library(ggplot2)
+library(Hmisc)
+library(pander)
+bigfoot <- read.csv("../../Data/BigfootSightingData-1.csv")
+```
+
+```{r}
+bigfoot$Terrain <- factor(bigfoot$Terrain)
+cbaov <- aov(Sightings ~ Terrain + Region, data = bigfoot, 
+             contrasts = list(Terrain = contr.sum, Region = contr.sum))
+summary(cbaov)
+dummy.coef(cbaov)
+
+par(mfrow = c(1,3))
+qqPlot(cbaov$residuals,
+       main = "Residuals - Normality CB[1]",
+       id = FALSE)
+plot(cbaov$fitted.values,
+     cbaov$residuals,
+     main = "Residuals - Constant Variance CB[1]",
+     xlab = "Fitted Values",
+     ylab = "Residuals")
+abline(h = 0, col = "red", lwd = 2)
+plot(cbaov$residuals,
+     main = "Residuals - Independence CB[1]",
+     xlab = "Index",
+     ylab = "Residuals",
+     type = "b")
+abline(h = 0, col = "red", lwd = 2)
+
+bf1 <- aov(Sightings ~ Terrain, data = bigfoot)
+summary(bf1)
+```
+

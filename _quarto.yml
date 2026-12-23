@@ -205,7 +205,7 @@ website:
         href: mynotes.html
       - text: 425 Notes
         href: 425Notes.html
-      - text: 326 Class and HW Notes
+      - text: 326 Notes
         href: ./326 Work/Merged HW/HW and CA.html
     - text: 326 Case Studies
       menu:
@@ -230,3 +230,5 @@ format:
     title-block-banner-color: '#FFFFFF'
     smooth-scroll: true
     code-fold: true
+    code-tools: true
+    include-after-body: site-interactions.html

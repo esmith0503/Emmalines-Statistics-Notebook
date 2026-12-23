@@ -1602,7 +1602,7 @@ mylm,
 ### Explanation
 
 
-<div style="padding-left:125px;">
+::::::::::::::::::::: {style="padding-left:125px;"}
 
 Linear regression has a rich mathematical theory behind it. This is because it uses a mathematical function and a random error term to describe the regression relation between a response variable $Y$ and an explanatory variable called $X$.
 
@@ -3324,7 +3324,7 @@ curve(b[1] + b[2]*x^2, add=TRUE, col="green", lwd=2)
 
 <span class="expand-caption">t test formulas, sampling distributions, confidence intervals, and F tests...</span>
 
-<div id="inference1" style="display:none;">
+:::::::::::::::::: {#inference1 style="display:none;"}
 
 When fitting the regression model given by the equation
 
@@ -3360,7 +3360,7 @@ $$t = \frac{b_0 - \overbrace{0}^\text{a number}}{s_{b_0}}$$
 
   </td><td style="text-align:center;width:50%;">
   
-<a href="https://byuimath.com/apps/normprobwitht.html" target="_blank" title="Go to t applet">
+[Open the interactive t-distribution applet](https://byuimath.com/apps/normprobwitht.html)
 
 ```{r, fig.height=3, echo=FALSE}
 par(mgp=c(1,1,0), mai=c(.5,0,0,0))
@@ -3373,8 +3373,6 @@ lines(c(-1.8,-1.8), c(0,dt(-1.8,48)+.1), col="steelblue", lwd=2)
 text(-2,dt(-1.8,48)+.1, "observed\n t-value", pos=3, cex=1)
 polygon(c(myxhi,rev(myxhi)), c(dt(myxhi,48),rep(0,length(myxhi))), col=rgb(.133,.545,.133,.2))
 ```
-
-</a>
   </td>
 </tr><tr>
   <td style="text-align:center;width:25%;">
@@ -3416,7 +3414,7 @@ In R, these values correspond to the output summary of an lm as follows.
 
 <a href="javascript:showhide('ttestexample')" style="font-size:.9em;color:skyblue;">(Show Example)</a>
 
-<div id="ttestexample" style="display:none;">
+::::::::::::::: {#ttestexample style="display:none;"}
 
 Consider the `cars` data in R. Suppose we used the regression model given by
 
@@ -3447,9 +3445,9 @@ First, here is how the "t value" is calculated for the "(Intercept)" in the summ
 $$
 t = \frac{b_0-0}{s_{b_0}} = \frac{-17.58 - 0}{6.758} = -2.601
 $$
-Second, here is a visual representation of how the P-value, the "Pr(>|t|)" as it is called in the summary table above, is calculated for this test statistic. (Click the graph to view an interactive applet showing this calculation.) Notice both ends of the t-distribution are being shaded to compute the P-value because the alternative hypothesis was $H_a: \beta_0 \neq 0$. 
+Second, here is a visual representation of how the P-value, the "Pr(>|t|)" as it is called in the summary table above, is calculated for this test statistic. (Use the link below to view an interactive applet showing this calculation.) Notice both ends of the t-distribution are being shaded to compute the P-value because the alternative hypothesis was $H_a: \beta_0 \neq 0$.
 
-<a href="https://byuimath.com/apps/normprobwitht.html?z=-2.601&df=48" target="_blank" title="Click to View in t Applet">
+[Open the interactive t-distribution applet](https://byuimath.com/apps/normprobwitht.html?z=-2.601&df=48)
 
 ```{r, fig.height=3, echo=FALSE}
 par(mgp=c(1,1,0), mai=c(.5,0,0,0))
@@ -3462,8 +3460,6 @@ lines(c(-2.601,-2.601), c(0,dt(-2.601,48)+.1), col="steelblue", lwd=2)
 text(-2.5,dt(-2.601,48)+.1, "observed\n t-value", pos=3, cex=1)
 polygon(c(myxhi,rev(myxhi)), c(dt(myxhi,48),rep(0,length(myxhi))), col=rgb(.133,.545,.133,.2))
 ```
-
-</a>
 
 To compute the P-value in R, we use the "percentile function for the t-distribution" called `pt( )`. This function requires two things, the t-value and the degrees of freedom, in our case `pt(-2.601, 48)`. Note the degrees of freedom (df) are 48 because the sample size is $n=50$ and there are two parameters ($\beta_0$ and $\beta_1$) in our regression model. 
 
@@ -3488,10 +3484,10 @@ then the P-value is calculated in R by
 
 `2*pt(-abs(2.243), 48)` = `r 2*pt(-abs(2.243), 48)`
 
-<hr>
+----
 
 
-</div>
+:::::::::::::::
 
 
 
@@ -3786,9 +3782,9 @@ and note that $SSTO = SSR + SSE$. Important to note is that $SSTO$ uses the diff
 
 </div>
 
-</div>
+::::::::::::::::::
 
-</div>
+:::::::::::::::::::::
 
 <br />
 
@@ -4142,16 +4138,11 @@ Note that the default of the `loess` function in R is to use quadratic regressio
 
 </div>
 
-</div>
-
 <br />
 
 ----
 
-
-</div>
-</div>
-
+::::::::::::::::::::::::
 
 <div style="padding-left:125px;">
 **Examples:** [bodyweight](./Analyses/Linear Regression/Examples/BodyWeightSLR.html), [cars](./Analyses/Linear Regression/Examples/carsSLR.html) 
@@ -4162,9 +4153,6 @@ Note that the default of the `loess` function in R is to use quadratic regressio
 
 
 ----
-
-
-::::::::::::::::::::::::
 
 ## Multiple Linear Regression
 

@@ -177,6 +177,8 @@ kruskal.test(list(feed1$weight, feed2$weight, feed3$weight, feed4$weight, feed5$
 
 </div>
 
+</div>
+
 ----
 
 </div>

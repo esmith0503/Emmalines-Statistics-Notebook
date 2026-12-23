@@ -1,0 +1,10 @@
+<script>
+// Bootstrap handles these controls; suppress the anchor's page-navigation default.
+document.addEventListener('click', function (event) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+  if (target && target.closest('.navbar a.dropdown-toggle, .panel-tabset a[data-bs-toggle="tab"]')) {
+    event.preventDefault();
+  }
+}, true);
+</script>

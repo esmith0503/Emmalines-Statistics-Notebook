@@ -23,17 +23,11 @@ Association testing for two qualitative variables with at least two levels to ea
 
 ### Chi-squared Test of Independence
 
-::::::::::::::::::::: {.panel-tabset}
-
-
-<table>
-<tr>
-<td style="vertical-align:top;width:20%;">
 <div style="float:left;width:125px;" align=center>
 <img src="./Images/QualYQualX.png" width=58px;>
 </div>
-</td>
-<td style="vertical-align:top;width:80%;">
+
+::::::::::::::::::::: {.panel-tabset}
 
 #### Overview
 
@@ -226,19 +220,19 @@ x)
   <span class="tooltiprout">
     data:  x
       <span class="tooltiprouttext">The data you are using for the Chi-Squared test. `x` is either a table or matrix that you created.</span>
-</td><td>
+</span></td><td>
   <span class="tooltiprout">
     X-squared = 9.2956,
       <span class="tooltiprouttext">The test statistic of the test follows a chi-squared distribution with the given degrees of freedom. See the end of the "Making Inference" page of the book to learn more about the Chi-squared Parametric Distribution.</span>
-</td><td>
+</span></td><td>
   <span class="tooltiprout">
     &nbsp;df = 3,
       <span class="tooltiprouttext">The degrees of freedom of the test. It is found by (number of rows - 1)x(number of columns - 1)</span>
-</td><td>
+</span></td><td>
   <span class="tooltiprout">
     &nbsp;p-value = 0.02561
       <span class="tooltiprouttext">The p-value of the test is found by computing the probability of being more extreme than given test statistic. In R, you can compute this yourself using the code pchisq(9.2956, 3, lower.tail=FALSE).</span>
-</td>
+</span></td>
 </tr>
 </table>
 
@@ -268,7 +262,7 @@ expected
   <span class="tooltiprout">
     Pigs
       <span class="tooltiprouttext">EXPLANATION.</span>
-</td><td align="right">
+</span></td><td align="right">
   <span class="tooltiprout">
     &nbsp; Cats
       <span class="tooltiprouttext">EXPLANATION.</span>
@@ -283,7 +277,7 @@ expected
     &nbsp; Roosters
       <span class="tooltiprouttext">EXPLANATION.</span>
   </span>
-</td><tr>
+</td></tr><tr>
 <td align="left">
   <span class="tooltiprout">
     Farm 1
@@ -309,7 +303,6 @@ expected
     2.520548
       <span class="tooltiprouttext">EXPLANATION.</span>
   </span>
-</td>
 </td>
 </tr><tr>
 <td align="left">
@@ -337,7 +330,6 @@ expected
     1.479452
       <span class="tooltiprouttext">EXPLANATION.</span>
   </span>
-</td>
 </td>
 </tr>
 </table>
@@ -372,7 +364,7 @@ residuals
   <span class="tooltiprout">
     Pigs
       <span class="tooltiprouttext">EXPLANATION.</span>
-</td><td align="right">
+</span></td><td align="right">
   <span class="tooltiprout">
     &nbsp; Cats
       <span class="tooltiprouttext">EXPLANATION.</span>
@@ -387,7 +379,7 @@ residuals
     &nbsp; Roosters
       <span class="tooltiprouttext">EXPLANATION.</span>
   </span>
-</td><tr>
+</td></tr><tr>
 <td align="left">
   <span class="tooltiprout">
     Farm 1
@@ -413,7 +405,6 @@ residuals
     0.3019936
       <span class="tooltiprouttext">EXPLANATION.</span>
   </span>
-</td>
 </td>
 </tr><tr>
 <td align="left">
@@ -441,7 +432,6 @@ residuals
     -0.3941801
       <span class="tooltiprouttext">EXPLANATION.</span>
   </span>
-</td>
 </td>
 </tr>
 </table>
@@ -596,11 +586,6 @@ knitr::kable(tmp$residuals)
 
 :::::::::::::::::::::
 
-
-</td>
-</tr>
-</table>
-
 <div style="padding-left:125px;">
 **Examples**: [movies](./Analyses/Chi Squared Tests/Examples/movies.html) | [StudentRatings](./Analyses/Chi Squared Tests/Examples/Math325StudentRatings.html) | [HairEyeColor](./Analyses/Chi Squared Tests/Examples/HairEyeColorChiSquaredTest.html)
 </div>
@@ -613,17 +598,11 @@ knitr::kable(tmp$residuals)
 
 ### Nonparametric Chi-squared Test
 
-::::::::::::::::::::: {.panel-tabset}
-
-
-<table>
-<tr>
-<td style="vertical-align:top;width:20%;">
 <div style="float:left;width:125px;" align=center>
 <img src="./Images/QualYQualX.png" width=58px;>
 </div>
-</td>
-<td style="vertical-align:top;width:80%;">
+
+::::::::::::::::::::: {.panel-tabset}
 
 #### Overview
 
@@ -670,19 +649,19 @@ Pearson's Chi-squared test with simulated p-value (based on 2000 replicates)
   <span class="tooltiprout">
     data:  x
       <span class="tooltiprouttext">The data you are using for the Chi-Squared test. `x` is either a table or matrix that you created.</span>
-</td><td>
+</span></td><td>
   <span class="tooltiprout">
     X-squared = 9.2956,
       <span class="tooltiprouttext">EXPLANATION.</span>
-</td><td>
+</span></td><td>
   <span class="tooltiprout">
     &nbsp;df = NA,
       <span class="tooltiprouttext">EXPLANATION.</span>
-</td><td>
+</span></td><td>
   <span class="tooltiprout">
     &nbsp;p-value = 0.02799
       <span class="tooltiprouttext">EXPLANATION.</span>
-</td>
+</span></td>
 </tr>
 </table>
 
@@ -809,11 +788,6 @@ The interpretation of the Nonparametric Chi-squared Test is exactly the same as 
 
 
 :::::::::::::::::::::
-
-
-</td>
-</tr>
-</table>
 
 <div style="padding-left:125px;">
 **Examples**: Cowlick (the original example file is unavailable) 

@@ -116,8 +116,9 @@ website:
   title: Statistics Notebook
   navbar:
     title: Statistics Notebook
+    collapse-below: xl
     left:
-    - text: R Help
+    - text: The Basics
       menu:
       - text: R Commands
         href: RCommands.html
@@ -127,10 +128,7 @@ website:
         href: RCheatSheetsAndNotes.html
       - text: Data Sources
         href: DataSources.html
-      - text: Random Class/HW Notes
-        href: mynotes.html
-    - text: Describing Data
-      menu:
+      - text: '---'
       - text: Graphical Summaries
         href: GraphicalSummaries.html
       - text: Numerical Summaries
@@ -201,13 +199,16 @@ website:
         href: ./Analyses/425 Analyses/ConsultingProject.html
     - text: Coursework
       menu:
+      - text: Random Class/HW Notes
+        href: mynotes.html
       - text: 325 Notes
         href: mynotes.html
       - text: 425 Notes
         href: 425Notes.html
       - text: 326 Class and HW Notes
         href: ./326 Work/Merged HW/HW and CA.html
-      - text: '---'
+    - text: 326 Case Studies
+      menu:
       - text: BF[1]
         href: 326 Work/Case Studies/case-study-1-bf1.html
       - text: BF[2]

@@ -20,7 +20,10 @@ The nonparametric equivalent to one-way [ANOVA](ANOVA.html).
 
 ----
 
-### Kruskal-Wallis Rank Sum Test {.panel-tabset}
+### Kruskal-Wallis Rank Sum Test
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:125px;" align=center>
 <img src="./Images/QuantYQualXg3plus.png" width=58px;>
@@ -293,7 +296,9 @@ In the bottle-cap data, $p = 0.059$, which represents the probability of $H$ bei
 </div>
 
 
-### 
+
+:::::::::::::::::::::
+
 
 <div style="padding-left:125px;">
 **Examples:** [wages](./Analyses/Kruskal-Wallis Test/Examples/wagesKruskal.html), [pigweights](./Analyses/Kruskal-Wallis Test/Examples/pigweightsKruskal.html)

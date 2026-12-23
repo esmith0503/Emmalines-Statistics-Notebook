@@ -25,7 +25,9 @@ This data is pulled from ChatGPT, so none of this is actually relevant and there
 
 You can find the individual data under the "Data" tab below!
 
-## {.panel-tabset}
+
+:::::::::::::::::::::::: {.panel-tabset}
+
 
 ### Hide
 
@@ -35,6 +37,9 @@ You can find the individual data under the "Data" tab below!
 datatable(GPTDATA)
 ```
 
+
+
+::::::::::::::::::::::::
 
 ## Analysis
 

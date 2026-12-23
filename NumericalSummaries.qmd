@@ -21,7 +21,10 @@ There are many ways to numerically summarize data. The fundamental idea is to de
 
 ----
 
-### Mean {.panel-tabset}
+### Mean
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:150px;">
 $$
@@ -325,7 +328,13 @@ points(8,.92, pch=2, cex=2)
 ----
 
 
-### Median {.panel-tabset}
+
+:::::::::::::::::::::
+
+### Median
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:150px;">
 $$
@@ -593,7 +602,13 @@ lines(c(6.5,6.5),c(.9,1.1), col='skyblue')
 ----
 
 
-### Mode {.panel-tabset}
+
+:::::::::::::::::::::
+
+### Mode
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:150px;">
 <center>
@@ -748,7 +763,13 @@ airquality %>%
 ----
 
 
-### Minimum {.panel-tabset}
+
+:::::::::::::::::::::
+
+### Minimum
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:150px;">
 $$
@@ -904,7 +925,13 @@ airquality %>%
 
 ----
 
-### Maximum {.panel-tabset}
+
+:::::::::::::::::::::
+
+### Maximum
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:150px;">
 $$
@@ -1059,7 +1086,13 @@ airquality %>%
 ----
 
 
-### Quartiles (five-number summary) {.panel-tabset}
+
+:::::::::::::::::::::
+
+### Quartiles (five-number summary)
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:150px;">
 <center>
@@ -1229,7 +1262,13 @@ airquality %>%
 
 ----
 
-### Standard Deviation {.panel-tabset}
+
+:::::::::::::::::::::
+
+### Standard Deviation
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:150px;">
 $s = \sqrt{\frac{\sum_{i=1}^n(x_i-\bar{x})^2}{n-1}}$
@@ -1513,7 +1552,13 @@ text(13,1.2, "s = 6.964", col='firebrick')
 
 
 
-### Variance {.panel-tabset}
+
+:::::::::::::::::::::
+
+### Variance
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:175px;">
 $$s^2 = \frac{\sum_{i=1}^n(x_i-\bar{x})^2}{n-1}$$
@@ -1657,7 +1702,13 @@ May (5), June (6), July (7), August (8), and September (9), respectively.
 
 
 
-### Range {.panel-tabset}
+
+:::::::::::::::::::::
+
+### Range
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:150px;">
 $$x_{(n)}-x_{(1)}$$
@@ -1836,7 +1887,13 @@ May (5), June (6), July (7), August (8), and September (9), respectively.
 ----
 
 
-### Percentile (Quantile) {.panel-tabset}
+
+:::::::::::::::::::::
+
+### Percentile (Quantile)
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:150px;">
 <center>$\leftarrow$**To the Left**</center>
@@ -1907,7 +1964,13 @@ The 80th percentile for `Temp` is shown in the output above.
 
 ----
 
-### Proportion {.panel-tabset}
+
+:::::::::::::::::::::
+
+### Proportion
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:150px;">
 $$\hat{p}=\frac{x}{n}$$
@@ -1928,7 +1991,13 @@ The percent of observations in the data that satisfy some requirement. Obtained 
 
 
 
-### Correlation {.panel-tabset}
+
+:::::::::::::::::::::
+
+### Correlation
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:175px;">
 $r = \frac{\textstyle\sum\left(\frac{x-\bar{x}}{s_x}\right)\left(\frac{y-\bar{y}}{s_y}\right)}{n-1}$
@@ -2089,3 +2158,6 @@ Note that R calculated the correlation of `Temp` and `Wind` for each `Month` fro
 <footer></footer>
 
 
+
+
+:::::::::::::::::::::

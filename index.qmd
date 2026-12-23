@@ -19,7 +19,10 @@ Welcome to Emmaline's Statistical Notebook!
   <span class="tooltipimagetext">Y is a single quantitative variable of interest. This would be like "heights" of BYU-Idaho students.</span>
 </div>
 
-## One Quantitative Response Variable Y {.panel-tabset}
+## One Quantitative Response Variable Y
+
+:::::::::::::::::::::::: {.panel-tabset}
+
 
 ### Graphics
 <div style="padding-left:125px;color:lightgray;">
@@ -80,7 +83,9 @@ Add your own notes about appropriate inferential procedures for this type of dat
 
 
 
-#
+
+::::::::::::::::::::::::
+
 <div style="clear:both;"></div>
 
 ----
@@ -90,7 +95,10 @@ Add your own notes about appropriate inferential procedures for this type of dat
   <span class="tooltipimagetext">Y is a single quantitative variable of interest. This would be like "heights" of BYU-Idaho students. X is a qualitative (categorical) variable of interest like "gender" that has just two groups "A" and "B". So this logo represents situtations where we would want to compare heights of male (group A) and female (group B) students.</span>
 </div>
 
-## Quantitative Y | Categorical X (2 Groups) {.panel-tabset}
+## Quantitative Y | Categorical X (2 Groups)
+
+:::::::::::::::::::::::: {.panel-tabset}
+
 
 ### Graphics
 <div style="padding-left:125px;color:lightgray;">
@@ -145,7 +153,9 @@ Add your own notes about appropriate inferential procedures for this type of dat
 
 
 
-##
+
+::::::::::::::::::::::::
+
 <div style="clear:both;"></div>
 
 ----
@@ -155,7 +165,10 @@ Add your own notes about appropriate inferential procedures for this type of dat
   <span class="tooltipimagetext">Y is a single quantitative variable of interest, like "heights" of BYU-Idaho students. X is a categorical (qualitative) variable like which Math 221 you took, 221A, 221B, or 221C. In other words, X has three or more groups. So "Classrank" could be X, with groups "Freshman", "Sophomore", "Junior", and "Senior".</span>
 </div>
 
-## Quantitative Y | Categorical X (3+ Groups) {.panel-tabset}
+## Quantitative Y | Categorical X (3+ Groups)
+
+:::::::::::::::::::::::: {.panel-tabset}
+
 
 ### Graphics
 <div style="padding-left:125px;color:lightgray;">
@@ -199,7 +212,9 @@ Add your own notes about appropriate inferential procedures for this type of dat
 <!--- End of Add content area.  ------------------>
 </div>
 
-#
+
+::::::::::::::::::::::::
+
 <div style="clear:both;"></div>
 
 ----
@@ -212,7 +227,10 @@ Add your own notes about appropriate inferential procedures for this type of dat
   <span class="tooltipimagetext">Y is a single quantitative variable of interest, like "heights" of BYU-Idaho students. X1 is a categorical (qualitative) variable like gender, with levels "boy" and "girl." X2 is another categorical (qualitative) variable like "Classrank" with levels "Freshman", "Sophomore", and "Junior". Of course, both X1 and X2 can have as many levels as you want to work with, but must have at least two levels each.</span>
 </div>
 
-## Quantitative Y | Multiple Categorical X {.panel-tabset}
+## Quantitative Y | Multiple Categorical X
+
+:::::::::::::::::::::::: {.panel-tabset}
+
 
 ### Graphics
 <div style="padding-left:125px;color:lightgray;">
@@ -255,7 +273,9 @@ Add your own notes about appropriate inferential procedures for this type of dat
 <!--- End of Add content area.  ------------------>
 </div>
 
-#
+
+::::::::::::::::::::::::
+
 <div style="clear:both;"></div>
 
 ----
@@ -266,7 +286,10 @@ Add your own notes about appropriate inferential procedures for this type of dat
   <span class="tooltipimagetext">Y is a single quantitative variable of interest, like "height". X is another single quantitative variable of interest, like "shoe-size". This would imply we are using "shoe-size" (X) to explain "height" (Y).</span>
 </div>
 
-## Quantitative Y | Quantitative X {.panel-tabset}
+## Quantitative Y | Quantitative X
+
+:::::::::::::::::::::::: {.panel-tabset}
+
 
 ### Graphics
 <div style="padding-left:125px;color:lightgray;">
@@ -303,7 +326,9 @@ Add your own notes about appropriate inferential procedures for this type of dat
 <!--- End of Add content area.  ------------------>
 </div>
 
-#
+
+::::::::::::::::::::::::
+
 <div style="clear:both;"></div>
 
 ----
@@ -313,7 +338,10 @@ Add your own notes about appropriate inferential procedures for this type of dat
   <span class="tooltipimagetext">Y is a single quantitative variable of interest, like height. While we could use an X1 of "shoe-size" to explain height, we might also want to use a second x-variable, X2, like "gender" to help explain height. Further x-variables could also be used.</span>
 </div>
 
-## Quantitative Y | Multiple X {.panel-tabset}
+## Quantitative Y | Multiple X
+
+:::::::::::::::::::::::: {.panel-tabset}
+
 
 ### Graphics
 <div style="padding-left:125px;color:lightgray;">
@@ -350,7 +378,9 @@ Add your own notes about appropriate inferential procedures for this type of dat
 <!--- End of Add content area.  ------------------>
 </div>
 
-#
+
+::::::::::::::::::::::::
+
 <div style="clear:both;"></div>
 
 ----
@@ -360,7 +390,10 @@ Add your own notes about appropriate inferential procedures for this type of dat
   <span class="tooltipimagetext">Y is a single categorical (qualitative) variable of interest where 1 (success) or 0 (failure) are the only possible values for Y. This would be like "getting an A in Math 325" where 1 means you got an A and 0 means you didn't. We might use an explanatory variable X of "height" to see if taller students are more likely to get an A in Math 325 than shorter students. (They aren't, if you were wondering.)</span>
 </div>
 
-## Binomial Y | Quantitative X {.panel-tabset}
+## Binomial Y | Quantitative X
+
+:::::::::::::::::::::::: {.panel-tabset}
+
 
 ### Graphics
 <div style="padding-left:125px;color:lightgray;">
@@ -395,7 +428,9 @@ Add your own notes about appropriate inferential procedures for this type of dat
 <!--- End of Add content area.  ------------------>
 </div>
 
-#
+
+::::::::::::::::::::::::
+
 <div style="clear:both;"></div>
 
 ----
@@ -405,7 +440,10 @@ Add your own notes about appropriate inferential procedures for this type of dat
   <span class="tooltipimagetext">Y is a single categorical (qualitative) variable of interest where 1 (success) or 0 (failure) are the only possible values for Y. This would be like "getting an A in Math 325" where 1 means you got an A and 0 means you didn't. We might use an explanatory variable X1 of "height" and a second explanatory variable X2 of "gender" to try to predict whether or not a student will get an A in Math 325.</span>
 </div>
 
-## Binomial Y | Multiple X {.panel-tabset}
+## Binomial Y | Multiple X
+
+:::::::::::::::::::::::: {.panel-tabset}
+
 
 ### Graphics
 <div style="padding-left:125px;color:lightgray;">
@@ -440,7 +478,9 @@ Add your own notes about appropriate inferential procedures for this type of dat
 <!--- End of Add content area.  ------------------>
 </div>
 
-#
+
+::::::::::::::::::::::::
+
 <div style="clear:both;"></div>
 
 ----
@@ -450,7 +490,10 @@ Add your own notes about appropriate inferential procedures for this type of dat
   <span class="tooltipimagetext">Y is a single categorical variable of interest, like gender. X is another categorical variable of interest, like "hair color". This type of data would help us understand if men or women are more likely to have certain hair colors than the other gender.</span>
 </div>
 
-## Categorical Y | Categorical X {.panel-tabset}
+## Categorical Y | Categorical X
+
+:::::::::::::::::::::::: {.panel-tabset}
+
 
 ### Graphics
 <div style="padding-left:125px;color:lightgray;">
@@ -484,7 +527,9 @@ Add your own notes about appropriate inferential procedures for this type of dat
 <!--- End of Add content area.  ------------------>
 </div>
 
-#
+
+::::::::::::::::::::::::
+
 <div style="clear:both;"></div>
 
 ----

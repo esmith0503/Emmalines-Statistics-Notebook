@@ -1,7 +1,5 @@
 ---
 title: "Linear Regression"
-header-includes: 
-  - \usepackage{amsmath}
 ---
 
 <script type="text/javascript">
@@ -41,7 +39,10 @@ Determine which explanatory variables have a significant effect on the mean of t
 
 <hr>
 
-## Simple Linear Regression {.panel-tabset}
+## Simple Linear Regression
+
+:::::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:125px;" align=center>
 <img src="./Images/QuantYQuantX.png" width=58px;>
@@ -49,7 +50,7 @@ Determine which explanatory variables have a significant effect on the mean of t
 
 Simple linear regression is a good analysis technique when the data consists of a single quantitative response variable $Y$ and a single quantitative explanatory variable $X$. 
 
-### Overview {.panel-tabset}
+### Overview
 
 <div style="padding-left:125px;">
 
@@ -4162,7 +4163,13 @@ Note that the default of the `loess` function in R is to use quadratic regressio
 
 ----
 
-## Multiple Linear Regression {.panel-tabset}
+
+::::::::::::::::::::::::
+
+## Multiple Linear Regression
+
+:::::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:125px;" align=center>
 <img src="./Images/QuantYMultX.png" width=108px;>
@@ -5740,7 +5747,10 @@ The AIC was formulated by [Hirotugu Akaike in 1971](https://www.ism.ac.jp/editse
 
 Model selection is an exploratory analysis tool that is useful for proposing possible regression models for a given response variable $Y$. They should always be followed up by confirmatory analysis that tests the theories proposed by the selected model. However, when confirmatory studies are not possible, model validation is a meaningful tool that can be used to attempt to confirm the utility of a model.
 
-##### Pairs Plots {.panel-tabset}
+##### Pairs Plots
+
+::::::::::::::: {.panel-tabset}
+
 
 A useful visualization tool for model selection is the "pairs plot." This plot shows all possible 2D scatterplots that can be created from a given dataset. 
 
@@ -5764,7 +5774,9 @@ pairs(mtcars, panel=panel.smooth)
 ![](./Images/pairsPlotGuidance.png)
 
 
-#####
+
+:::::::::::::::
+
 
 Notice that...
 
@@ -5773,7 +5785,10 @@ Notice that...
 * the LOWESS curves have been added to each plot to visualize the type of regression model that would best fit each plot.
 
 
-##### Selecting a Model {.panel-tabset}
+##### Selecting a Model
+
+::::::::::::::: {.panel-tabset}
+
 
 Suppose now that we are trying to come up with a good regression model for predicting the gas mileage of a car, $Y=$`mpg`. 
 
@@ -5798,7 +5813,9 @@ pairs(mtcars, panel=panel.smooth)
 
 ![](./Images/pairsPossibleX.png)
 
-#####
+
+:::::::::::::::
+
 
 Also worth noting is that the relationship of `mpg` with each of `disp`, `hp`, and `wt` are all similar, they each look to be an exponential decay type of model. This tells us that we had better check to see if `disp`, `hp`, and `wt` are related to each other. If they are, then we should only use one of them in the regression model as the other two likely wouldn't give any new information about `mpg`.
 
@@ -6405,7 +6422,9 @@ However, any subset of coefficients could be tested in a similar way using a cus
 </div>
 
 
-##
+
+::::::::::::::::::::::::
+
 
 <div style="padding-left:125px;">
 **Examples:** [Civic Vs Corolla](./Analyses/Linear Regression/Examples/CivicVsCorollaMLR.html) [cadillacs](./Analyses/Linear Regression/Examples/cadillacsMLR.html) 

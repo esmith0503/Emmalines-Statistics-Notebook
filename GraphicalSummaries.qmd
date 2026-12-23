@@ -38,7 +38,10 @@ There are many ways to display data. The fundamental idea is that the graphical 
 
 ----
 
-### Histograms {.panel-tabset}
+### Histograms
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:125px;">
 ```{r, fig.height=1, fig.width=1, echo=FALSE}
@@ -748,7 +751,13 @@ Notice in the bins above that the left edge of the bin is on the year the data c
  
 ----
 
-### Boxplots {.panel-tabset}
+
+:::::::::::::::::::::
+
+### Boxplots
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:125px;">
 ```{r, fig.height=1, fig.width=1, echo=FALSE}
@@ -1447,7 +1456,13 @@ Understanding how a boxplot is created is the best way to understand what the bo
 ----
 
 
-### Dot Plots {.panel-tabset}
+
+:::::::::::::::::::::
+
+### Dot Plots
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:125px;">
 ```{r, fig.height=1, fig.width=1, echo=FALSE}
@@ -1908,7 +1923,13 @@ ggplot(airquality, aes(y = Temp, x = factor(Month))) +
 ----
 
 
-### Scatterplots {.panel-tabset}
+
+:::::::::::::::::::::
+
+### Scatterplots
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:125px;">
 ```{r, fig.height=1, fig.width=1, echo=FALSE}
@@ -2328,7 +2349,13 @@ plot_ly(KidsFeet,
 
 
 
-### Bar Charts {.panel-tabset}
+
+:::::::::::::::::::::
+
+### Bar Charts
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:125px;">
 ```{r, fig.height=1, fig.width=1, echo=FALSE}
@@ -2942,7 +2969,13 @@ ggplot(mtcars, aes(x = factor(cyl), fill = factor(am))) +
 
 
 
-### Custom Plots {.panel-tabset}
+
+:::::::::::::::::::::
+
+### Custom Plots
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:125px;">
 ```{r, fig.height=1, fig.width=1, echo=FALSE}
@@ -2989,3 +3022,6 @@ lines(density(CO2$uptake[CO2$Type=="Mississippi"]),
 
 
 
+
+
+:::::::::::::::::::::

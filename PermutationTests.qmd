@@ -19,7 +19,9 @@ A nonparametric approach to computing the p-value for any test statistic in just
 
 ----
 
-### {.tabset .tabset-pills .tabset-fade}
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 
 #### Overview
@@ -433,3 +435,5 @@ sum(permutedTestStats >= observedTestStat)/N
 ----
 
 <footer></footer>
+
+:::::::::::::::::::::

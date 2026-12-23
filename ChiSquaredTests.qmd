@@ -21,7 +21,10 @@ Association testing for two qualitative variables with at least two levels to ea
 
 ----
 
-### Chi-squared Test of Independence {.tabset .tabset-pills .tabset-fade}
+### Chi-squared Test of Independence
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <table>
 <tr>
@@ -590,7 +593,9 @@ knitr::kable(tmp$residuals)
 
 ----
 
-###
+
+:::::::::::::::::::::
+
 
 </td>
 </tr>
@@ -606,7 +611,10 @@ knitr::kable(tmp$residuals)
 
 
 
-### Nonparametric Chi-squared Test {.tabset .tabset-pills .tabset-fade}
+### Nonparametric Chi-squared Test
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <table>
 <tr>
@@ -799,7 +807,9 @@ The interpretation of the Nonparametric Chi-squared Test is exactly the same as 
 
 ----
 
-###
+
+:::::::::::::::::::::
+
 
 </td>
 </tr>

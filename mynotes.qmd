@@ -17,7 +17,10 @@ gss2021 <- read_sas("./Data/gss2021.sas7bdat",
 HSS <- read_csv("./Data/HighSchoolSeniors.csv",show_col_types=FALSE)
 ```
 
-# Notes and Homework {.panel-tabset}
+# Notes and Homework
+
+::::::::::::::::::::::::::: {.panel-tabset}
+
 
 ## Simple Logistic Regression 
 
@@ -623,3 +626,6 @@ exp(0.251)
 ## Q25:
 t.test(len~supp,data=ToothGrowth)
 ```
+
+
+:::::::::::::::::::::::::::

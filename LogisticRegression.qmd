@@ -1,7 +1,5 @@
 ---
 title: "Logistic Regression"
-header-includes: 
-  - \usepackage{amsmath}
 ---
 
 <script type="text/javascript">
@@ -42,7 +40,10 @@ Regression for a qualitative binary response variable $(Y_i = 0$ or $1)$. The ex
 
 ----
 
-## Simple Logistic Regression Model {.tabset .tabset-pills .tabset-fade}
+## Simple Logistic Regression Model
+
+:::::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:125px;" align=center>
 <img src="./Images/BinomYQuantX.png" width=58px;>
@@ -792,14 +793,19 @@ One of the great uses of Logistic Regression is that it provides an estimate of 
 
 
 
-###
+
+::::::::::::::::::::::::
+
 
 
 
 ----
 
 
-## Multiple Logistic Regression Model {.tabset .tabset-pills .tabset-fade}
+## Multiple Logistic Regression Model
+
+:::::::::::::::::::::::: {.panel-tabset}
+
 
 
 <div style="float:left;width:125px;" align=center>
@@ -2622,7 +2628,9 @@ The idea behind prediction in multiple logistic regression is the same as in sim
 
 </div>
 
-### 
+
+::::::::::::::::::::::::
+
 
 
 

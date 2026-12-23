@@ -19,7 +19,7 @@ peace<-read.csv("./Data/PEACE101.csv")
 
 # Overall Analysis
 
-## Introduction {.panel-tabset}
+## Introduction
 
 PEACE101: Conflict and Peace is the introductory course to the Conflict and Peace Transformation minor and clusters. In previous semesters, this course has only been offered as an on-campus and in-person class, but has recently been adapted for online Pathways and BYU-Idaho students. 
 
@@ -68,7 +68,10 @@ peace3<-peace %>% # peace3 is the 54.66% first half
   )
 ```
 
-## Extra Numbers and Graphs {.panel-tabset}
+## Extra Numbers and Graphs
+
+:::::::::::::::::::::::: {.panel-tabset}
+
 
 ### Summary
 
@@ -178,3 +181,6 @@ legend("right", bty = "n",
 
 ```
 
+
+
+::::::::::::::::::::::::

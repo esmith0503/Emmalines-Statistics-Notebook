@@ -7,7 +7,7 @@ format:
 ---
 
 # Homework and Class Activities 
-:::::::::::: panel-tabset
+:::::::::::::::: panel-tabset
 
 ## Homework
 :::::::::::: panel-tabset
@@ -653,4 +653,4 @@ diagnose(vollm1)
 ::::::::::::
 
 
-:::::::::::: 
+::::::::::::::::

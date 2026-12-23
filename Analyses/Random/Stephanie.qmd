@@ -51,7 +51,10 @@ Stephanie[^1] is a student that will be starting school at BYU-Idaho next semest
 
 Write your response to Stephanie below. Use the "Rent" dataset, good statistical analysis, and clear writing to make some well supported suggestions to her about apartments that meet her stated criterions. You are free to use other criterion that you think she might find more meaningful as well.
 
-## Response {.panel-tabset}
+## Response
+
+:::::::::::::::::::::::: {.panel-tabset}
+
 
 Dear Stephanie,
 
@@ -76,7 +79,13 @@ datatable(Rent3, options=list(lengthMenu = c(5,10,30)), extensions="Responsive")
 ```
 
 
-## Helpful Visual {.panel-tabset}
+
+::::::::::::::::::::::::
+
+## Helpful Visual
+
+:::::::::::::::::::::::: {.panel-tabset}
+
 
 Here’s a scatterplot I created for you! To find the actual prices and distance, hover your mouse over the circles! The *larger and lighter* the circle, the *more residents* at that complex! Hover over the dots on the graph to get the exact price and distance per complex. These are my selected housing options based off your criteria, but I also included their distance in walking minutes! Something lots of new students don’t think about is how far their walk to classes will be, so I got you covered! This is their distances to the Manwaring Center, or the MC.
 
@@ -99,6 +108,9 @@ plot_ly(Rent3) %>%
 
 
 The data shows that the cheapest option is The Pines, at 224.75 a month, or 900 a semester, and the complex with the most residents is Royal Crest, with a maximum of 342 residents. The closest option to the MC is Royal Crest.
+
+
+::::::::::::::::::::::::
 
 ## Tables
 

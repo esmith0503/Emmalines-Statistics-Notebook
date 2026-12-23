@@ -6,7 +6,9 @@ Think of an `R Markdown File`, or `Rmd` for short, as a command center. You writ
 
 # Overview
 
-## {.tabset .tabset-pills .tabset-fade}
+
+:::::::::::::::::::::::: {.panel-tabset}
+
 
 ### Click Here to Learn More
 
@@ -16,7 +18,9 @@ Carefully read through all parts of this image to learn...
 
 ### Close
 
-##
+
+::::::::::::::::::::::::
+
 
 ----
 

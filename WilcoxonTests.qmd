@@ -22,7 +22,10 @@ Wilcoxon tests allow for the testing of hypotheses about the value of the the *m
 ----
 
 
-### Wilcoxon Signed-Rank Test {.panel-tabset}
+### Wilcoxon Signed-Rank Test
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:125px;" align=center>
 <img src="./Images/QuantY.png" width=35px;>
@@ -628,7 +631,13 @@ Notice that when the sample size is large the distribution of the test statistic
 
 
 
-### Wilcoxon Rank Sum (Mann-Whitney) Test {.panel-tabset} 
+
+:::::::::::::::::::::
+
+### Wilcoxon Rank Sum (Mann-Whitney) Test
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:125px;" align=center>
 <img src="./Images/QuantYQualXg2.png" width=58px;>
@@ -1081,3 +1090,6 @@ Notice that when the sample size is large the distribution of the test statistic
 
 
 <footer></footer>
+
+
+:::::::::::::::::::::

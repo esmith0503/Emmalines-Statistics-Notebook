@@ -1,7 +1,5 @@
 ---
 title: "Analysis Of Variance (ANOVA)"
-header-includes: 
-  - \usepackage{amsmath}
 ---
 
 <script type="text/javascript">
@@ -35,7 +33,10 @@ An ANOVA is for testing the equality of several means simultaneously. A single *
 ----
 
 
-### One-way ANOVA {.panel-tabset}
+### One-way ANOVA
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:125px;" align=center>
 <img src="./Images/QuantYQualXg3plus.png" width=58px;>
@@ -630,7 +631,9 @@ plot(tmp, which=1:2, pch=16)
 </div>
 
 
-### 
+
+:::::::::::::::::::::
+
 
 <div style="padding-left:125px;">
 
@@ -640,7 +643,10 @@ plot(tmp, which=1:2, pch=16)
 
 ----
 
-### Two-way ANOVA {.panel-tabset}
+### Two-way ANOVA
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:125px;" align=center>
 <img src="./Images/QuantYMultQualX.png" width=80px;>
@@ -903,7 +909,9 @@ This model could be expanded to include any number of new terms in the model. Th
 
 </div>
 
-###
+
+:::::::::::::::::::::
+
 
 <div style="padding-left:125px;">
 
@@ -912,7 +920,10 @@ This model could be expanded to include any number of new terms in the model. Th
 
 ----
 
-### Block Design {.panel-tabset}
+### Block Design
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:125px;" align=center>
 <img src="./Images/QuantYQualXg3plus.png" width=58px;>
@@ -964,7 +975,9 @@ Only one block and one factor is required. Multiple blocks and multiple factors 
 </div>
 
 
-###
+
+:::::::::::::::::::::
+
 
 <div style="padding-left:125px;">
 **Examples**: [ChickWeight](./Analyses/ANOVA/Examples/ChickWeightANOVABlock.html)

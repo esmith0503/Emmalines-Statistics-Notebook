@@ -36,7 +36,9 @@ The question I will attempt to answer is *"What is the best way to recall words?
 
 For this analysis, we will use an	$\alpha$ of 0.05.
 
-## {.panel-tabset}
+
+:::::::::::::::::::::::: {.panel-tabset}
+
 
 ### Hide
 
@@ -58,9 +60,14 @@ The `Meshed` group also used the same 40 words during each trial. However, words
 
 The data records the number of correctly recalled words (out of the 40 possible) from the fourth trial. Results were obtained for 30 students, 10 in each of the three treatment groups: `SFR`, `Before`, and `Meshed`. 
 
+
+::::::::::::::::::::::::
+
 ## Analysis
 
-## {.panel-tabset}
+
+:::::::::::::::::::::::: {.panel-tabset}
+
 
 ### Before
 
@@ -123,6 +130,9 @@ t_test_table %>%
 ```
 
 Because our p-value is above our designated $\alpha$, we have insufficient evidence to say that the Meshed approach has a positive effect on memory recall.
+
+
+::::::::::::::::::::::::
 
 ## Graphic / Table
 

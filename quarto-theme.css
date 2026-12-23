@@ -11,3 +11,28 @@ h2 {
 h3 { color: #413F42; }
 .nav-tabs .nav-link { color: #5F5E70; font-weight: 600; }
 .nav-tabs .nav-link.active { color: #413F42; border-bottom: 3px solid #BDAEC4; }
+
+/* Keep long menus usable on short screens and wrap long page names. */
+.navbar .dropdown-menu {
+  max-height: min(70vh, 36rem);
+  max-width: min(90vw, 28rem);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.navbar .dropdown-item {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1200px) {
+  .navbar .dropdown-menu[aria-labelledby="nav-menu-coursework"],
+  .navbar .dropdown-menu[aria-labelledby="nav-menu-case-studies"] {
+    left: auto;
+    right: 0;
+  }
+}
+
+.panel-tabset > .nav-tabs {
+  flex-wrap: wrap;
+}

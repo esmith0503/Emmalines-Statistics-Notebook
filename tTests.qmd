@@ -21,7 +21,10 @@ Much of statistical inference concerns the location of the population mean $\mu$
 ----
 
 
-### One Sample t Test {.panel-tabset}
+### One Sample t Test
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 
 <div style="float:left;width:125px;" align=center>
@@ -310,7 +313,13 @@ If the probability (the p-value) is close enough to zero (smaller than $\alpha$)
 
 
 
-### Paired Samples t Test {.panel-tabset}
+
+:::::::::::::::::::::
+
+### Paired Samples t Test
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:125px;" align=center>
 <a href="index.html#one-quantitative-response-variable-y"><img src="./Images/QuantY.png" width=35px;></a>
@@ -785,7 +794,13 @@ for (i in 1:length(s1)){
 
 
 
-### Independent Samples t Test {.panel-tabset}
+
+:::::::::::::::::::::
+
+### Independent Samples t Test
+
+::::::::::::::::::::: {.panel-tabset}
+
 
 <div style="float:left;width:125px;" align=center>
 <a href="index.html#quantitative-y-categorical-x-2-groups"><img src="./Images/QuantYQualXg2.png" width=62px;></a>
@@ -1292,3 +1307,6 @@ text(sbar2-.25, 0.04, expression(bar(x)[2]), col='skyblue')
 <footer></footer>
 
 
+
+
+:::::::::::::::::::::

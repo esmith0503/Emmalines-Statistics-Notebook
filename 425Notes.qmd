@@ -27,7 +27,10 @@ rm(Orange)
 data("Orange", package = "datasets")
 ```
 
-# Lessons {.panel-tabset}
+# Lessons
+
+::::::::::::::::::::::::::: {.panel-tabset}
+
 
 ## Week 1
 
@@ -1744,3 +1747,6 @@ ggplot(mtcars, aes(x = wt, y = mpg))+
   stat_function(fun=function(x) exp(b[1] + b[2]*x) )
 ```
 
+
+
+:::::::::::::::::::::::::::
